@@ -1,0 +1,39 @@
+{
+  "name": "study-app-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "oxlint",
+    "preview": "vite preview",
+    "gen": "openapi-typescript ../api/openapi.yaml -o src/api/schema.d.ts --default-non-nullable false",
+    "lint:api": "redocly lint ../api/openapi.yaml --config ../api/redocly.yaml",
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "icons": "pwa-assets-generator"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.4",
+    "openapi-fetch": "^0.17.0",
+    "openapi-react-query": "^0.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@redocly/cli": "^2.87.0",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vite-pwa/assets-generator": "^2.0.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "openapi-typescript": "^7.13.0",
+    "oxlint": "^1.94.0",
+    "typescript": "~5.9",
+    "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
+    "workbox-window": "^7.4.1"
+  }
+}

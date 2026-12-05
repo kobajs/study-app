@@ -1,0 +1,42 @@
+name: backend
+
+on:
+  push:
+    branches: [main]
+    paths: ["backend/**", "api/**", "frontend/src/api/**", "scripts/**", "Makefile", "mise.toml", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "api/**", "frontend/src/api/**", "scripts/**", "Makefile", "mise.toml", ".github/workflows/backend.yml"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: study
+          POSTGRES_PASSWORD: study
+          POSTGRES_DB: study
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U study" --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://study:study@localhost:5432/study?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2 # Go and Node at the versions in mise.toml
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+            ~/.cache/golangci-lint
+          key: go-${{ runner.os }}-${{ hashFiles('backend/go.sum', 'backend/tools/go.sum', 'mise.toml') }}
+      - name: npm ci (Redocly e openapi-typescript)
+        run: npm ci
+        working-directory: frontend
+      - run: make check-api
+      - run: make check-gen
+      - run: make check-backend
+      - name: Docker image builds
+        run: docker build backend

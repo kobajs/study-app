@@ -1,0 +1,7 @@
+extends:
+  - recommended-strict # warnings fail too
+rules:
+  # Internal single-user API, no authentication in v0.
+  security-defined: off
+  # Personal app, no published license.
+  info-license: off

@@ -1,0 +1,27 @@
+-- name: ListQuestions :many
+SELECT * FROM questions
+WHERE (sqlc.narg('concept_id')::bigint IS NULL OR concept_id = sqlc.narg('concept_id'))
+  AND (sqlc.narg('status')::text IS NULL OR status = sqlc.narg('status'))
+ORDER BY created_at DESC;
+
+-- name: GetQuestion :one
+SELECT * FROM questions WHERE id = $1;
+
+-- name: CreateQuestion :one
+INSERT INTO questions (concept_id, level, format, prompt, options, correct_options, explanation, origin, status)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+RETURNING *;
+
+-- name: UpdateQuestion :one
+UPDATE questions SET
+    status          = COALESCE(sqlc.narg('status'), status),
+    level           = COALESCE(sqlc.narg('level'), level),
+    prompt          = COALESCE(sqlc.narg('prompt'), prompt),
+    options         = COALESCE(sqlc.narg('options'), options),
+    correct_options = COALESCE(sqlc.narg('correct_options'), correct_options),
+    explanation     = CASE WHEN sqlc.arg('set_explanation')::bool THEN sqlc.narg('explanation') ELSE explanation END
+WHERE id = $1
+RETURNING *;
+
+-- name: DeleteQuestion :execrows
+DELETE FROM questions WHERE id = $1;

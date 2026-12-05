@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed background so the icon also works as maskable. -->
+  <rect width="512" height="512" fill="#111827"/>
+  <!-- Two study cards; everything stays inside the central safe zone. -->
+  <rect x="150" y="128" width="236" height="176" rx="28" fill="#374151" transform="rotate(-8 268 216)"/>
+  <rect x="126" y="196" width="260" height="188" rx="30" fill="#60a5fa"/>
+  <path d="M196 292l40 40 80-84" fill="none" stroke="#111827" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

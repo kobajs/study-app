@@ -1,0 +1,79 @@
+SHELL := /bin/bash
+-include .env
+export
+
+GOTOOL := go tool -modfile=$(CURDIR)/backend/tools/go.mod
+GOOSE := cd backend && $(GOTOOL) goose -dir db/migrations postgres "$(DATABASE_URL)"
+
+.PHONY: db migrate migrate-down migrate-status migration gen dev dev-api dev-web build test \
+	check check-api check-gen check-backend check-frontend lint fmt
+
+db: ## start local Postgres
+	@docker compose up -d --wait db >/dev/null
+
+migrate: ## goose up
+	$(GOOSE) up
+
+migrate-down:
+	$(GOOSE) down
+
+migrate-status:
+	$(GOOSE) status
+
+migration: ## make migration name=add_flashcards
+	cd backend && $(GOTOOL) goose -dir db/migrations create $(name) sql
+
+gen: ## sqlc + oapi-codegen + openapi-typescript
+	cd backend && $(GOTOOL) sqlc generate
+	cd backend && go generate ./internal/httpapi/...
+	backend/scripts/stubs.sh
+	cd frontend && npm run gen
+
+dev: ## API with hot reload + Vite proxying /api
+	@trap 'kill 0' EXIT; $(MAKE) dev-api & $(MAKE) dev-web & wait
+
+dev-api:
+	cd backend && $(GOTOOL) air
+
+dev-web:
+	cd frontend && npm run dev
+
+build: ## API binary and frontend bundle
+	cd backend && go build -o bin/api ./cmd/api
+	cd frontend && npm run build
+
+test: ## Go tests (unit + integration) and Vitest
+	$(if $(CI),,@$(MAKE) --no-print-directory db)
+	cd backend && REQUIRE_TEST_DB=1 go test -race -count=1 ./...
+	cd frontend && npm run test
+
+fmt: ## format Go (gofumpt + goimports)
+	cd backend && $(GOTOOL) golangci-lint fmt ./...
+
+lint: ## golangci-lint + oxlint + redocly
+	cd backend && $(GOTOOL) golangci-lint run ./...
+	cd frontend && npm run lint
+	cd frontend && npm run lint:api
+
+# ---------- full verification: run after every change ----------
+
+check: check-api check-gen check-backend check-frontend ## everything: spec, generated code, lint, typecheck, tests, build
+	@echo "✅ all checks passed"
+
+check-api: ## OpenAPI lint (Redocly, recommended-strict)
+	cd frontend && npm run lint:api
+
+check-gen: ## generated code (sqlc, oapi-codegen, stubs, openapi-typescript) is up to date
+	scripts/gen-check.sh
+
+check-backend: ## golangci-lint, tests with -race (Postgres required), build
+	cd backend && $(GOTOOL) golangci-lint run ./...
+	$(if $(CI),,@$(MAKE) --no-print-directory db)
+	cd backend && REQUIRE_TEST_DB=1 go test -race -count=1 ./...
+	cd backend && go build -o /dev/null ./cmd/api
+
+check-frontend: ## oxlint, typecheck, Vitest, build
+	cd frontend && npm run lint
+	cd frontend && npm run typecheck
+	cd frontend && npm run test
+	cd frontend && npm run build

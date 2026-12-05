@@ -1,38 +1,64 @@
-# Study App — contexto para o Claude Code
+# Study App — context for Claude Code
 
-App pessoal de estudo (um usuário só). O usuário abre o app no tempo livre e ele decide **o que** estudar e **onde**, puxando de uma pool de conteúdos curada. O foco é estudo em geral; preparação para entrevista é consequência.
+Personal study app (single user). The user opens it in their free time and the app decides **what** to study and **where**, drawing from a curated pool of material. The focus is studying in general; interview prep is a by-product.
 
-O design completo e as decisões estão em `docs/design.md`. Leia antes de implementar qualquer feature.
+The full design and its decisions are in `docs/design.md`. Read it before implementing any feature.
+
+## Language
+Everything is in English: conversation with the user, code comments, identifiers, commit messages, docs, OpenAPI descriptions, API error messages and the app's UI text.
 
 ## Stack
-- **Backend:** Go, `chi` ou `net/http`, `sqlc`, `goose` (migrations), `go-fsrs` (open-spaced-repetition), Postgres
+- **Backend:** Go (`net/http` ServeMux), `pgx`, `sqlc`, `goose` (migrations), `go-fsrs` (open-spaced-repetition), Postgres
 - **Frontend:** React + Vite + TanStack Query, PWA (`vite-plugin-pwa`)
-- **Contrato:** `api/openapi.yaml` é a fonte de verdade → `oapi-codegen` (strict server) no Go, `openapi-typescript` + `openapi-fetch` no front
-- **IA:** API de LLM com saída estruturada (JSON schema) para gerar e corrigir perguntas
-- **Hospedagem:** front no Cloudflare Pages, backend + Postgres no Railway, com deploys independentes (watch paths)
+- **Contract:** `api/openapi.yaml` is the source of truth → `oapi-codegen` (strict server, request validation from the embedded spec) in Go; `openapi-typescript` + `openapi-fetch` + `openapi-react-query` (typed `$api` hooks) in the frontend
+- **AI:** an LLM API with structured output (JSON schema) to generate and grade questions
+- **Hosting:** frontend on Cloudflare Pages, backend + Postgres on Railway, deployed independently (watch paths)
 
-## Estrutura (monorepo)
+## Layout (monorepo)
 ```
 api/openapi.yaml
-backend/{cmd/api, internal/{httpapi,lesson,review,mastery,graph,ai,store}, db/{migrations,queries}, sqlc.yaml, Dockerfile}
+backend/{cmd/api, internal/{httpapi,lesson,mastery,settings,ai,store,testdb}, db/{migrations,queries}, sqlc.yaml, Dockerfile}
 frontend/src/{api, features/{lesson,review,catalog}}
-docker-compose.yml   Makefile   .github/workflows/{backend,frontend}.yml
+docker-compose.yml   Makefile   scripts/   .github/workflows/{backend,frontend}.yml
 ```
 
-## Convenções
-- API versionada em `/api/v1`. Mudança que quebra compatibilidade vira `/api/v2`; adicionar campo não quebra (o PWA pode rodar uma versão antiga do cache).
-- SQL puro com `sqlc`, sem ORM. Grafo com `WITH RECURSIVE`.
-- Tudo que a IA gera nasce `suggested` e só vira `active` depois de aprovado pelo usuário.
-- Pesos e parâmetros do algoritmo de seleção ficam na tabela `settings`, nunca hardcoded.
-- Identificadores em inglês; o usuário conversa em português.
+## Conventions
+- The API is versioned under `/api/v1`. A breaking change becomes `/api/v2`; adding a field is not breaking (the PWA may run an older cached version).
+- Plain SQL with `sqlc`, no ORM. Graph queries use `WITH RECURSIVE`.
+- Everything the AI generates starts as `suggested` and only becomes `active` once the user approves it.
+- Weights and parameters of the selection algorithm live in the `settings` table, never hardcoded.
 
-## Escopo atual: v0 (MVP)
-CRUD de áreas/conceitos/dependências/recursos → lição (seleção por categoria + tempo opcional) → "concluí" + 1–2 perguntas `recall` em select → FSRS por conceito + estágios + fronteira → review só com select → perguntas geradas por IA (pendentes de aprovação) → PWA.
+## Current scope: v0 (MVP)
+CRUD for areas/concepts/dependencies/resources → lesson (pick by category + optional time) → "done" + 1–2 `recall` select questions → per-concept FSRS + stages + frontier → review with select questions only → AI-generated questions (pending approval) → PWA.
 
-Fora do v0: flashcards, texto livre com rubrica, recomendações, modo maratona, calibração de tempo (v1); descoberta de conceitos por IA, visualização do grafo, ingestão de URL (v2).
+Out of v0: flashcards, free-text answers with a rubric, recommendations, marathon mode, time calibration (v1); AI concept discovery, graph visualization, URL ingestion (v2).
 
-## Comandos (a criar)
-- `docker compose up -d` — Postgres local
-- `make migrate` — goose up
-- `make gen` — sqlc + oapi-codegen + openapi-typescript
-- `make dev` — air (Go) + vite com proxy de `/api`
+## Commands
+Versions are pinned in `mise.toml` (Go 1.27, Node 26). Go tools (sqlc, goose, oapi-codegen, air, golangci-lint) live in `backend/tools/go.mod` and run via `go tool -modfile=tools/go.mod …`, with no global install.
+- `cp .env.example .env` — local config (Postgres on host port **5433**; 5432 is taken by another project)
+- `make db` — local Postgres (docker compose)
+- `make migrate` / `make migrate-down` / `make migration name=…` — goose
+- `make gen` — sqlc + oapi-codegen + stubs + openapi-typescript (run after changing `api/openapi.yaml` or `backend/db/`)
+- `make dev` — air (Go) + Vite proxying `/api`
+- `make check` — full verification (see below)
+- `make test` / `make lint` / `make fmt` / `make build`
+- `cd frontend && npm run icons` — regenerate the PWA PNG icons and `favicon.ico` from `public/icon.svg` (config in `frontend/pwa-assets.config.ts`); commit the PNGs
+
+Routes not implemented yet fall through to the stubs in `backend/internal/httpapi/stubs.go` (501, generated by `backend/scripts/stubs.sh`). To implement a route, define the method on `Server` and run `make gen`.
+In production the API runs migrations on start (`MIGRATE_ON_START=true`; migrations are embedded via `backend/db/embed.go`).
+
+## Workflow: verify, then commit
+After every change (or batch of related changes), run **`make check`** (~20s). If it passes, **commit without asking**, on a feature branch (never directly on `main`). Do not push or open a PR without asking. If it fails, fix it first; never commit with a red check.
+
+`make check` runs, in order:
+1. `check-api`: Redocly (`recommended-strict`, config in `api/redocly.yaml`). Exceptions only in `api/.redocly.lint-ignore.yaml`, reviewed by hand.
+2. `check-gen`: regenerates everything and fails if the generated code on disk was stale (`scripts/gen-check.sh`).
+3. `check-backend`: golangci-lint (`backend/.golangci.yml`), `go test -race` with Postgres required (`REQUIRE_TEST_DB=1`; starts compose on its own), build.
+4. `check-frontend`: oxlint, `tsc -b`, Vitest, `vite build`.
+
+Tests:
+- Go unit tests: in the same package (`unit_test.go`), no database.
+- Go integration tests: `httpapi_test` over HTTP against a throwaway database (`internal/testdb`); `db/migrations_test.go` checks up → down → up.
+- Frontend: Vitest for pure logic (`*.test.ts`). Non-trivial component logic goes into a pure, tested function.
+
+CI (`.github/workflows/`) runs the same targets, with Go/Node from `mise.toml`.

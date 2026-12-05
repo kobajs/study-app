@@ -1,0 +1,897 @@
+openapi: 3.0.3
+info:
+  title: Study App API
+  version: 0.1.0
+  description: |
+    Study app contract. Source of truth for the backend (oapi-codegen) and
+    the frontend (openapi-typescript). Adding a field is non-breaking;
+    removing one or changing its meaning requires /api/v2.
+servers:
+  - url: /api/v1
+
+tags:
+  - name: catalog
+    description: Areas, concepts, dependencies and resources.
+  - name: lessons
+    description: Picking and completing lessons (new material).
+  - name: reviews
+    description: Review queue and answers (per-concept FSRS).
+  - name: questions
+    description: Questions about concepts, written by hand or suggested by AI.
+  - name: system
+    description: API health.
+
+paths:
+  /health:
+    get:
+      tags: [system]
+      operationId: getHealth
+      summary: Check API and database
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, example: ok }
+
+  # ---------- catalog: areas ----------
+  /areas:
+    get:
+      tags: [catalog]
+      operationId: listAreas
+      summary: List areas
+      responses:
+        "200":
+          description: Areas
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Area" }
+    post:
+      tags: [catalog]
+      operationId: createArea
+      summary: Create area
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AreaInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Area" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /areas/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [catalog]
+      operationId: getArea
+      summary: Get area
+      responses:
+        "200":
+          description: Area
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Area" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [catalog]
+      operationId: updateArea
+      summary: Update area
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AreaPatch" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Area" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [catalog]
+      operationId: deleteArea
+      summary: Delete area (and its concepts)
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------- catalog: concepts ----------
+  /concepts:
+    get:
+      tags: [catalog]
+      operationId: listConcepts
+      summary: List concepts
+      parameters:
+        - name: area_id
+          in: query
+          required: false
+          schema: { type: integer, format: int64 }
+      responses:
+        "200":
+          description: Concepts
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Concept" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [catalog]
+      operationId: createConcept
+      summary: Create concept
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConceptInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Concept" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /concepts/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [catalog]
+      operationId: getConcept
+      summary: Get concept
+      responses:
+        "200":
+          description: Concept with dependencies and resources
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConceptDetail" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [catalog]
+      operationId: updateConcept
+      summary: Update concept
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConceptPatch" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Concept" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [catalog]
+      operationId: deleteConcept
+      summary: Delete concept
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /concepts/{id}/edges:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [catalog]
+      operationId: addConceptEdge
+      summary: Add prerequisite
+      description: Adds a prerequisite to the concept. Rejects cycles.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Edge" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Edge" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /concepts/{id}/edges/{prereqId}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+      - name: prereqId
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    delete:
+      tags: [catalog]
+      operationId: deleteConceptEdge
+      summary: Remove prerequisite
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /concepts/{id}/resources:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [catalog]
+      operationId: linkConceptResource
+      summary: Link resource to concept
+      description: Links a resource to the concept (with an optional segment, e.g. "ch. 5").
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ConceptResourceInput" }
+      responses:
+        "201":
+          description: Linked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ConceptResource" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /concepts/{id}/resources/{resourceId}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+      - name: resourceId
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    delete:
+      tags: [catalog]
+      operationId: unlinkConceptResource
+      summary: Unlink resource from concept
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------- catalog: resources ----------
+  /resources:
+    get:
+      tags: [catalog]
+      operationId: listResources
+      summary: List resources
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/Category" }
+      responses:
+        "200":
+          description: Resources
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Resource" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [catalog]
+      operationId: createResource
+      summary: Create resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResourceInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /resources/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [catalog]
+      operationId: getResource
+      summary: Get resource
+      responses:
+        "200":
+          description: Resource
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    patch:
+      tags: [catalog]
+      operationId: updateResource
+      summary: Update resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ResourcePatch" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Resource" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [catalog]
+      operationId: deleteResource
+      summary: Delete resource
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------- lessons ----------
+  /lessons/pick:
+    post:
+      tags: [lessons]
+      operationId: pickLesson
+      summary: Pick the next lesson
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LessonPickRequest" }
+      responses:
+        "200":
+          description: The picked lesson, or a suggestion of what to do
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LessonPickResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /lessons/{id}/complete:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [lessons]
+      operationId: completeLesson
+      summary: Complete the lesson
+      description: Marks the lesson (study_session) as completed and returns 1–2 recall questions.
+      responses:
+        "200":
+          description: Quick questions about the concept
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LessonCompleteResult" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+  /lessons/{id}/skip:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [lessons]
+      operationId: skipLesson
+      summary: Skip the lesson
+      description: >-
+        Discards a picked lesson that was not started. Its resource goes back
+        to the progress it had before the pick, so skipping it does not make
+        it more likely to be picked again.
+      responses:
+        "204":
+          description: Lesson skipped
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
+  # ---------- reviews ----------
+  /reviews/queue:
+    get:
+      tags: [reviews]
+      operationId: getReviewQueue
+      summary: Due review queue
+      responses:
+        "200":
+          description: Due concepts, one question per concept, shuffled
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReviewQueue" }
+  /attempts:
+    post:
+      tags: [reviews]
+      operationId: createAttempt
+      summary: Answer a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AttemptInput" }
+      responses:
+        "201":
+          description: Grading result and the new concept state
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AttemptResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  # ---------- questions ----------
+  /concepts/{id}/questions:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      tags: [questions]
+      operationId: listConceptQuestions
+      summary: List concept questions
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/QuestionStatus" }
+      responses:
+        "200":
+          description: Concept questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Question" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+    post:
+      tags: [questions]
+      operationId: createConceptQuestion
+      summary: Create a question by hand
+      description: A question written by the user (starts active).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuestionInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Question" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /concepts/{id}/questions:generate:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [questions]
+      operationId: generateConceptQuestions
+      summary: Generate questions with AI
+      description: The AI suggests questions (status suggested) for approval.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/GenerateQuestionsRequest" }
+      responses:
+        "201":
+          description: Suggested questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Question" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "502": { $ref: "#/components/responses/UpstreamError" }
+  /questions:
+    get:
+      tags: [questions]
+      operationId: listQuestions
+      summary: List questions
+      description: Global list, used by the approval screen (status=suggested).
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/QuestionStatus" }
+      responses:
+        "200":
+          description: Questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Question" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /questions/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      tags: [questions]
+      operationId: updateQuestion
+      summary: Approve, reject or edit a question
+      description: Approve (status=active), reject or edit a question.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/QuestionPatch" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Question" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "404": { $ref: "#/components/responses/NotFound" }
+    delete:
+      tags: [questions]
+      operationId: deleteQuestion
+      summary: Delete question
+      responses:
+        "204": { description: Deleted }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+
+  responses:
+    BadRequest:
+      description: Invalid input
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Conflict:
+      description: State conflict
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    UpstreamError:
+      description: AI provider failure
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+
+  schemas:
+    Problem:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+    Category:
+      type: string
+      enum: [video, reading, practice]
+
+    Stage:
+      type: string
+      enum: [locked, available, learning, firm, mastered, done]
+
+    EdgeKind:
+      type: string
+      enum: [hard, soft]
+
+    Progress:
+      type: string
+      enum: [not_started, in_progress, done]
+
+    QuestionStatus:
+      type: string
+      enum: [suggested, active, rejected]
+
+    QuestionFormat:
+      type: string
+      description: v0 only uses single and multi.
+      enum: [single, multi, text]
+
+    QuestionLevel:
+      type: string
+      enum: [recall, tradeoff, scenario]
+
+    Origin:
+      type: string
+      enum: [user, ai]
+
+    AttemptContext:
+      type: string
+      enum: [post_lesson, review]
+
+    # ----- areas -----
+    Area:
+      type: object
+      required: [id, name, weight, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        weight:
+          type: number
+          format: double
+          description: Area weight when picking lessons (1.0 = normal).
+        created_at: { type: string, format: date-time }
+    AreaInput:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        weight: { type: number, format: double, minimum: 0 }
+    AreaPatch:
+      type: object
+      properties:
+        name: { type: string, minLength: 1 }
+        weight: { type: number, format: double, minimum: 0 }
+
+    # ----- concepts -----
+    Concept:
+      type: object
+      required: [id, area_id, name, description, stage, provisional, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        area_id: { type: integer, format: int64 }
+        name: { type: string }
+        description: { type: string }
+        stage: { $ref: "#/components/schemas/Stage" }
+        provisional: { type: boolean }
+        due: { type: string, format: date-time, nullable: true }
+        created_at: { type: string, format: date-time }
+    ConceptDetail:
+      allOf:
+        - $ref: "#/components/schemas/Concept"
+        - type: object
+          required: [prerequisites, resources]
+          properties:
+            prerequisites:
+              type: array
+              items: { $ref: "#/components/schemas/EdgeDetail" }
+            resources:
+              type: array
+              items: { $ref: "#/components/schemas/ConceptResource" }
+    ConceptInput:
+      type: object
+      required: [area_id, name]
+      properties:
+        area_id: { type: integer, format: int64 }
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+    ConceptPatch:
+      type: object
+      properties:
+        area_id: { type: integer, format: int64 }
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+
+    Edge:
+      type: object
+      required: [prereq_id, kind]
+      properties:
+        prereq_id: { type: integer, format: int64 }
+        kind: { $ref: "#/components/schemas/EdgeKind" }
+    EdgeDetail:
+      allOf:
+        - $ref: "#/components/schemas/Edge"
+        - type: object
+          required: [prereq_name, prereq_stage]
+          properties:
+            prereq_name: { type: string }
+            prereq_stage: { $ref: "#/components/schemas/Stage" }
+
+    # ----- resources -----
+    Resource:
+      type: object
+      required: [id, title, kind, created_at]
+      properties:
+        id: { type: integer, format: int64 }
+        title: { type: string }
+        url: { type: string, nullable: true }
+        kind: { $ref: "#/components/schemas/Category" }
+        minutes:
+          type: integer
+          nullable: true
+          description: Estimated duration of the whole resource.
+        created_at: { type: string, format: date-time }
+    ResourceInput:
+      type: object
+      required: [title, kind]
+      properties:
+        title: { type: string, minLength: 1 }
+        url: { type: string }
+        kind: { $ref: "#/components/schemas/Category" }
+        minutes: { type: integer, minimum: 1 }
+    ResourcePatch:
+      type: object
+      properties:
+        title: { type: string, minLength: 1 }
+        url: { type: string, nullable: true }
+        kind: { $ref: "#/components/schemas/Category" }
+        minutes: { type: integer, minimum: 1, nullable: true }
+
+    ConceptResource:
+      type: object
+      required: [concept_id, resource, is_primary, progress]
+      properties:
+        concept_id: { type: integer, format: int64 }
+        resource: { $ref: "#/components/schemas/Resource" }
+        segment:
+          type: string
+          nullable: true
+          description: Part of the resource that covers the concept (e.g. "ch. 5", "12:30–25:00").
+        minutes:
+          type: integer
+          nullable: true
+          description: Duration of the segment; when null, the resource's duration is used.
+        is_primary: { type: boolean }
+        progress: { $ref: "#/components/schemas/Progress" }
+    ConceptResourceInput:
+      type: object
+      required: [resource_id]
+      properties:
+        resource_id: { type: integer, format: int64 }
+        segment: { type: string }
+        minutes: { type: integer, minimum: 1 }
+        is_primary: { type: boolean, default: true }
+
+    # ----- lessons -----
+    LessonPickRequest:
+      type: object
+      required: [category]
+      properties:
+        category: { $ref: "#/components/schemas/Category" }
+        minutes:
+          type: integer
+          minimum: 1
+          description: Available time (optional).
+        marathon:
+          type: boolean
+          default: false
+          description: Reserved for v1.
+    LessonPickResult:
+      type: object
+      required: [outcome]
+      description: |
+        outcome=lesson → lesson is set.
+        outcome=suggest_categories → alternatives is set.
+        outcome=review_first / suggest_review → review_queue_size is set.
+        outcome=nothing → nothing to study right now.
+      properties:
+        outcome:
+          type: string
+          enum: [lesson, suggest_categories, review_first, suggest_review, nothing]
+        lesson: { $ref: "#/components/schemas/Lesson" }
+        alternatives:
+          type: array
+          items: { $ref: "#/components/schemas/CategoryCount" }
+        review_queue_size: { type: integer }
+    Lesson:
+      type: object
+      required: [id, concept, resource, started_at]
+      properties:
+        id:
+          type: integer
+          format: int64
+          description: study_session ID.
+        concept: { $ref: "#/components/schemas/Concept" }
+        resource: { $ref: "#/components/schemas/ConceptResource" }
+        started_at: { type: string, format: date-time }
+    CategoryCount:
+      type: object
+      required: [category, count]
+      properties:
+        category: { $ref: "#/components/schemas/Category" }
+        count: { type: integer }
+    LessonCompleteResult:
+      type: object
+      required: [session_id, questions]
+      properties:
+        session_id: { type: integer, format: int64 }
+        questions:
+          type: array
+          items: { $ref: "#/components/schemas/QuestionPublic" }
+
+    # ----- reviews -----
+    ReviewQueue:
+      type: object
+      required: [session_id, items]
+      properties:
+        session_id:
+          type: integer
+          format: int64
+          description: Review study_session opened for this queue.
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ReviewItem" }
+    ReviewItem:
+      type: object
+      required: [concept, question]
+      properties:
+        concept: { $ref: "#/components/schemas/Concept" }
+        question: { $ref: "#/components/schemas/QuestionPublic" }
+
+    AttemptInput:
+      type: object
+      required: [question_id, session_id, context, selected]
+      properties:
+        question_id: { type: integer, format: int64 }
+        session_id: { type: integer, format: int64 }
+        context: { $ref: "#/components/schemas/AttemptContext" }
+        selected:
+          type: array
+          description: Indexes of the selected options.
+          items: { type: integer, minimum: 0 }
+    AttemptResult:
+      type: object
+      required: [attempt_id, correct, score, correct_options, concept]
+      properties:
+        attempt_id: { type: integer, format: int64 }
+        correct: { type: boolean }
+        score:
+          type: number
+          format: double
+          description: 0..1
+        correct_options:
+          type: array
+          items: { type: integer }
+        explanation: { type: string, nullable: true }
+        concept:
+          description: Concept state after the attempt (stage, next due date).
+          allOf:
+            - $ref: "#/components/schemas/Concept"
+
+    # ----- questions -----
+    QuestionPublic:
+      type: object
+      description: A question without its answer key, for answering.
+      required: [id, concept_id, level, format, prompt, options]
+      properties:
+        id: { type: integer, format: int64 }
+        concept_id: { type: integer, format: int64 }
+        level: { $ref: "#/components/schemas/QuestionLevel" }
+        format: { $ref: "#/components/schemas/QuestionFormat" }
+        prompt: { type: string }
+        options:
+          type: array
+          items: { type: string }
+    Question:
+      allOf:
+        - $ref: "#/components/schemas/QuestionPublic"
+        - type: object
+          required: [correct_options, origin, status, created_at]
+          properties:
+            correct_options:
+              type: array
+              items: { type: integer }
+            explanation: { type: string, nullable: true }
+            origin: { $ref: "#/components/schemas/Origin" }
+            status: { $ref: "#/components/schemas/QuestionStatus" }
+            created_at: { type: string, format: date-time }
+    QuestionInput:
+      type: object
+      required: [level, format, prompt, options, correct_options]
+      properties:
+        level: { $ref: "#/components/schemas/QuestionLevel" }
+        format: { $ref: "#/components/schemas/QuestionFormat" }
+        prompt: { type: string, minLength: 1 }
+        options:
+          type: array
+          minItems: 2
+          items: { type: string }
+        correct_options:
+          type: array
+          minItems: 1
+          items: { type: integer, minimum: 0 }
+        explanation: { type: string }
+    QuestionPatch:
+      type: object
+      properties:
+        status: { $ref: "#/components/schemas/QuestionStatus" }
+        level: { $ref: "#/components/schemas/QuestionLevel" }
+        prompt: { type: string, minLength: 1 }
+        options:
+          type: array
+          minItems: 2
+          items: { type: string }
+        correct_options:
+          type: array
+          minItems: 1
+          items: { type: integer, minimum: 0 }
+        explanation: { type: string, nullable: true }
+    GenerateQuestionsRequest:
+      type: object
+      properties:
+        count: { type: integer, minimum: 1, maximum: 10, default: 3 }
+        level: { $ref: "#/components/schemas/QuestionLevel" }
