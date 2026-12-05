@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"testing"
+	"time"
 
 	api "github.com/kobajs/study-app/backend/internal/httpapi"
 )
@@ -59,7 +60,8 @@ func TestPostLessonAttempts(t *testing.T) {
 	}
 	expectStatus(t, http.StatusOK, "POST", fmt.Sprintf("/lessons/%d/complete", lessonID), nil)
 
-	// Wrong: graded, answer key revealed, concept still available.
+	// Wrong: graded, answer key revealed, and the concept still enters
+	// learning (rated Again) so it is not stranded.
 	var res api.AttemptResult
 	r := answer(t, q.Id, lessonID, "post_lesson", 0)
 	if r.Status != http.StatusCreated {
@@ -67,21 +69,15 @@ func TestPostLessonAttempts(t *testing.T) {
 	}
 	r.decode(t, &res)
 	if res.Correct || res.Score != 0 || len(res.CorrectOptions) != 1 || res.CorrectOptions[0] != 1 ||
-		res.Explanation.MustGet() != "because" || res.Concept.Stage != api.StageAvailable {
-		t.Errorf("wrong answer result = %+v", res)
-	}
-
-	// Right: the concept enters FSRS as learning, due in the future.
-	answer(t, q.Id, lessonID, "post_lesson", 1).decode(t, &res)
-	if !res.Correct || res.Concept.Stage != api.StageLearning || !res.Concept.Due.IsSpecified() {
-		t.Fatalf("right answer result = %+v", res)
+		res.Explanation.MustGet() != "because" || res.Concept.Stage != api.StageLearning || !res.Concept.Due.IsSpecified() {
+		t.Fatalf("wrong answer result = %+v", res)
 	}
 	due := res.Concept.Due.MustGet()
 
-	// Answering again after the lesson does not reschedule.
+	// Answering right afterwards does not reschedule.
 	answer(t, q.Id, lessonID, "post_lesson", 1).decode(t, &res)
-	if !res.Concept.Due.MustGet().Equal(due) {
-		t.Errorf("post-lesson re-answer moved the due date: %v → %v", due, res.Concept.Due.MustGet())
+	if !res.Correct || !res.Concept.Due.MustGet().Equal(due) {
+		t.Fatalf("right answer after wrong = %+v", res)
 	}
 
 	// A question about another concept is rejected for this lesson.
@@ -93,6 +89,26 @@ func TestPostLessonAttempts(t *testing.T) {
 	// A review attempt cannot use a lesson session.
 	if r := answer(t, q.Id, lessonID, "review", 1); r.Status != http.StatusBadRequest {
 		t.Errorf("review context on a lesson session: %d, want 400", r.Status)
+	}
+}
+
+func TestPostLessonRatingSetsFirstInterval(t *testing.T) {
+	setup(t)
+	area := createArea(t, "Distributed")
+	dueAfter := func(name string, selected int) time.Time {
+		c := createConcept(t, area.Id, name)
+		link(t, c.Id, createResource(t, name+" talk", "video", 10).Id)
+		q := createQuestion(t, c.Id, 1)
+		l := pick(t, map[string]any{"category": "video"}).Lesson
+		expectStatus(t, http.StatusOK, "POST", fmt.Sprintf("/lessons/%d/complete", l.Id), nil)
+		var res api.AttemptResult
+		answer(t, q.Id, l.Id, "post_lesson", selected).decode(t, &res)
+		return res.Concept.Due.MustGet()
+	}
+	wrong := dueAfter("Wrong first", 0)
+	right := dueAfter("Right first", 1)
+	if !right.After(wrong) {
+		t.Errorf("a right first answer should be due later than a wrong one: right=%v wrong=%v", right, wrong)
 	}
 }
 

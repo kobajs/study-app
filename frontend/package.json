@@ -8,7 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "gen": "openapi-typescript ../api/openapi.yaml -o src/api/schema.d.ts",
+    "gen": "openapi-typescript ../api/openapi.yaml -o src/api/schema.d.ts --default-non-nullable false",
     "lint:api": "redocly lint ../api/openapi.yaml --config ../api/redocly.yaml",
     "test": "vitest run",
     "typecheck": "tsc -b"

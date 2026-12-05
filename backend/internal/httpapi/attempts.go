@@ -72,7 +72,7 @@ func (s *Server) CreateAttempt(ctx context.Context, req CreateAttemptRequestObje
 		if err != nil {
 			return err
 		}
-		return s.schedule(ctx, q, sched, b.Context, question.ConceptId, rating, correct)
+		return s.schedule(ctx, q, sched, b.Context, question.ConceptId, rating)
 	})
 	if err != nil {
 		return nil, err
@@ -113,10 +113,13 @@ func checkSessionContext(session store.StudySession, ctxKind AttemptContext, con
 }
 
 // schedule updates the concept's FSRS state after an attempt.
-//   - post_lesson: the first correct answer puts the concept into learning;
-//     later post-lesson answers do not reschedule it.
+//   - post_lesson: the first answer puts the concept into learning, rated
+//     Good if right or Again if wrong (so it comes back sooner). Without
+//     this, a wrong answer would strand the concept: its resource is done,
+//     so it would never be picked again nor reviewed. Later post-lesson
+//     answers do not reschedule it.
 //   - review: every answer is an FSRS review.
-func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.Scheduler, kind AttemptContext, conceptID int64, rating mastery.Rating, correct bool) error {
+func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.Scheduler, kind AttemptContext, conceptID int64, rating mastery.Rating) error {
 	current, err := q.GetMastery(ctx, conceptID)
 	exists := err == nil
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
@@ -124,7 +127,7 @@ func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.
 	}
 	switch kind {
 	case AttemptContextPostLesson:
-		if exists || !correct {
+		if exists {
 			return nil
 		}
 		p, err := sched.Review(conceptID, nil, rating, s.now())

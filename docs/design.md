@@ -11,7 +11,7 @@ The app is generic (any text-based track), not interview-specific. The concept l
 ### Lesson — new material
 - The user picks the category: `video` (on the train, at the gym), `reading` or `practice` (Leetcode, system design, a project). Available time is optional.
 - The unit that gets picked is the **concept**; the app hands over **one primary resource** for that concept in the requested category.
-- When finished: a "done" button + 1–2 quick questions about the **concept** (not about that specific resource; e.g. "why replicate data?", not "what did the author say at minute 12"). If the answer is right, the concept moves to `learning` and enters FSRS.
+- When finished: a "done" button + 1–2 quick questions about the **concept** (not about that specific resource; e.g. "why replicate data?", not "what did the author say at minute 12"). The first answer moves the concept to `learning` and into FSRS: rated `Good` if right, `Again` if wrong (so it comes back sooner). A wrong answer must not strand the concept, since its resource is already done.
 - The concept's other resources are kept in reserve for when the user does badly in review (the app suggests a different format).
 
 ### Review — what is due

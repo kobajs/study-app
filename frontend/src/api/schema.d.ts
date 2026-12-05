@@ -512,7 +512,7 @@ export interface components {
             segment?: string;
             minutes?: number;
             /** @default true */
-            is_primary: boolean;
+            is_primary?: boolean;
         };
         LessonPickRequest: {
             category: components["schemas"]["Category"];
@@ -522,7 +522,7 @@ export interface components {
              * @description Reserved for v1.
              * @default false
              */
-            marathon: boolean;
+            marathon?: boolean;
         };
         /**
          * @description outcome=lesson → lesson is set.
@@ -629,7 +629,7 @@ export interface components {
         };
         GenerateQuestionsRequest: {
             /** @default 3 */
-            count: number;
+            count?: number;
             level?: components["schemas"]["QuestionLevel"];
         };
     };

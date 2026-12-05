@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { $api } from './api/client'
 import { CatalogScreen } from './features/catalog/CatalogScreen'
+import { LessonScreen } from './features/lesson/LessonScreen'
 
 type Tab = 'lesson' | 'review' | 'catalog'
 
@@ -11,7 +12,7 @@ const tabs: { id: Tab; label: string }[] = [
 ]
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('catalog')
+  const [tab, setTab] = useState<Tab>('lesson')
   const health = $api.useQuery('get', '/health')
 
   return (
@@ -25,6 +26,8 @@ export default function App() {
       <main className="app-main">
         {tab === 'catalog' ? (
           <CatalogScreen />
+        ) : tab === 'lesson' ? (
+          <LessonScreen onGoReview={() => setTab('review')} />
         ) : (
           <p className="placeholder">{tabs.find((t) => t.id === tab)?.label}: coming soon.</p>
         )}

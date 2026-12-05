@@ -125,3 +125,30 @@ a { color: var(--accent); }
 .options .correct { color: var(--ok); font-weight: 600; }
 .option-row { flex-wrap: nowrap; }
 .check { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; color: var(--muted); }
+
+/* ---------- lesson and quiz ---------- */
+h2 { margin: 0; font-size: 1.3rem; }
+.segmented { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.segmented button, .chips button {
+  background: var(--surface); color: var(--fg); border: 1px solid var(--border); font-weight: 500;
+}
+.segmented button[aria-checked='true'], .chips button[aria-checked='true'] {
+  background: var(--accent); color: var(--on-accent); border-color: var(--accent);
+}
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chips button { padding: 8px 12px; border-radius: 999px; }
+.lesson-resource { border-top: 1px solid var(--border); padding-top: 10px; }
+.lesson-resource h3 { margin: 6px 0 2px; font-size: 1.1rem; }
+.prompt { font-size: 1.05rem; font-weight: 600; margin: 0; }
+.option {
+  text-align: left; background: var(--surface); color: var(--fg); font-weight: 400;
+  border: 1px solid var(--border);
+}
+.option:disabled { opacity: 1; }
+.option.selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.option.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+.option.wrong { border-color: var(--down); background: color-mix(in srgb, var(--down) 14%, var(--surface)); }
+.feedback { border-radius: 10px; padding: 10px 12px; }
+.feedback p { margin: 6px 0 0; }
+.feedback.right { background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.feedback.wrong { background: color-mix(in srgb, var(--down) 12%, transparent); }
