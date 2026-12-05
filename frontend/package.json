@@ -11,7 +11,8 @@
     "gen": "openapi-typescript ../api/openapi.yaml -o src/api/schema.d.ts --default-non-nullable false",
     "lint:api": "redocly lint ../api/openapi.yaml --config ../api/redocly.yaml",
     "test": "vitest run",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "icons": "pwa-assets-generator"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
@@ -25,6 +26,7 @@
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
+    "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "openapi-typescript": "^7.13.0",
     "oxlint": "^1.94.0",
