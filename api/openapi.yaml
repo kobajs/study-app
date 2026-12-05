@@ -325,6 +325,57 @@ paths:
         "204": { description: Deleted }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  # ---------- catalog: import ----------
+  /catalog/import:
+    post:
+      tags: [catalog]
+      operationId: importCatalog
+      summary: Import many catalog items at once
+      description: >-
+        Creates or updates areas, concepts, resources, their links and
+        prerequisites, matched by name. Never deletes anything. With
+        dry_run=true nothing is written and the report shows what would
+        happen. When the report has errors, nothing is written either.
+      parameters:
+        - name: dry_run
+          in: query
+          required: false
+          schema: { type: boolean, default: false }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CatalogImport" }
+      responses:
+        "200":
+          description: What was (or would be) created, updated or left unchanged
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportReport" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+  /catalog/import:parse:
+    post:
+      tags: [catalog]
+      operationId: parseCatalogImport
+      summary: Turn free text into the import format with AI
+      description: >-
+        The AI reads free text (a reading list, a table of contents, a CSV or
+        Notion export) and returns it as a CatalogImport to review. Nothing
+        is stored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ParseImportRequest" }
+      responses:
+        "200":
+          description: The catalog found in the text
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CatalogImport" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "502": { $ref: "#/components/responses/UpstreamError" }
+
   # ---------- lessons ----------
   /lessons/pick:
     post:
@@ -725,6 +776,101 @@ components:
         segment: { type: string }
         minutes: { type: integer, minimum: 1 }
         is_primary: { type: boolean, default: true }
+
+    # ----- catalog import -----
+    CatalogImport:
+      type: object
+      required: [concepts]
+      properties:
+        areas:
+          type: array
+          description: Optional; only needed to set weights. Areas named by concepts are created anyway.
+          items: { $ref: "#/components/schemas/ImportArea" }
+        concepts:
+          type: array
+          items: { $ref: "#/components/schemas/ImportConcept" }
+    ImportArea:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1 }
+        weight: { type: number, format: double, minimum: 0 }
+    ImportConcept:
+      type: object
+      required: [area, name]
+      properties:
+        area: { type: string, minLength: 1, description: Area name. }
+        name: { type: string, minLength: 1 }
+        description: { type: string }
+        requires:
+          type: array
+          items: { $ref: "#/components/schemas/ImportPrereq" }
+        resources:
+          type: array
+          items: { $ref: "#/components/schemas/ImportResource" }
+    ImportPrereq:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, description: Name of the prerequisite concept. }
+        area:
+          type: string
+          minLength: 1
+          description: Area of the prerequisite; needed only when the name exists in several areas.
+        kind:
+          allOf:
+            - $ref: "#/components/schemas/EdgeKind"
+          default: hard
+    ImportResource:
+      type: object
+      required: [title, kind]
+      properties:
+        title: { type: string, minLength: 1 }
+        kind: { $ref: "#/components/schemas/Category" }
+        url: { type: string, minLength: 1 }
+        minutes:
+          type: integer
+          minimum: 1
+          description: Duration of the whole resource.
+        segment:
+          type: string
+          minLength: 1
+          description: Part of the resource that covers the concept (e.g. "ch. 5").
+        segment_minutes:
+          type: integer
+          minimum: 1
+          description: Duration of the segment.
+        is_primary: { type: boolean, default: true }
+    ImportReport:
+      type: object
+      required: [applied, items, errors]
+      properties:
+        applied:
+          type: boolean
+          description: True when the changes were written (not a dry run and no errors).
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ImportItem" }
+        errors:
+          type: array
+          description: Problems that block the import; when not empty, nothing is written.
+          items: { type: string }
+    ImportItem:
+      type: object
+      required: [entity, action, label]
+      properties:
+        entity:
+          type: string
+          enum: [area, concept, resource, link, edge]
+        action:
+          type: string
+          enum: [create, update, unchanged]
+        label: { type: string }
+    ParseImportRequest:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string, minLength: 1, maxLength: 100000 }
 
     # ----- lessons -----
     LessonPickRequest:

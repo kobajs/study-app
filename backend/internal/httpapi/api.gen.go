@@ -81,6 +81,54 @@ func (e EdgeKind) Valid() bool {
 	}
 }
 
+// Defines values for ImportItemAction.
+const (
+	ImportItemActionCreate    ImportItemAction = "create"
+	ImportItemActionUnchanged ImportItemAction = "unchanged"
+	ImportItemActionUpdate    ImportItemAction = "update"
+)
+
+// Valid indicates whether the value is a known member of the ImportItemAction enum.
+func (e ImportItemAction) Valid() bool {
+	switch e {
+	case ImportItemActionCreate:
+		return true
+	case ImportItemActionUnchanged:
+		return true
+	case ImportItemActionUpdate:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ImportItemEntity.
+const (
+	ImportItemEntityArea     ImportItemEntity = "area"
+	ImportItemEntityConcept  ImportItemEntity = "concept"
+	ImportItemEntityEdge     ImportItemEntity = "edge"
+	ImportItemEntityLink     ImportItemEntity = "link"
+	ImportItemEntityResource ImportItemEntity = "resource"
+)
+
+// Valid indicates whether the value is a known member of the ImportItemEntity enum.
+func (e ImportItemEntity) Valid() bool {
+	switch e {
+	case ImportItemEntityArea:
+		return true
+	case ImportItemEntityConcept:
+		return true
+	case ImportItemEntityEdge:
+		return true
+	case ImportItemEntityLink:
+		return true
+	case ImportItemEntityResource:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for LessonPickResultOutcome.
 const (
 	LessonPickResultOutcomeLesson            LessonPickResultOutcome = "lesson"
@@ -289,6 +337,13 @@ type AttemptResult struct {
 	Score float64 `json:"score"`
 }
 
+// CatalogImport defines model for CatalogImport.
+type CatalogImport struct {
+	// Areas Optional; only needed to set weights. Areas named by concepts are created anyway.
+	Areas    *[]ImportArea   `json:"areas,omitempty"`
+	Concepts []ImportConcept `json:"concepts"`
+}
+
 // Category defines model for Category.
 type Category string
 
@@ -383,6 +438,72 @@ type GenerateQuestionsRequest struct {
 	Level *QuestionLevel `json:"level,omitempty"`
 }
 
+// ImportArea defines model for ImportArea.
+type ImportArea struct {
+	Name   string   `json:"name"`
+	Weight *float64 `json:"weight,omitempty"`
+}
+
+// ImportConcept defines model for ImportConcept.
+type ImportConcept struct {
+	// Area Area name.
+	Area        string            `json:"area"`
+	Description *string           `json:"description,omitempty"`
+	Name        string            `json:"name"`
+	Requires    *[]ImportPrereq   `json:"requires,omitempty"`
+	Resources   *[]ImportResource `json:"resources,omitempty"`
+}
+
+// ImportItem defines model for ImportItem.
+type ImportItem struct {
+	Action ImportItemAction `json:"action"`
+	Entity ImportItemEntity `json:"entity"`
+	Label  string           `json:"label"`
+}
+
+// ImportItemAction defines model for ImportItem.Action.
+type ImportItemAction string
+
+// ImportItemEntity defines model for ImportItem.Entity.
+type ImportItemEntity string
+
+// ImportPrereq defines model for ImportPrereq.
+type ImportPrereq struct {
+	// Area Area of the prerequisite; needed only when the name exists in several areas.
+	Area *string   `json:"area,omitempty"`
+	Kind *EdgeKind `json:"kind,omitempty"`
+
+	// Name Name of the prerequisite concept.
+	Name string `json:"name"`
+}
+
+// ImportReport defines model for ImportReport.
+type ImportReport struct {
+	// Applied True when the changes were written (not a dry run and no errors).
+	Applied bool `json:"applied"`
+
+	// Errors Problems that block the import; when not empty, nothing is written.
+	Errors []string     `json:"errors"`
+	Items  []ImportItem `json:"items"`
+}
+
+// ImportResource defines model for ImportResource.
+type ImportResource struct {
+	IsPrimary *bool    `json:"is_primary,omitempty"`
+	Kind      Category `json:"kind"`
+
+	// Minutes Duration of the whole resource.
+	Minutes *int `json:"minutes,omitempty"`
+
+	// Segment Part of the resource that covers the concept (e.g. "ch. 5").
+	Segment *string `json:"segment,omitempty"`
+
+	// SegmentMinutes Duration of the segment.
+	SegmentMinutes *int    `json:"segment_minutes,omitempty"`
+	Title          string  `json:"title"`
+	Url            *string `json:"url,omitempty"`
+}
+
 // Lesson defines model for Lesson.
 type Lesson struct {
 	Concept Concept `json:"concept"`
@@ -426,6 +547,11 @@ type LessonPickResultOutcome string
 
 // Origin defines model for Origin.
 type Origin string
+
+// ParseImportRequest defines model for ParseImportRequest.
+type ParseImportRequest struct {
+	Text string `json:"text"`
+}
 
 // Problem defines model for Problem.
 type Problem struct {
@@ -557,6 +683,11 @@ type NotFound = Problem
 // UpstreamError defines model for UpstreamError.
 type UpstreamError = Problem
 
+// ImportCatalogParams defines parameters for ImportCatalog.
+type ImportCatalogParams struct {
+	DryRun *bool `form:"dry_run,omitempty" json:"dry_run,omitempty"`
+}
+
 // ListConceptsParams defines parameters for ListConcepts.
 type ListConceptsParams struct {
 	AreaId *int64 `form:"area_id,omitempty" json:"area_id,omitempty"`
@@ -585,6 +716,12 @@ type UpdateAreaJSONRequestBody = AreaPatch
 
 // CreateAttemptJSONRequestBody defines body for CreateAttempt for application/json ContentType.
 type CreateAttemptJSONRequestBody = AttemptInput
+
+// ImportCatalogJSONRequestBody defines body for ImportCatalog for application/json ContentType.
+type ImportCatalogJSONRequestBody = CatalogImport
+
+// ParseCatalogImportJSONRequestBody defines body for ParseCatalogImport for application/json ContentType.
+type ParseCatalogImportJSONRequestBody = ParseImportRequest
 
 // CreateConceptJSONRequestBody defines body for CreateConcept for application/json ContentType.
 type CreateConceptJSONRequestBody = ConceptInput
@@ -636,6 +773,12 @@ type ServerInterface interface {
 	// CreateAttempt Answer a question
 	// (POST /attempts)
 	CreateAttempt(w http.ResponseWriter, r *http.Request)
+	// ImportCatalog Import many catalog items at once
+	// (POST /catalog/import)
+	ImportCatalog(w http.ResponseWriter, r *http.Request, params ImportCatalogParams)
+	// ParseCatalogImport Turn free text into the import format with AI
+	// (POST /catalog/import:parse)
+	ParseCatalogImport(w http.ResponseWriter, r *http.Request)
 	// ListConcepts List concepts
 	// (GET /concepts)
 	ListConcepts(w http.ResponseWriter, r *http.Request, params ListConceptsParams)
@@ -833,6 +976,53 @@ func (siw *ServerInterfaceWrapper) CreateAttempt(w http.ResponseWriter, r *http.
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.CreateAttempt(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ImportCatalog operation middleware
+func (siw *ServerInterfaceWrapper) ImportCatalog(w http.ResponseWriter, r *http.Request) {
+
+	var err error
+	_ = err
+
+	// Parameter object where we will unmarshal all parameters from the context
+	var params ImportCatalogParams
+
+	// ------------- Optional query parameter "dry_run" -------------
+
+	err = runtime.BindQueryParameterWithOptions("form", true, false, "dry_run", r.URL.Query(), &params.DryRun, runtime.BindQueryParameterOptions{Type: "boolean", Format: ""})
+	if err != nil {
+		var requiredError *runtime.RequiredParameterError
+		if errors.As(err, &requiredError) {
+			siw.ErrorHandlerFunc(w, r, &RequiredParamError{ParamName: "dry_run"})
+		} else {
+			siw.ErrorHandlerFunc(w, r, &InvalidParamFormatError{ParamName: "dry_run", Err: err})
+		}
+		return
+	}
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ImportCatalog(w, r, params)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// ParseCatalogImport operation middleware
+func (siw *ServerInterfaceWrapper) ParseCatalogImport(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.ParseCatalogImport(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1627,6 +1817,8 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodDelete+" "+options.BaseURL+"/resources/{id}", wrapper.DeleteResource)
 	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/resources/{id}", wrapper.GetResource)
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/resources/{id}", wrapper.UpdateResource)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/catalog/import", wrapper.ImportCatalog)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/catalog/import:parse", wrapper.ParseCatalogImport)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/lessons/pick", wrapper.PickLesson)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/lessons/{id}/complete", wrapper.CompleteLesson)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/lessons/{id}/skip", wrapper.SkipLesson)
@@ -1856,6 +2048,93 @@ func (response CreateAttempt404JSONResponse) VisitCreateAttemptResponse(w http.R
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ImportCatalogRequestObject struct {
+	Params ImportCatalogParams
+	Body   *ImportCatalogJSONRequestBody
+}
+
+type ImportCatalogResponseObject interface {
+	VisitImportCatalogResponse(w http.ResponseWriter) error
+}
+
+type ImportCatalog200JSONResponse ImportReport
+
+func (response ImportCatalog200JSONResponse) VisitImportCatalogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ImportCatalog400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ImportCatalog400JSONResponse) VisitImportCatalogResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ParseCatalogImportRequestObject struct {
+	Body *ParseCatalogImportJSONRequestBody
+}
+
+type ParseCatalogImportResponseObject interface {
+	VisitParseCatalogImportResponse(w http.ResponseWriter) error
+}
+
+type ParseCatalogImport200JSONResponse CatalogImport
+
+func (response ParseCatalogImport200JSONResponse) VisitParseCatalogImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ParseCatalogImport400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ParseCatalogImport400JSONResponse) VisitParseCatalogImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ParseCatalogImport502JSONResponse struct{ UpstreamErrorJSONResponse }
+
+func (response ParseCatalogImport502JSONResponse) VisitParseCatalogImportResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.UpstreamErrorJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(502)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2839,6 +3118,12 @@ type StrictServerInterface interface {
 	// CreateAttempt Answer a question
 	// (POST /attempts)
 	CreateAttempt(ctx context.Context, request CreateAttemptRequestObject) (CreateAttemptResponseObject, error)
+	// ImportCatalog Import many catalog items at once
+	// (POST /catalog/import)
+	ImportCatalog(ctx context.Context, request ImportCatalogRequestObject) (ImportCatalogResponseObject, error)
+	// ParseCatalogImport Turn free text into the import format with AI
+	// (POST /catalog/import:parse)
+	ParseCatalogImport(ctx context.Context, request ParseCatalogImportRequestObject) (ParseCatalogImportResponseObject, error)
 	// ListConcepts List concepts
 	// (GET /concepts)
 	ListConcepts(ctx context.Context, request ListConceptsRequestObject) (ListConceptsResponseObject, error)
@@ -3122,6 +3407,70 @@ func (sh *strictHandler) CreateAttempt(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(CreateAttemptResponseObject); ok {
 		if err := validResponse.VisitCreateAttemptResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ImportCatalog operation middleware
+func (sh *strictHandler) ImportCatalog(w http.ResponseWriter, r *http.Request, params ImportCatalogParams) {
+	var request ImportCatalogRequestObject
+
+	request.Params = params
+
+	var body ImportCatalogJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ImportCatalog(ctx, request.(ImportCatalogRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ImportCatalog")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ImportCatalogResponseObject); ok {
+		if err := validResponse.VisitImportCatalogResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// ParseCatalogImport operation middleware
+func (sh *strictHandler) ParseCatalogImport(w http.ResponseWriter, r *http.Request) {
+	var request ParseCatalogImportRequestObject
+
+	var body ParseCatalogImportJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.ParseCatalogImport(ctx, request.(ParseCatalogImportRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "ParseCatalogImport")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(ParseCatalogImportResponseObject); ok {
+		if err := validResponse.VisitParseCatalogImportResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -3850,69 +4199,82 @@ func (sh *strictHandler) GetReviewQueue(w http.ResponseWriter, r *http.Request) 
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
+	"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",
+	"Xl7XDqgXbzpEvblGNkNae8AlCtf36/8fAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

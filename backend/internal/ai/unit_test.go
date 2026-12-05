@@ -47,3 +47,44 @@ func TestSupportsFallback(t *testing.T) {
 		t.Error("fallbacks: only the models that accept them")
 	}
 }
+
+func TestCatalogUserPrompt(t *testing.T) {
+	p := catalogUserPrompt(CatalogRequest{
+		Text:     "DDIA ch. 5: Replication",
+		Areas:    []string{"Distributed"},
+		Existing: []ExistingConcept{{Area: "Distributed", Name: "Partitioning"}},
+	})
+	for _, want := range []string{"- Distributed\n", "- Distributed / Partitioning", "<text>\nDDIA ch. 5: Replication\n</text>"} {
+		if !strings.Contains(p, want) {
+			t.Errorf("prompt lacks %q:\n%s", want, p)
+		}
+	}
+}
+
+func TestParseCatalogCleansUp(t *testing.T) {
+	got, err := parseCatalog(`{"concepts": [
+	  {"area": " Distributed ", "name": " Raft ", "description": "", "requires": [
+	     {"name": "raft", "kind": "hard"}, {"name": "Replication", "kind": "maybe"}, {"name": " "}],
+	   "resources": [{"title": "Paper", "kind": "reading", "minutes": -3}, {"title": "Pod", "kind": "podcast"}]},
+	  {"area": "", "name": "No area", "description": "", "requires": [], "resources": []}
+	]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Concepts) != 1 {
+		t.Fatalf("concepts = %+v, want the one with an area", got.Concepts)
+	}
+	c := got.Concepts[0]
+	if c.Area != "Distributed" || c.Name != "Raft" {
+		t.Errorf("names not trimmed: %+v", c)
+	}
+	if len(c.Requires) != 1 || c.Requires[0] != (CatalogPrereq{Name: "Replication", Kind: "soft"}) {
+		t.Errorf("requires = %+v, want only Replication as soft (self and blank dropped)", c.Requires)
+	}
+	if len(c.Resources) != 1 || c.Resources[0].Title != "Paper" || c.Resources[0].Minutes != 0 {
+		t.Errorf("resources = %+v, want Paper without minutes", c.Resources)
+	}
+	if _, err := parseCatalog("not json"); !errors.Is(err, ErrUnavailable) {
+		t.Errorf("invalid JSON: %v", err)
+	}
+}

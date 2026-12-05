@@ -13,8 +13,8 @@ import (
 // DefaultModel is the Claude model used when AI_MODEL is not set.
 const DefaultModel = "claude-opus-5-5"
 
-// Claude generates questions with the Anthropic Messages API, using
-// structured output so the reply always matches questionsSchema.
+// Claude talks to the Anthropic Messages API, using structured output so
+// the reply always matches the requested schema.
 type Claude struct {
 	client anthropic.Client
 	model  string
@@ -30,16 +30,33 @@ func NewClaude(model string) *Claude {
 }
 
 func (c *Claude) GenerateQuestions(ctx context.Context, req Request) ([]Question, error) {
+	text, err := c.complete(ctx, systemPrompt, userPrompt(req), questionsSchema)
+	if err != nil {
+		return nil, err
+	}
+	return parseQuestions(text)
+}
+
+func (c *Claude) ParseCatalog(ctx context.Context, req CatalogRequest) (Catalog, error) {
+	text, err := c.complete(ctx, catalogSystemPrompt, catalogUserPrompt(req), catalogSchema)
+	if err != nil {
+		return Catalog{}, err
+	}
+	return parseCatalog(text)
+}
+
+// complete sends one prompt and returns the reply, which follows schema.
+func (c *Claude) complete(ctx context.Context, system, user string, schema map[string]any) (string, error) {
 	params := anthropic.BetaMessageNewParams{
 		Model:     c.model,
 		MaxTokens: 16000,
-		System:    []anthropic.BetaTextBlockParam{{Text: systemPrompt}},
+		System:    []anthropic.BetaTextBlockParam{{Text: system}},
 		Messages: []anthropic.BetaMessageParam{
-			anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(userPrompt(req))),
+			anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock(user)),
 		},
 		OutputConfig: anthropic.BetaOutputConfigParam{
 			Effort: anthropic.BetaOutputConfigEffortMedium,
-			Format: anthropic.BetaJSONOutputFormatParam{Schema: questionsSchema},
+			Format: anthropic.BetaJSONOutputFormatParam{Schema: schema},
 		},
 	}
 	if supportsFallback(c.model) {
@@ -49,10 +66,10 @@ func (c *Claude) GenerateQuestions(ctx context.Context, req Request) ([]Question
 	}
 	resp, err := c.client.Beta.Messages.New(ctx, params)
 	if err != nil {
-		return nil, classify(err)
+		return "", classify(err)
 	}
 	if resp.StopReason != anthropic.BetaStopReasonEndTurn {
-		return nil, fmt.Errorf("%w: stopped with %s", ErrUnavailable, resp.StopReason)
+		return "", fmt.Errorf("%w: stopped with %s", ErrUnavailable, resp.StopReason)
 	}
 	var text strings.Builder
 	for _, block := range resp.Content {
@@ -60,7 +77,7 @@ func (c *Claude) GenerateQuestions(ctx context.Context, req Request) ([]Question
 			text.WriteString(t.Text)
 		}
 	}
-	return parseQuestions(text.String())
+	return text.String(), nil
 }
 
 // supportsFallback reports whether the model accepts server-side refusal
