@@ -99,6 +99,13 @@ Routes defined in the spec but not implemented yet return `501` from generated s
 
 Run `make check` before every commit. CI ([`.github/workflows`](.github/workflows)) runs the same targets.
 
+## CI and code review
+
+- [`ci.yml`](.github/workflows/ci.yml) runs the backend and frontend checks in parallel, each only when its paths change. Its `ci-ok` job always runs and is the one CI check to require.
+- The `main` ruleset requests a Copilot code review on every push to a PR, and blocks merging on high-severity CodeQL alerts. Merges are squash-only.
+
+To require CI, add `ci-ok` to the required status checks of the `main` ruleset (Settings → Rules → Rulesets). Turn on "Allow auto-merge" in the repository settings to merge a PR on its own once its required checks pass.
+
 ## Roadmap
 
 - **v0 (current)** — catalog CRUD, lessons, post-lesson questions, per-concept FSRS and stages, review with select questions, AI-generated questions, PWA.

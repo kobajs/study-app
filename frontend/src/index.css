@@ -168,3 +168,8 @@ ul.plain { list-style: none; padding: 0; margin: 0; }
 .import-create { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
 .import-update { background: color-mix(in srgb, #d97706 18%, transparent); color: #d97706; }
 .import-unchanged { background: color-mix(in srgb, var(--muted) 15%, transparent); color: var(--muted); }
+
+/* next review */
+.row.nowrap { flex-wrap: nowrap; }
+.due { white-space: nowrap; }
+.due-now { color: var(--accent); font-weight: 600; }

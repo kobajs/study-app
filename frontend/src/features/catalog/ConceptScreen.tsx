@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { $api } from '../../api/client'
-import { ErrorText, StageBadge } from '../../ui'
+import { DueText, ErrorText, StageBadge } from '../../ui'
 import { PrereqSection } from './PrereqSection'
 import { QuestionsSection } from './QuestionsSection'
 import { ResourcesSection } from './ResourcesSection'
@@ -43,7 +43,10 @@ export function ConceptScreen({ id, onBack, onOpen }: { id: number; onBack: () =
         <header className="concept-head">
           <div className="row spread">
             <h2>{c.name}</h2>
-            <StageBadge stage={c.stage} />
+            <span className="row nowrap">
+              <DueText due={c.due} />
+              <StageBadge stage={c.stage} />
+            </span>
           </div>
           {c.description && <p className="muted">{c.description}</p>}
           <div className="row">
