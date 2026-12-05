@@ -1,0 +1,111 @@
+name: ci
+
+# One workflow with an always-present `ci-ok` job, so branch protection can
+# require a single check. Backend and frontend only run when their paths change;
+# a skipped job counts as passed.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: read # dorny/paths-filter lists the PR's files
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            shared: &shared
+              - "api/**"
+              - "scripts/**"
+              - "Makefile"
+              - "mise.toml"
+              - ".github/workflows/ci.yml"
+            backend:
+              - *shared
+              - "backend/**"
+              - "frontend/src/api/**"
+            frontend:
+              - *shared
+              - "frontend/**"
+
+  backend:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: study
+          POSTGRES_PASSWORD: study
+          POSTGRES_DB: study
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U study" --health-interval 2s --health-timeout 3s --health-retries 20
+    env:
+      DATABASE_URL: postgres://study:study@localhost:5432/study?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2 # Go and Node at the versions in mise.toml
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+            ~/.cache/golangci-lint
+          key: go-${{ runner.os }}-${{ hashFiles('backend/go.sum', 'backend/tools/go.sum', 'mise.toml') }}
+      - name: npm ci (Redocly and openapi-typescript)
+        run: npm ci
+        working-directory: frontend
+      - run: make check-api
+      - run: make check-gen
+      - run: make check-backend
+      - name: Docker image builds
+        run: docker build backend
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jdx/mise-action@v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json', 'mise.toml') }}
+      - run: npm ci
+        working-directory: frontend
+      - run: make check-api
+      - run: make check-frontend
+
+  # The check that branch protection requires. It always runs and fails if any
+  # job above failed or was cancelled.
+  ci-ok:
+    if: always()
+    needs: [changes, backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for r in $RESULTS; do
+            [[ "$r" == success || "$r" == skipped ]] || exit 1
+          done
