@@ -30,9 +30,12 @@ type Params struct {
 	WeightInProgress  float64
 	WeightRecentArea  float64
 	WeightProvisional float64
-	Temperature       float64
-	TopK              int
-	TimeSlack         float64 // 0.2 = a resource may run 20% over the available time
+	// RecentAreaPenalties scales WeightRecentArea for the areas of the latest
+	// completed lessons, newest first (e.g. [1.0, 0.5]).
+	RecentAreaPenalties []float64
+	Temperature         float64
+	TopK                int
+	TimeSlack           float64 // 0.2 = a resource may run 20% over the available time
 }
 
 // Request is what the user asked for.
@@ -61,16 +64,16 @@ func Score(c Candidate, p Params, recentAreas []int64) float64 {
 	if c.InProgress {
 		s += p.WeightInProgress
 	}
-	s -= p.WeightRecentArea * recentAreaPenalty(c.AreaID, recentAreas)
+	s -= p.WeightRecentArea * recentAreaPenalty(c.AreaID, recentAreas, p.RecentAreaPenalties)
 	if c.Provisional {
 		s -= p.WeightProvisional
 	}
 	return s
 }
 
-// recentAreaPenalty is 1.0 for the last lesson's area, 0.5 for the one before.
-func recentAreaPenalty(area int64, recent []int64) float64 {
-	penalties := []float64{1.0, 0.5}
+// recentAreaPenalty is penalties[i] when the area was the i-th most recent
+// lesson's area (the newest match wins), and 0 when it is not recent.
+func recentAreaPenalty(area int64, recent []int64, penalties []float64) float64 {
 	for i, a := range recent {
 		if i >= len(penalties) {
 			break

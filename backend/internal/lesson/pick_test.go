@@ -9,7 +9,8 @@ func ptr(n int) *int { return &n }
 
 var params = Params{
 	WeightArea: 1.0, WeightUnlock: 0.8, WeightInProgress: 0.5, WeightRecentArea: 0.7, WeightProvisional: 0.3,
-	Temperature: 0.5, TopK: 5, TimeSlack: 0.2,
+	RecentAreaPenalties: []float64{1.0, 0.5},
+	Temperature:         0.5, TopK: 5, TimeSlack: 0.2,
 }
 
 func TestFits(t *testing.T) {

@@ -17,6 +17,7 @@ type Settings struct {
 	WeightInProgress      float64
 	WeightRecentArea      float64
 	WeightProvisional     float64
+	RecentAreaPenalties   []float64
 	PickTemperature       float64
 	PickTopK              int
 	TimeSlack             float64
@@ -46,6 +47,7 @@ func Load(ctx context.Context, q *store.Queries) (Settings, error) {
 		{"weight_in_progress", &s.WeightInProgress},
 		{"weight_recent_area", &s.WeightRecentArea},
 		{"weight_provisional", &s.WeightProvisional},
+		{"recent_area_penalties", &s.RecentAreaPenalties},
 		{"pick_temperature", &s.PickTemperature},
 		{"pick_top_k", &s.PickTopK},
 		{"time_slack", &s.TimeSlack},

@@ -2,7 +2,7 @@
 -- no active select question cannot be, so it does not block lessons either.
 -- name: ReviewQueueSize :one
 SELECT count(*) FROM concept_mastery m
-WHERE m.stage <> 'done' AND m.due <= now()
+WHERE m.stage <> 'done' AND m.due <= sqlc.arg(now)::timestamptz
   AND EXISTS (
     SELECT 1 FROM questions q
     WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')

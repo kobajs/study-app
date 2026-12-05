@@ -44,8 +44,9 @@ func (s *Scheduler) Stage(stability float64) string {
 	}
 }
 
-// Review applies one rating to the concept's card. A nil current means the
-// concept has never been reviewed (its first correct post-lesson answer).
+// Review applies one rating to the concept's card. A nil current starts a
+// new card: the lesson's completion (Good) or the first post-lesson answer
+// re-rating it (Good if right, Again if wrong).
 func (s *Scheduler) Review(conceptID int64, current *store.ConceptMastery, rating fsrs.Rating, now time.Time) (store.UpsertMasteryParams, error) {
 	card := fsrs.NewCard(now)
 	if current != nil {

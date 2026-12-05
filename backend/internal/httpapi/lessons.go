@@ -24,7 +24,7 @@ func (s *Server) PickLesson(ctx context.Context, req PickLessonRequestObject) (P
 	if err != nil {
 		return nil, err
 	}
-	queue, err := s.q.ReviewQueueSize(ctx)
+	queue, err := s.q.ReviewQueueSize(ctx, s.now())
 	if err != nil {
 		return nil, err
 	}
@@ -38,7 +38,7 @@ func (s *Server) PickLesson(ctx context.Context, req PickLessonRequestObject) (P
 	if err != nil {
 		return nil, err
 	}
-	recent, err := s.q.RecentLessonAreas(ctx, 2)
+	recent, err := s.q.RecentLessonAreas(ctx, int32(len(cfg.RecentAreaPenalties))) //nolint:gosec // a short settings list
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,8 @@ func (s *Server) PickLesson(ctx context.Context, req PickLessonRequestObject) (P
 	params := lesson.Params{
 		WeightArea: cfg.WeightArea, WeightUnlock: cfg.WeightUnlock, WeightInProgress: cfg.WeightInProgress,
 		WeightRecentArea: cfg.WeightRecentArea, WeightProvisional: cfg.WeightProvisional,
-		Temperature: cfg.PickTemperature, TopK: cfg.PickTopK, TimeSlack: cfg.TimeSlack,
+		RecentAreaPenalties: cfg.RecentAreaPenalties,
+		Temperature:         cfg.PickTemperature, TopK: cfg.PickTopK, TimeSlack: cfg.TimeSlack,
 	}
 
 	picked, ok := lesson.Pick(cands, lreq, params, s.rand)
@@ -143,7 +144,10 @@ func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestOb
 	var questions []store.Question
 	err = s.tx(ctx, func(q *store.Queries) error {
 		session, err := q.GetSession(ctx, req.Id)
-		if err != nil || session.Mode != "lesson" {
+		if err != nil {
+			return notFoundIfNoRows(err, "lesson")
+		}
+		if session.Mode != "lesson" {
 			return notFound("lesson")
 		}
 		if session.ConceptID == nil || session.ResourceID == nil {

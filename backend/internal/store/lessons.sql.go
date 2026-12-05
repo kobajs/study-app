@@ -7,6 +7,7 @@ package store
 
 import (
 	"context"
+	"time"
 )
 
 const completeSession = `-- name: CompleteSession :one
@@ -375,7 +376,7 @@ func (q *Queries) RecentLessonAreas(ctx context.Context, limit int32) ([]int64, 
 
 const reviewQueueSize = `-- name: ReviewQueueSize :one
 SELECT count(*) FROM concept_mastery m
-WHERE m.stage <> 'done' AND m.due <= now()
+WHERE m.stage <> 'done' AND m.due <= $1::timestamptz
   AND EXISTS (
     SELECT 1 FROM questions q
     WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')
@@ -384,8 +385,8 @@ WHERE m.stage <> 'done' AND m.due <= now()
 
 // ReviewQueueSize counts due concepts that can be reviewed: a concept with
 // no active select question cannot be, so it does not block lessons either.
-func (q *Queries) ReviewQueueSize(ctx context.Context) (int64, error) {
-	row := q.db.QueryRow(ctx, reviewQueueSize)
+func (q *Queries) ReviewQueueSize(ctx context.Context, now time.Time) (int64, error) {
+	row := q.db.QueryRow(ctx, reviewQueueSize, now)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
