@@ -19,7 +19,7 @@ Everything is in English: conversation with the user, code comments, identifiers
 api/openapi.yaml
 backend/{cmd/api, internal/{httpapi,lesson,mastery,settings,ai,store,testdb}, db/{migrations,queries}, sqlc.yaml, Dockerfile}
 frontend/src/{api, features/{lesson,review,catalog}}
-docker-compose.yml   Makefile   scripts/   .github/workflows/{ci,ai-review}.yml
+docker-compose.yml   Makefile   scripts/   .github/workflows/ci.yml
 ```
 
 ## Conventions
@@ -63,4 +63,4 @@ Tests:
 
 CI (`.github/workflows/`) runs the same targets, with Go/Node from `mise.toml`.
 
-PRs: `ci.yml`'s `ci-ok` job and the `ai-review` status (Claude's review, from `ai-review.yml`) are required on `main`. On a `merge` verdict the workflow squash-merges the PR, except PRs that change `.github/`, `.claude/` or `CLAUDE.md` or carry the `no-automerge` label. Never merge a PR yourself; fix what CI or the review reports and push again. See README "CI, AI review and auto-merge".
+PRs: `ci.yml`'s `ci-ok` job is the single CI check (it always runs; skipped path-filtered jobs count as passed). Copilot reviews every push to a PR. Never merge a PR yourself; fix what CI or the review reports and push again.

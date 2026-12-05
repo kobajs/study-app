@@ -99,19 +99,12 @@ Routes defined in the spec but not implemented yet return `501` from generated s
 
 Run `make check` before every commit. CI ([`.github/workflows`](.github/workflows)) runs the same targets.
 
-## CI, AI review and auto-merge
+## CI and code review
 
-- [`ci.yml`](.github/workflows/ci.yml) runs the backend and frontend checks in parallel, each only when its paths change. Its `ci-ok` job always runs and is the one required CI check.
-- [`ai-review.yml`](.github/workflows/ai-review.yml) waits for `ci-ok`, has Claude review the PR (inline comments plus one summary comment), and reports an `ai-review` status: `merge`, `changes_requested` or `needs_human`. On `merge` it squash-merges the reviewed commit.
-- It reviews only PRs that the repository owner opens from a branch of this repository. It never auto-merges a PR that changes `.github/`, `.claude/` or `CLAUDE.md`, or one labelled `no-automerge`: merge those yourself.
-- The workflow runs from `main`'s copy (`pull_request_target`), so a PR cannot change its own review.
+- [`ci.yml`](.github/workflows/ci.yml) runs the backend and frontend checks in parallel, each only when its paths change. Its `ci-ok` job always runs and is the one CI check to require.
+- The `main` ruleset requests a Copilot code review on every push to a PR, and blocks merging on high-severity CodeQL alerts. Merges are squash-only.
 
-One-time setup:
-
-1. `claude setup-token`, then add the token as the `CLAUDE_CODE_OAUTH_TOKEN` Actions secret.
-2. Repository settings: allow auto-merge and delete head branches automatically.
-3. Create the `no-automerge` label.
-4. Protect `main`: require the `ci-ok` and `ai-review` checks (admins may bypass, for manual merges).
+To require CI, add `ci-ok` to the required status checks of the `main` ruleset (Settings → Rules → Rulesets). Turn on "Allow auto-merge" in the repository settings to merge a PR on its own once its required checks pass.
 
 ## Roadmap
 
