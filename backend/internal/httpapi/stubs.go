@@ -3,15 +3,8 @@
 // notImplemented; implement the method on Server and run `make gen`.
 package httpapi
 
-import (
-	"context"
-	"errors"
-)
+import "errors"
 
 var ErrNotImplemented = errors.New("not implemented")
 
 type notImplemented struct{}
-
-func (notImplemented) GenerateConceptQuestions(context.Context, GenerateConceptQuestionsRequestObject) (GenerateConceptQuestionsResponseObject, error) {
-	return nil, ErrNotImplemented
-}

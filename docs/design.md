@@ -48,6 +48,7 @@ The app is generic (any text-based track), not interview-specific. The concept l
 - Questions are about the concept and apply to any of its material.
 - `single`/`multi`: `correct_options`, deterministic grading.
 - `text` (v1): `reference_answer` + a `rubric` with key points (e.g. "mentions replication lag", "explains the consistency trade-off"). The AI compares the answer against the rubric and returns a score + short feedback, and the score becomes the FSRS rating. A "dispute" button (`disputed`, `override_score`).
+- AI generation (v0): `POST /concepts/{id}/questions:generate` asks Claude (`AI_MODEL`, default `claude-opus-5-5`, structured output) for `count` select questions (default 3). Without a requested level, the level follows the concept's stage. The concept's existing prompts, rejected ones included, are sent so they are not repeated. Generated questions go through the same validation as hand-written ones; invalid ones are dropped, and the rest are stored as `origin = ai`, `status = suggested`, to be approved in the catalog.
 - Flashcards (v1) come from three sources: the user, the AI, or quiz mistakes (suggested at the end of a review; the user accepts them or not).
 
 ## 6. Two separate FSRS instances

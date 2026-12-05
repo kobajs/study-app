@@ -15,6 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	middleware "github.com/oapi-codegen/nethttp-middleware"
 
+	"github.com/kobajs/study-app/backend/internal/ai"
 	"github.com/kobajs/study-app/backend/internal/store"
 )
 
@@ -22,16 +23,22 @@ const BasePath = "/api/v1"
 
 // Server implements StrictServerInterface.
 type Server struct {
-	notImplemented
+	notImplemented //nolint:unused // empty while every route is implemented; new routes get 501 stubs here
+
 	pool *pgxpool.Pool
 	q    *store.Queries
 	now  func() time.Time
 	rand func() float64
+	ai   ai.Generator
 }
 
 var _ StrictServerInterface = (*Server)(nil)
 
 type Option func(*Server)
+
+// WithGenerator sets the AI question generator. Without one, generating
+// questions answers 502.
+func WithGenerator(g ai.Generator) Option { return func(s *Server) { s.ai = g } }
 
 // WithClock overrides time.Now (tests).
 func WithClock(now func() time.Time) Option { return func(s *Server) { s.now = now } }

@@ -22,6 +22,8 @@ func conflict(format string, a ...any) error {
 	return &httpError{http.StatusConflict, fmt.Sprintf(format, a...)}
 }
 
+func badGateway(msg string) error { return &httpError{http.StatusBadGateway, msg} }
+
 func badRequest(format string, a ...any) error {
 	return &httpError{http.StatusBadRequest, fmt.Sprintf(format, a...)}
 }

@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kobajs/study-app/backend/db"
+	"github.com/kobajs/study-app/backend/internal/ai"
 	"github.com/kobajs/study-app/backend/internal/httpapi"
 )
 
@@ -44,7 +45,9 @@ func run() error {
 		}
 	}
 
-	api := httpapi.NewServer(pool)
+	// Credentials come from ANTHROPIC_API_KEY (or an `ant auth login` profile);
+	// without them, generating questions answers 502.
+	api := httpapi.NewServer(pool, httpapi.WithGenerator(ai.NewClaude(os.Getenv("AI_MODEL"))))
 	apiHandler, err := api.Handler()
 	if err != nil {
 		return err

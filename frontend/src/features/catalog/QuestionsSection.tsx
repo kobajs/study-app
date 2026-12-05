@@ -13,6 +13,7 @@ export function QuestionsSection({ conceptId }: { conceptId: number }) {
   const questions = $api.useQuery('get', '/concepts/{id}/questions', { params: { path: { id: conceptId } } })
   const update = $api.useMutation('patch', '/questions/{id}')
   const del = $api.useMutation('delete', '/questions/{id}')
+  const generate = $api.useMutation('post', '/concepts/{id}/questions:generate')
   const [adding, setAdding] = useState(false)
 
   const setStatus = (id: number, status: Schema<'QuestionStatus'>) =>
@@ -21,7 +22,28 @@ export function QuestionsSection({ conceptId }: { conceptId: number }) {
   const list = (questions.data ?? []).filter((q) => q.status !== 'rejected')
 
   return (
-    <Section title="Questions" action={!adding && <button className="link" onClick={() => setAdding(true)}>+ write</button>}>
+    <Section
+      title="Questions"
+      action={
+        !adding && (
+          <div className="row">
+            <button
+              className="link"
+              disabled={generate.isPending}
+              onClick={() => generate.mutate({ params: { path: { id: conceptId } }, body: {} })}
+            >
+              {generate.isPending ? 'asking the AI…' : '+ suggest with AI'}
+            </button>
+            <button className="link" onClick={() => setAdding(true)}>+ write</button>
+          </div>
+        )
+      }
+    >
+      {generate.isSuccess && (
+        <p className="muted small">
+          {generate.data.length} suggested. Approve the good ones; only active questions are asked.
+        </p>
+      )}
       {questions.isSuccess && list.length === 0 && !adding && (
         <p className="muted small">No active questions: there will be no quiz for this concept after the lesson.</p>
       )}
@@ -56,7 +78,7 @@ export function QuestionsSection({ conceptId }: { conceptId: number }) {
         ))}
       </ul>
       {adding && <QuestionForm conceptId={conceptId} onDone={() => setAdding(false)} />}
-      <ErrorText error={questions.error ?? update.error ?? del.error} />
+      <ErrorText error={questions.error ?? update.error ?? del.error ?? generate.error} />
     </Section>
   )
 }
