@@ -19,7 +19,7 @@ Everything is in English: conversation with the user, code comments, identifiers
 api/openapi.yaml
 backend/{cmd/api, internal/{httpapi,lesson,mastery,settings,ai,store,testdb}, db/{migrations,queries}, sqlc.yaml, Dockerfile}
 frontend/src/{api, features/{lesson,review,catalog}}
-docker-compose.yml   Makefile   scripts/   .github/workflows/{backend,frontend}.yml
+docker-compose.yml   Makefile   scripts/   .github/workflows/ci.yml
 ```
 
 ## Conventions
@@ -62,3 +62,5 @@ Tests:
 - Frontend: Vitest for pure logic (`*.test.ts`). Non-trivial component logic goes into a pure, tested function.
 
 CI (`.github/workflows/`) runs the same targets, with Go/Node from `mise.toml`.
+
+PRs: `ci.yml`'s `ci-ok` job is the single CI check (it always runs; skipped path-filtered jobs count as passed). Copilot reviews every push to a PR. Never merge a PR yourself; fix what CI or the review reports and push again.
