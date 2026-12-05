@@ -1,9 +1,9 @@
-// Package testdb cria um banco Postgres descartável para testes de integração.
+// Package testdb creates a throwaway Postgres database for integration tests.
 //
-// Usa TEST_DATABASE_URL (ou DATABASE_URL) como conexão de administração,
-// cria um banco novo com as migrations aplicadas e o remove no fim.
-// Sem nenhuma das duas variáveis, os testes que dependem dele são pulados,
-// a menos que REQUIRE_TEST_DB esteja definido (make check e CI), quando falham.
+// It uses TEST_DATABASE_URL (or DATABASE_URL) as the admin connection,
+// creates a fresh database with the migrations applied, and drops it at the end.
+// Without either variable, tests that depend on it are skipped, unless
+// REQUIRE_TEST_DB is set (make check and CI), in which case they fail.
 package testdb
 
 import (
@@ -27,7 +27,7 @@ type DB struct {
 	name    string
 }
 
-// Open cria o banco de teste. Retorna nil (e uma razão) se não houver Postgres configurado.
+// Open creates the test database. It returns nil (and a reason) when no Postgres is configured.
 func Open(ctx context.Context) (*DB, string, error) {
 	admin := os.Getenv("TEST_DATABASE_URL")
 	if admin == "" {
@@ -79,7 +79,7 @@ func (d *DB) Close(ctx context.Context) error {
 	return err
 }
 
-// Reset apaga os dados do usuário, mantendo settings e tracks semeados pela migration.
+// Reset wipes user data, keeping the settings and tracks seeded by the migration.
 func (d *DB) Reset(t testing.TB) {
 	t.Helper()
 	_, err := d.Pool.Exec(context.Background(), `

@@ -14,7 +14,7 @@ linters:
     - unconvert
     - unparam
     - usestdlibvars
-  # misspell fica de fora: os comentários são em português.
+  # misspell is left out: UI strings and seed data are in Portuguese.
   exclusions:
     generated: strict # api.gen.go, store/*.go e stubs.go
     rules:

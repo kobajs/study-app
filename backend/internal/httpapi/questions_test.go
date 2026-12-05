@@ -46,7 +46,7 @@ func TestQuestions(t *testing.T) {
 		})
 	}
 
-	// Rejeitar e filtrar por status.
+	// Reject, then filter by status.
 	must(t, http.StatusOK, "PATCH", fmt.Sprintf("/questions/%d", q.Id), map[string]any{"status": "rejected"}, &q)
 	if q.Status != api.QuestionStatusRejected {
 		t.Errorf("status = %s", q.Status)
@@ -58,7 +58,7 @@ func TestQuestions(t *testing.T) {
 		t.Errorf("active=%d rejected=%d", len(active), len(rejected))
 	}
 
-	// PATCH valida o estado final: trocar opções invalida o gabarito antigo? Aqui não (índice 0 continua).
+	// PATCH validates the final state: here the old answer key (index 0) is still valid.
 	must(t, http.StatusOK, "PATCH", fmt.Sprintf("/questions/%d", q.Id),
 		map[string]any{"options": []string{"A", "B", "C"}, "explanation": "porque sim"}, &q)
 	if len(q.Options) != 3 || q.Explanation.MustGet() != "porque sim" {

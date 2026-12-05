@@ -9,7 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-// httpError carrega o status HTTP até o ResponseErrorHandlerFunc.
+// httpError carries an HTTP status up to ResponseErrorHandlerFunc.
 type httpError struct {
 	status int
 	msg    string
@@ -26,8 +26,8 @@ func badRequest(format string, a ...any) error {
 	return &httpError{http.StatusBadRequest, fmt.Sprintf(format, a...)}
 }
 
-// statusFor traduz erros de domínio e do Postgres em status HTTP.
-// Retorna 0 para erros inesperados (500).
+// statusFor maps domain and Postgres errors to HTTP statuses.
+// It returns 0 for unexpected errors (500).
 func statusFor(err error) (int, string) {
 	var he *httpError
 	if errors.As(err, &he) {
@@ -53,7 +53,7 @@ func statusFor(err error) (int, string) {
 	return 0, ""
 }
 
-// mustAffect transforma "0 linhas afetadas" em 404.
+// mustAffect turns "0 rows affected" into a 404.
 func mustAffect(n int64, err error, what string) error {
 	if err != nil {
 		return err

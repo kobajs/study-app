@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Falha se o código gerado no disco não bate com o que `make gen` produz
-# a partir de api/openapi.yaml e backend/db/. Deixa os arquivos regenerados.
+# Fails if the generated code on disk does not match what `make gen` produces
+# from api/openapi.yaml and backend/db/. Leaves the files regenerated.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

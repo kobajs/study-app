@@ -259,7 +259,7 @@ type WouldCreateCycleParams struct {
 	PrereqID  int64
 }
 
-// WouldCreateCycle: true se prereq_id já depende (transitivamente) de concept_id.
+// WouldCreateCycle: true if prereq_id already (transitively) depends on concept_id.
 func (q *Queries) WouldCreateCycle(ctx context.Context, arg WouldCreateCycleParams) (bool, error) {
 	row := q.db.QueryRow(ctx, wouldCreateCycle, arg.ConceptID, arg.PrereqID)
 	var cycle bool

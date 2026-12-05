@@ -189,7 +189,7 @@ type UpdateResourceParams struct {
 	Minutes    *int32
 }
 
-// url/minutes: set_* distingue "não mexer" de "limpar (null)".
+// url/minutes: set_* tells "leave as is" apart from "clear (null)".
 func (q *Queries) UpdateResource(ctx context.Context, arg UpdateResourceParams) (Resource, error) {
 	row := q.db.QueryRow(ctx, updateResource,
 		arg.ID,

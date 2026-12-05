@@ -2,20 +2,20 @@ import createFetchClient from 'openapi-fetch'
 import createClient from 'openapi-react-query'
 import type { components, paths } from './schema'
 
-// Em produção, VITE_API_BASE_URL aponta para https://api.<domínio>; em dev o Vite faz proxy de /api.
+// In production VITE_API_BASE_URL points to https://api.<domain>; in dev Vite proxies /api.
 const baseUrl = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1`
 
-/** Cliente fetch tipado pelo OpenAPI (uso fora de componentes). */
+/** Fetch client typed from the OpenAPI spec (for use outside components). */
 export const fetchClient = createFetchClient<paths>({ baseUrl })
 
 /**
- * Hooks do TanStack Query tipados pelo OpenAPI:
+ * TanStack Query hooks typed from the OpenAPI spec:
  *   $api.useQuery('get', '/concepts/{id}', { params: { path: { id } } })
  *   $api.useMutation('post', '/lessons/pick')
- *   $api.queryOptions('get', '/areas')  // para prefetch / invalidate
- * Rota, params, body e resposta são checados contra api/openapi.yaml.
+ *   $api.queryOptions('get', '/areas')  // for prefetch / invalidate
+ * Route, params, body and response are checked against api/openapi.yaml.
  */
 export const $api = createClient(fetchClient)
 
-/** Atalho para os schemas: Schema<'Concept'>, Schema<'LessonPickResult'>… */
+/** Shorthand for schemas: Schema<'Concept'>, Schema<'LessonPickResult'>… */
 export type Schema<K extends keyof components['schemas']> = components['schemas'][K]

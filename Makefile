@@ -8,7 +8,7 @@ GOOSE := cd backend && $(GOTOOL) goose -dir db/migrations postgres "$(DATABASE_U
 .PHONY: db migrate migrate-down migrate-status migration gen dev dev-api dev-web build test \
 	check check-api check-gen check-backend check-frontend lint fmt
 
-db: ## sobe o Postgres local
+db: ## start local Postgres
 	@docker compose up -d --wait db >/dev/null
 
 migrate: ## goose up
@@ -29,7 +29,7 @@ gen: ## sqlc + oapi-codegen + openapi-typescript
 	backend/scripts/stubs.sh
 	cd frontend && npm run gen
 
-dev: ## API com hot reload + Vite com proxy de /api
+dev: ## API with hot reload + Vite proxying /api
 	@trap 'kill 0' EXIT; $(MAKE) dev-api & $(MAKE) dev-web & wait
 
 dev-api:
@@ -38,16 +38,16 @@ dev-api:
 dev-web:
 	cd frontend && npm run dev
 
-build: ## binário da API e bundle do front
+build: ## API binary and frontend bundle
 	cd backend && go build -o bin/api ./cmd/api
 	cd frontend && npm run build
 
-test: ## testes Go (unit + integração) e Vitest
+test: ## Go tests (unit + integration) and Vitest
 	$(if $(CI),,@$(MAKE) --no-print-directory db)
 	cd backend && REQUIRE_TEST_DB=1 go test -race -count=1 ./...
 	cd frontend && npm run test
 
-fmt: ## formata o Go (gofumpt + goimports)
+fmt: ## format Go (gofumpt + goimports)
 	cd backend && $(GOTOOL) golangci-lint fmt ./...
 
 lint: ## golangci-lint + oxlint + redocly
@@ -55,18 +55,18 @@ lint: ## golangci-lint + oxlint + redocly
 	cd frontend && npm run lint
 	cd frontend && npm run lint:api
 
-# ---------- verificação completa: rode depois de cada mudança ----------
+# ---------- full verification: run after every change ----------
 
-check: check-api check-gen check-backend check-frontend ## tudo: spec, código gerado, lint, typecheck, testes, build
+check: check-api check-gen check-backend check-frontend ## everything: spec, generated code, lint, typecheck, tests, build
 	@echo "✅ all checks passed"
 
-check-api: ## lint do OpenAPI (Redocly, recommended-strict)
+check-api: ## OpenAPI lint (Redocly, recommended-strict)
 	cd frontend && npm run lint:api
 
-check-gen: ## código gerado (sqlc, oapi-codegen, stubs, openapi-typescript) em dia
+check-gen: ## generated code (sqlc, oapi-codegen, stubs, openapi-typescript) is up to date
 	scripts/gen-check.sh
 
-check-backend: ## golangci-lint, testes com -race (Postgres obrigatório), build
+check-backend: ## golangci-lint, tests with -race (Postgres required), build
 	cd backend && $(GOTOOL) golangci-lint run ./...
 	$(if $(CI),,@$(MAKE) --no-print-directory db)
 	cd backend && REQUIRE_TEST_DB=1 go test -race -count=1 ./...

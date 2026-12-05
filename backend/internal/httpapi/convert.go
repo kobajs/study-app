@@ -92,7 +92,7 @@ func nullableOf[T any](p *T) nullable.Nullable[T] {
 	return nullable.NewNullableWithValue(*p)
 }
 
-// patchField traduz um campo nullable de PATCH: set=false → não mexer; set=true, v=nil → limpar.
+// patchField unpacks a nullable PATCH field: set=false → leave as is; set=true, v=nil → clear.
 func patchField[T any](n nullable.Nullable[T]) (set bool, v *T) {
 	if !n.IsSpecified() {
 		return false, nil

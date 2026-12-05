@@ -47,7 +47,7 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// setup pula o teste sem Postgres e zera os dados.
+// setup skips the test without Postgres and wipes the data.
 func setup(t *testing.T) {
 	t.Helper()
 	if tdb == nil {
@@ -68,7 +68,7 @@ func (r resp) decode(t *testing.T, v any) {
 	}
 }
 
-// call faz uma requisição a /api/v1 + path. body pode ser nil, um valor (vira JSON) ou string (JSON cru).
+// call sends a request to /api/v1 + path. body may be nil, a value (encoded as JSON) or a string (raw JSON).
 func call(t *testing.T, method, path string, body any) resp {
 	t.Helper()
 	var rd io.Reader
@@ -99,7 +99,7 @@ func call(t *testing.T, method, path string, body any) resp {
 	return resp{res.StatusCode, b}
 }
 
-// must chama e exige o status; decodifica em out se não for nil.
+// must calls and requires the status; decodes into out when it is not nil.
 func must(t *testing.T, want int, method, path string, body, out any) {
 	t.Helper()
 	r := call(t, method, path, body)

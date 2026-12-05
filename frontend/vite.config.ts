@@ -20,7 +20,7 @@ export default defineConfig({
         icons: [{ src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
       },
       workbox: {
-        // A API nunca vem do cache: respostas antigas de review/lição seriam enganosas.
+        // The API is never served from cache: stale review/lesson responses would be misleading.
         navigateFallbackDenylist: [/^\/api\//],
       },
     }),

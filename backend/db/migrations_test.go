@@ -8,8 +8,8 @@ import (
 	"github.com/kobajs/study-app/backend/internal/testdb"
 )
 
-// TestMigrationsRoundTrip garante que todo Down desfaz o Up correspondente:
-// sobe tudo (testdb.Open), desce até zero e sobe de novo.
+// TestMigrationsRoundTrip ensures every Down undoes its Up:
+// migrate all the way up (testdb.Open), down to zero, and up again.
 func TestMigrationsRoundTrip(t *testing.T) {
 	ctx := context.Background()
 	tdb, skip, err := testdb.Open(ctx)

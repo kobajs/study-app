@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Verifica API e banco */
+        /** Check API and database */
         get: operations["getHealth"];
         put?: never;
         post?: never;
@@ -28,10 +28,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lista áreas */
+        /** List areas */
         get: operations["listAreas"];
         put?: never;
-        /** Cria área */
+        /** Create area */
         post: operations["createArea"];
         delete?: never;
         options?: never;
@@ -48,15 +48,15 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Detalha área */
+        /** Get area */
         get: operations["getArea"];
         put?: never;
         post?: never;
-        /** Apaga área (e seus conceitos) */
+        /** Delete area (and its concepts) */
         delete: operations["deleteArea"];
         options?: never;
         head?: never;
-        /** Atualiza área */
+        /** Update area */
         patch: operations["updateArea"];
         trace?: never;
     };
@@ -67,10 +67,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lista conceitos */
+        /** List concepts */
         get: operations["listConcepts"];
         put?: never;
-        /** Cria conceito */
+        /** Create concept */
         post: operations["createConcept"];
         delete?: never;
         options?: never;
@@ -87,15 +87,15 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Detalha conceito */
+        /** Get concept */
         get: operations["getConcept"];
         put?: never;
         post?: never;
-        /** Apaga conceito */
+        /** Delete concept */
         delete: operations["deleteConcept"];
         options?: never;
         head?: never;
-        /** Atualiza conceito */
+        /** Update concept */
         patch: operations["updateConcept"];
         trace?: never;
     };
@@ -111,8 +111,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Adiciona pré-requisito
-         * @description Adiciona um pré-requisito ao conceito. Recusa ciclos.
+         * Add prerequisite
+         * @description Adds a prerequisite to the concept. Rejects cycles.
          */
         post: operations["addConceptEdge"];
         delete?: never;
@@ -134,7 +134,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove pré-requisito */
+        /** Remove prerequisite */
         delete: operations["deleteConceptEdge"];
         options?: never;
         head?: never;
@@ -153,8 +153,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Liga recurso ao conceito
-         * @description Liga um recurso ao conceito (com trecho opcional, ex. "cap. 5").
+         * Link resource to concept
+         * @description Links a resource to the concept (with an optional segment, e.g. "ch. 5").
          */
         post: operations["linkConceptResource"];
         delete?: never;
@@ -176,7 +176,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Desliga recurso do conceito */
+        /** Unlink resource from concept */
         delete: operations["unlinkConceptResource"];
         options?: never;
         head?: never;
@@ -190,10 +190,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lista recursos */
+        /** List resources */
         get: operations["listResources"];
         put?: never;
-        /** Cria recurso */
+        /** Create resource */
         post: operations["createResource"];
         delete?: never;
         options?: never;
@@ -210,15 +210,15 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Detalha recurso */
+        /** Get resource */
         get: operations["getResource"];
         put?: never;
         post?: never;
-        /** Apaga recurso */
+        /** Delete resource */
         delete: operations["deleteResource"];
         options?: never;
         head?: never;
-        /** Atualiza recurso */
+        /** Update resource */
         patch: operations["updateResource"];
         trace?: never;
     };
@@ -231,7 +231,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Sorteia a próxima lição */
+        /** Pick the next lesson */
         post: operations["pickLesson"];
         delete?: never;
         options?: never;
@@ -251,8 +251,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Conclui a lição
-         * @description Marca a lição (study_session) como concluída e devolve 1–2 perguntas de recall.
+         * Complete the lesson
+         * @description Marks the lesson (study_session) as completed and returns 1–2 recall questions.
          */
         post: operations["completeLesson"];
         delete?: never;
@@ -268,7 +268,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Fila de review vencida */
+        /** Due review queue */
         get: operations["getReviewQueue"];
         put?: never;
         post?: never;
@@ -287,7 +287,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Responde uma pergunta */
+        /** Answer a question */
         post: operations["createAttempt"];
         delete?: never;
         options?: never;
@@ -304,12 +304,12 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Lista perguntas do conceito */
+        /** List concept questions */
         get: operations["listConceptQuestions"];
         put?: never;
         /**
-         * Cria pergunta manual
-         * @description Pergunta criada pelo usuário (nasce active).
+         * Create a question by hand
+         * @description A question written by the user (starts active).
          */
         post: operations["createConceptQuestion"];
         delete?: never;
@@ -330,8 +330,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Gera perguntas com IA
-         * @description A IA sugere perguntas (status suggested) para aprovação.
+         * Generate questions with AI
+         * @description The AI suggests questions (status suggested) for approval.
          */
         post: operations["generateConceptQuestions"];
         delete?: never;
@@ -348,8 +348,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Lista perguntas
-         * @description Lista global, usada pela tela de aprovação (status=suggested).
+         * List questions
+         * @description Global list, used by the approval screen (status=suggested).
          */
         get: operations["listQuestions"];
         put?: never;
@@ -372,13 +372,13 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Apaga pergunta */
+        /** Delete question */
         delete: operations["deleteQuestion"];
         options?: never;
         head?: never;
         /**
-         * Aprova, rejeita ou edita pergunta
-         * @description Aprovar (status=active), rejeitar ou editar uma pergunta.
+         * Approve, reject or edit a question
+         * @description Approve (status=active), reject or edit a question.
          */
         patch: operations["updateQuestion"];
         trace?: never;
@@ -401,7 +401,7 @@ export interface components {
         /** @enum {string} */
         QuestionStatus: "suggested" | "active" | "rejected";
         /**
-         * @description v0 só usa single e multi.
+         * @description v0 only uses single and multi.
          * @enum {string}
          */
         QuestionFormat: "single" | "multi" | "text";
@@ -417,7 +417,7 @@ export interface components {
             name: string;
             /**
              * Format: double
-             * @description Peso da área no sorteio (1.0 = normal).
+             * @description Area weight when picking lessons (1.0 = normal).
              */
             weight: number;
             /** Format: date-time */
@@ -478,7 +478,7 @@ export interface components {
             title: string;
             url?: string | null;
             kind: components["schemas"]["Category"];
-            /** @description Duração estimada do recurso inteiro. */
+            /** @description Estimated duration of the whole resource. */
             minutes?: number | null;
             /** Format: date-time */
             created_at: string;
@@ -499,9 +499,9 @@ export interface components {
             /** Format: int64 */
             concept_id: number;
             resource: components["schemas"]["Resource"];
-            /** @description Trecho do recurso que cobre o conceito (ex. "cap. 5", "12:30–25:00"). */
+            /** @description Part of the resource that covers the concept (e.g. "ch. 5", "12:30–25:00"). */
             segment?: string | null;
-            /** @description Duração do trecho; se nulo, usa a do recurso. */
+            /** @description Duration of the segment; when null, the resource's duration is used. */
             minutes?: number | null;
             is_primary: boolean;
             progress: components["schemas"]["Progress"];
@@ -516,19 +516,19 @@ export interface components {
         };
         LessonPickRequest: {
             category: components["schemas"]["Category"];
-            /** @description Tempo disponível (opcional). */
+            /** @description Available time (optional). */
             minutes?: number;
             /**
-             * @description Reservado para o v1.
+             * @description Reserved for v1.
              * @default false
              */
             marathon: boolean;
         };
         /**
-         * @description outcome=lesson → lesson preenchido.
-         *     outcome=suggest_categories → alternatives preenchido.
-         *     outcome=review_first / suggest_review → review_queue_size preenchido.
-         *     outcome=nothing → nada para estudar agora.
+         * @description outcome=lesson → lesson is set.
+         *     outcome=suggest_categories → alternatives is set.
+         *     outcome=review_first / suggest_review → review_queue_size is set.
+         *     outcome=nothing → nothing to study right now.
          */
         LessonPickResult: {
             /** @enum {string} */
@@ -540,7 +540,7 @@ export interface components {
         Lesson: {
             /**
              * Format: int64
-             * @description ID da study_session.
+             * @description study_session ID.
              */
             id: number;
             concept: components["schemas"]["Concept"];
@@ -560,7 +560,7 @@ export interface components {
         ReviewQueue: {
             /**
              * Format: int64
-             * @description study_session de review aberta para esta fila.
+             * @description Review study_session opened for this queue.
              */
             session_id: number;
             items: components["schemas"]["ReviewItem"][];
@@ -575,7 +575,7 @@ export interface components {
             /** Format: int64 */
             session_id: number;
             context: components["schemas"]["AttemptContext"];
-            /** @description Índices das opções marcadas. */
+            /** @description Indexes of the selected options. */
             selected: number[];
         };
         AttemptResult: {
@@ -589,10 +589,10 @@ export interface components {
             score: number;
             correct_options: number[];
             explanation?: string | null;
-            /** @description Estado do conceito depois da tentativa (estágio, próximo vencimento). */
+            /** @description Concept state after the attempt (stage, next due date). */
             concept: components["schemas"]["Concept"];
         };
-        /** @description Pergunta sem gabarito, para responder. */
+        /** @description A question without its answer key, for answering. */
         QuestionPublic: {
             /** Format: int64 */
             id: number;
@@ -634,7 +634,7 @@ export interface components {
         };
     };
     responses: {
-        /** @description Entrada inválida */
+        /** @description Invalid input */
         BadRequest: {
             headers: {
                 [name: string]: unknown;
@@ -643,7 +643,7 @@ export interface components {
                 "application/json": components["schemas"]["Problem"];
             };
         };
-        /** @description Não encontrado */
+        /** @description Not found */
         NotFound: {
             headers: {
                 [name: string]: unknown;
@@ -652,7 +652,7 @@ export interface components {
                 "application/json": components["schemas"]["Problem"];
             };
         };
-        /** @description Conflito de estado */
+        /** @description State conflict */
         Conflict: {
             headers: {
                 [name: string]: unknown;
@@ -661,7 +661,7 @@ export interface components {
                 "application/json": components["schemas"]["Problem"];
             };
         };
-        /** @description Falha no provedor de IA */
+        /** @description AI provider failure */
         UpstreamError: {
             headers: {
                 [name: string]: unknown;
@@ -712,7 +712,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Áreas */
+            /** @description Areas */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -736,7 +736,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Criada */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -759,7 +759,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Área */
+            /** @description Area */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -782,7 +782,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Removida */
+            /** @description Deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -807,7 +807,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Atualizada */
+            /** @description Updated */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -830,7 +830,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Conceitos */
+            /** @description Concepts */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -855,7 +855,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Criado */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -878,7 +878,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Conceito com dependências e recursos */
+            /** @description Concept with dependencies and resources */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -901,7 +901,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Removido */
+            /** @description Deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -926,7 +926,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Atualizado */
+            /** @description Updated */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -953,7 +953,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Criada */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -979,7 +979,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Removida */
+            /** @description Deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1004,7 +1004,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Ligado */
+            /** @description Linked */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -1029,7 +1029,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Removido */
+            /** @description Deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1050,7 +1050,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Recursos */
+            /** @description Resources */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1075,7 +1075,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Criado */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -1098,7 +1098,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Recurso */
+            /** @description Resource */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1121,7 +1121,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Removido */
+            /** @description Deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1146,7 +1146,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Atualizado */
+            /** @description Updated */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1171,7 +1171,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Lição escolhida ou sugestão do que fazer */
+            /** @description The picked lesson, or a suggestion of what to do */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1194,7 +1194,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Perguntas rápidas sobre o conceito */
+            /** @description Quick questions about the concept */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1216,7 +1216,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Conceitos vencidos, uma pergunta por conceito, embaralhados */
+            /** @description Due concepts, one question per concept, shuffled */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1240,7 +1240,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Resultado da correção e novo estado do conceito */
+            /** @description Grading result and the new concept state */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -1266,7 +1266,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Perguntas do conceito */
+            /** @description Concept questions */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1293,7 +1293,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Criada */
+            /** @description Created */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -1321,7 +1321,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Perguntas sugeridas */
+            /** @description Suggested questions */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -1345,7 +1345,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Perguntas */
+            /** @description Questions */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -1368,7 +1368,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Removida */
+            /** @description Deleted */
             204: {
                 headers: {
                     [name: string]: unknown;
@@ -1393,7 +1393,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Atualizada */
+            /** @description Updated */
             200: {
                 headers: {
                     [name: string]: unknown;

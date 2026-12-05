@@ -33,7 +33,7 @@ JOIN concept_status s ON s.concept_id = e.prereq_id
 WHERE e.concept_id = $1
 ORDER BY c.name;
 
--- WouldCreateCycle: true se prereq_id já depende (transitivamente) de concept_id.
+-- WouldCreateCycle: true if prereq_id already (transitively) depends on concept_id.
 -- name: WouldCreateCycle :one
 WITH RECURSIVE deps(id) AS (
     SELECT e.prereq_id FROM concept_edges e WHERE e.concept_id = sqlc.arg('prereq_id')::bigint

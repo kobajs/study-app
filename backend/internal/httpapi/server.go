@@ -18,7 +18,7 @@ import (
 
 const BasePath = "/api/v1"
 
-// Server implementa StrictServerInterface.
+// Server implements StrictServerInterface.
 type Server struct {
 	notImplemented
 	pool *pgxpool.Pool
@@ -31,7 +31,7 @@ func NewServer(pool *pgxpool.Pool) *Server {
 	return &Server{pool: pool, q: store.New(pool)}
 }
 
-// Handler monta o roteador em /api/v1, com validação de request pelo OpenAPI.
+// Handler mounts the router at /api/v1, with request validation from the OpenAPI spec.
 func (s *Server) Handler() (http.Handler, error) {
 	strict := NewStrictHandlerWithOptions(s, nil, StrictHTTPServerOptions{
 		RequestErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
@@ -57,7 +57,7 @@ func (s *Server) Handler() (http.Handler, error) {
 	if err != nil {
 		return nil, fmt.Errorf("load openapi spec: %w", err)
 	}
-	spec.Servers = nil // o prefixo é tratado por Prefix abaixo
+	spec.Servers = nil // the prefix is handled by Prefix below
 	validate := middleware.OapiRequestValidatorWithOptions(spec, &middleware.Options{
 		Prefix:               BasePath,
 		DoNotValidateServers: true,
@@ -79,7 +79,7 @@ func (s *Server) GetHealth(ctx context.Context, _ GetHealthRequestObject) (GetHe
 	return GetHealth200JSONResponse{Status: "ok"}, nil
 }
 
-// tx roda fn numa transação.
+// tx runs fn in a transaction.
 func (s *Server) tx(ctx context.Context, fn func(q *store.Queries) error) error {
 	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		return fn(s.q.WithTx(tx))

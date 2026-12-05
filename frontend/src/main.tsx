@@ -4,8 +4,8 @@ import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 
-// App de um usuário só: depois de qualquer mutação bem-sucedida, revalida todas
-// as queries. É barato e evita listas desatualizadas por chave esquecida.
+// Single-user app: after any successful mutation, refetch every query.
+// It is cheap and avoids stale lists caused by a forgotten query key.
 const queryClient: QueryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
   mutationCache: new MutationCache({

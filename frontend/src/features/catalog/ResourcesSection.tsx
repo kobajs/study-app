@@ -54,7 +54,7 @@ export function ResourcesSection({ concept }: { concept: Schema<'ConceptDetail'>
   )
 }
 
-/** Liga um recurso existente ou cria um novo e já liga. */
+/** Links an existing resource, or creates a new one and links it. */
 function LinkResourceForm({ conceptId, linked, onDone }: { conceptId: number; linked: number[]; onDone: () => void }) {
   const resources = $api.useQuery('get', '/resources')
   const create = $api.useMutation('post', '/resources')
@@ -92,7 +92,7 @@ function LinkResourceForm({ conceptId, linked, onDone }: { conceptId: number; li
       })
       onDone()
     } catch {
-      // erro exibido abaixo via create.error / link.error
+      // the error is shown below via create.error / link.error
     }
   }
 

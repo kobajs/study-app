@@ -3,30 +3,30 @@ info:
   title: Study App API
   version: 0.1.0
   description: |
-    Contrato do app de estudo. Fonte de verdade para o backend (oapi-codegen)
-    e o frontend (openapi-typescript). Adicionar campo não quebra; remover ou
-    mudar significado exige /api/v2.
+    Study app contract. Source of truth for the backend (oapi-codegen) and
+    the frontend (openapi-typescript). Adding a field is non-breaking;
+    removing one or changing its meaning requires /api/v2.
 servers:
   - url: /api/v1
 
 tags:
   - name: catalog
-    description: Áreas, conceitos, dependências e recursos.
+    description: Areas, concepts, dependencies and resources.
   - name: lessons
-    description: Sorteio e conclusão de lições (conteúdo novo).
+    description: Picking and completing lessons (new material).
   - name: reviews
-    description: Fila de revisão e respostas (FSRS por conceito).
+    description: Review queue and answers (per-concept FSRS).
   - name: questions
-    description: Perguntas sobre conceitos, manuais ou sugeridas pela IA.
+    description: Questions about concepts, written by hand or suggested by AI.
   - name: system
-    description: Saúde da API.
+    description: API health.
 
 paths:
   /health:
     get:
       tags: [system]
       operationId: getHealth
-      summary: Verifica API e banco
+      summary: Check API and database
       responses:
         "200":
           description: OK
@@ -43,10 +43,10 @@ paths:
     get:
       tags: [catalog]
       operationId: listAreas
-      summary: Lista áreas
+      summary: List areas
       responses:
         "200":
-          description: Áreas
+          description: Areas
           content:
             application/json:
               schema:
@@ -55,7 +55,7 @@ paths:
     post:
       tags: [catalog]
       operationId: createArea
-      summary: Cria área
+      summary: Create area
       requestBody:
         required: true
         content:
@@ -63,7 +63,7 @@ paths:
             schema: { $ref: "#/components/schemas/AreaInput" }
       responses:
         "201":
-          description: Criada
+          description: Created
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Area" }
@@ -74,10 +74,10 @@ paths:
     get:
       tags: [catalog]
       operationId: getArea
-      summary: Detalha área
+      summary: Get area
       responses:
         "200":
-          description: Área
+          description: Area
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Area" }
@@ -85,7 +85,7 @@ paths:
     patch:
       tags: [catalog]
       operationId: updateArea
-      summary: Atualiza área
+      summary: Update area
       requestBody:
         required: true
         content:
@@ -93,7 +93,7 @@ paths:
             schema: { $ref: "#/components/schemas/AreaPatch" }
       responses:
         "200":
-          description: Atualizada
+          description: Updated
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Area" }
@@ -101,9 +101,9 @@ paths:
     delete:
       tags: [catalog]
       operationId: deleteArea
-      summary: Apaga área (e seus conceitos)
+      summary: Delete area (and its concepts)
       responses:
-        "204": { description: Removida }
+        "204": { description: Deleted }
         "404": { $ref: "#/components/responses/NotFound" }
 
   # ---------- catalog: concepts ----------
@@ -111,7 +111,7 @@ paths:
     get:
       tags: [catalog]
       operationId: listConcepts
-      summary: Lista conceitos
+      summary: List concepts
       parameters:
         - name: area_id
           in: query
@@ -119,7 +119,7 @@ paths:
           schema: { type: integer, format: int64 }
       responses:
         "200":
-          description: Conceitos
+          description: Concepts
           content:
             application/json:
               schema:
@@ -129,7 +129,7 @@ paths:
     post:
       tags: [catalog]
       operationId: createConcept
-      summary: Cria conceito
+      summary: Create concept
       requestBody:
         required: true
         content:
@@ -137,7 +137,7 @@ paths:
             schema: { $ref: "#/components/schemas/ConceptInput" }
       responses:
         "201":
-          description: Criado
+          description: Created
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Concept" }
@@ -148,10 +148,10 @@ paths:
     get:
       tags: [catalog]
       operationId: getConcept
-      summary: Detalha conceito
+      summary: Get concept
       responses:
         "200":
-          description: Conceito com dependências e recursos
+          description: Concept with dependencies and resources
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ConceptDetail" }
@@ -159,7 +159,7 @@ paths:
     patch:
       tags: [catalog]
       operationId: updateConcept
-      summary: Atualiza conceito
+      summary: Update concept
       requestBody:
         required: true
         content:
@@ -167,7 +167,7 @@ paths:
             schema: { $ref: "#/components/schemas/ConceptPatch" }
       responses:
         "200":
-          description: Atualizado
+          description: Updated
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Concept" }
@@ -175,9 +175,9 @@ paths:
     delete:
       tags: [catalog]
       operationId: deleteConcept
-      summary: Apaga conceito
+      summary: Delete concept
       responses:
-        "204": { description: Removido }
+        "204": { description: Deleted }
         "404": { $ref: "#/components/responses/NotFound" }
   /concepts/{id}/edges:
     parameters:
@@ -185,8 +185,8 @@ paths:
     post:
       tags: [catalog]
       operationId: addConceptEdge
-      summary: Adiciona pré-requisito
-      description: Adiciona um pré-requisito ao conceito. Recusa ciclos.
+      summary: Add prerequisite
+      description: Adds a prerequisite to the concept. Rejects cycles.
       requestBody:
         required: true
         content:
@@ -194,7 +194,7 @@ paths:
             schema: { $ref: "#/components/schemas/Edge" }
       responses:
         "201":
-          description: Criada
+          description: Created
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Edge" }
@@ -211,9 +211,9 @@ paths:
     delete:
       tags: [catalog]
       operationId: deleteConceptEdge
-      summary: Remove pré-requisito
+      summary: Remove prerequisite
       responses:
-        "204": { description: Removida }
+        "204": { description: Deleted }
         "404": { $ref: "#/components/responses/NotFound" }
   /concepts/{id}/resources:
     parameters:
@@ -221,8 +221,8 @@ paths:
     post:
       tags: [catalog]
       operationId: linkConceptResource
-      summary: Liga recurso ao conceito
-      description: Liga um recurso ao conceito (com trecho opcional, ex. "cap. 5").
+      summary: Link resource to concept
+      description: Links a resource to the concept (with an optional segment, e.g. "ch. 5").
       requestBody:
         required: true
         content:
@@ -230,7 +230,7 @@ paths:
             schema: { $ref: "#/components/schemas/ConceptResourceInput" }
       responses:
         "201":
-          description: Ligado
+          description: Linked
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ConceptResource" }
@@ -246,9 +246,9 @@ paths:
     delete:
       tags: [catalog]
       operationId: unlinkConceptResource
-      summary: Desliga recurso do conceito
+      summary: Unlink resource from concept
       responses:
-        "204": { description: Removido }
+        "204": { description: Deleted }
         "404": { $ref: "#/components/responses/NotFound" }
 
   # ---------- catalog: resources ----------
@@ -256,7 +256,7 @@ paths:
     get:
       tags: [catalog]
       operationId: listResources
-      summary: Lista recursos
+      summary: List resources
       parameters:
         - name: kind
           in: query
@@ -264,7 +264,7 @@ paths:
           schema: { $ref: "#/components/schemas/Category" }
       responses:
         "200":
-          description: Recursos
+          description: Resources
           content:
             application/json:
               schema:
@@ -274,7 +274,7 @@ paths:
     post:
       tags: [catalog]
       operationId: createResource
-      summary: Cria recurso
+      summary: Create resource
       requestBody:
         required: true
         content:
@@ -282,7 +282,7 @@ paths:
             schema: { $ref: "#/components/schemas/ResourceInput" }
       responses:
         "201":
-          description: Criado
+          description: Created
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Resource" }
@@ -293,10 +293,10 @@ paths:
     get:
       tags: [catalog]
       operationId: getResource
-      summary: Detalha recurso
+      summary: Get resource
       responses:
         "200":
-          description: Recurso
+          description: Resource
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Resource" }
@@ -304,7 +304,7 @@ paths:
     patch:
       tags: [catalog]
       operationId: updateResource
-      summary: Atualiza recurso
+      summary: Update resource
       requestBody:
         required: true
         content:
@@ -312,7 +312,7 @@ paths:
             schema: { $ref: "#/components/schemas/ResourcePatch" }
       responses:
         "200":
-          description: Atualizado
+          description: Updated
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Resource" }
@@ -320,9 +320,9 @@ paths:
     delete:
       tags: [catalog]
       operationId: deleteResource
-      summary: Apaga recurso
+      summary: Delete resource
       responses:
-        "204": { description: Removido }
+        "204": { description: Deleted }
         "404": { $ref: "#/components/responses/NotFound" }
 
   # ---------- lessons ----------
@@ -330,7 +330,7 @@ paths:
     post:
       tags: [lessons]
       operationId: pickLesson
-      summary: Sorteia a próxima lição
+      summary: Pick the next lesson
       requestBody:
         required: true
         content:
@@ -338,7 +338,7 @@ paths:
             schema: { $ref: "#/components/schemas/LessonPickRequest" }
       responses:
         "200":
-          description: Lição escolhida ou sugestão do que fazer
+          description: The picked lesson, or a suggestion of what to do
           content:
             application/json:
               schema: { $ref: "#/components/schemas/LessonPickResult" }
@@ -349,11 +349,11 @@ paths:
     post:
       tags: [lessons]
       operationId: completeLesson
-      summary: Conclui a lição
-      description: Marca a lição (study_session) como concluída e devolve 1–2 perguntas de recall.
+      summary: Complete the lesson
+      description: Marks the lesson (study_session) as completed and returns 1–2 recall questions.
       responses:
         "200":
-          description: Perguntas rápidas sobre o conceito
+          description: Quick questions about the concept
           content:
             application/json:
               schema: { $ref: "#/components/schemas/LessonCompleteResult" }
@@ -365,10 +365,10 @@ paths:
     get:
       tags: [reviews]
       operationId: getReviewQueue
-      summary: Fila de review vencida
+      summary: Due review queue
       responses:
         "200":
-          description: Conceitos vencidos, uma pergunta por conceito, embaralhados
+          description: Due concepts, one question per concept, shuffled
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ReviewQueue" }
@@ -376,7 +376,7 @@ paths:
     post:
       tags: [reviews]
       operationId: createAttempt
-      summary: Responde uma pergunta
+      summary: Answer a question
       requestBody:
         required: true
         content:
@@ -384,7 +384,7 @@ paths:
             schema: { $ref: "#/components/schemas/AttemptInput" }
       responses:
         "201":
-          description: Resultado da correção e novo estado do conceito
+          description: Grading result and the new concept state
           content:
             application/json:
               schema: { $ref: "#/components/schemas/AttemptResult" }
@@ -398,7 +398,7 @@ paths:
     get:
       tags: [questions]
       operationId: listConceptQuestions
-      summary: Lista perguntas do conceito
+      summary: List concept questions
       parameters:
         - name: status
           in: query
@@ -406,7 +406,7 @@ paths:
           schema: { $ref: "#/components/schemas/QuestionStatus" }
       responses:
         "200":
-          description: Perguntas do conceito
+          description: Concept questions
           content:
             application/json:
               schema:
@@ -416,8 +416,8 @@ paths:
     post:
       tags: [questions]
       operationId: createConceptQuestion
-      summary: Cria pergunta manual
-      description: Pergunta criada pelo usuário (nasce active).
+      summary: Create a question by hand
+      description: A question written by the user (starts active).
       requestBody:
         required: true
         content:
@@ -425,7 +425,7 @@ paths:
             schema: { $ref: "#/components/schemas/QuestionInput" }
       responses:
         "201":
-          description: Criada
+          description: Created
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Question" }
@@ -437,8 +437,8 @@ paths:
     post:
       tags: [questions]
       operationId: generateConceptQuestions
-      summary: Gera perguntas com IA
-      description: A IA sugere perguntas (status suggested) para aprovação.
+      summary: Generate questions with AI
+      description: The AI suggests questions (status suggested) for approval.
       requestBody:
         required: false
         content:
@@ -446,7 +446,7 @@ paths:
             schema: { $ref: "#/components/schemas/GenerateQuestionsRequest" }
       responses:
         "201":
-          description: Perguntas sugeridas
+          description: Suggested questions
           content:
             application/json:
               schema:
@@ -458,8 +458,8 @@ paths:
     get:
       tags: [questions]
       operationId: listQuestions
-      summary: Lista perguntas
-      description: Lista global, usada pela tela de aprovação (status=suggested).
+      summary: List questions
+      description: Global list, used by the approval screen (status=suggested).
       parameters:
         - name: status
           in: query
@@ -467,7 +467,7 @@ paths:
           schema: { $ref: "#/components/schemas/QuestionStatus" }
       responses:
         "200":
-          description: Perguntas
+          description: Questions
           content:
             application/json:
               schema:
@@ -480,8 +480,8 @@ paths:
     patch:
       tags: [questions]
       operationId: updateQuestion
-      summary: Aprova, rejeita ou edita pergunta
-      description: Aprovar (status=active), rejeitar ou editar uma pergunta.
+      summary: Approve, reject or edit a question
+      description: Approve (status=active), reject or edit a question.
       requestBody:
         required: true
         content:
@@ -489,7 +489,7 @@ paths:
             schema: { $ref: "#/components/schemas/QuestionPatch" }
       responses:
         "200":
-          description: Atualizada
+          description: Updated
           content:
             application/json:
               schema: { $ref: "#/components/schemas/Question" }
@@ -498,9 +498,9 @@ paths:
     delete:
       tags: [questions]
       operationId: deleteQuestion
-      summary: Apaga pergunta
+      summary: Delete question
       responses:
-        "204": { description: Removida }
+        "204": { description: Deleted }
         "404": { $ref: "#/components/responses/NotFound" }
 
 components:
@@ -513,22 +513,22 @@ components:
 
   responses:
     BadRequest:
-      description: Entrada inválida
+      description: Invalid input
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Problem" }
     NotFound:
-      description: Não encontrado
+      description: Not found
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Problem" }
     Conflict:
-      description: Conflito de estado
+      description: State conflict
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Problem" }
     UpstreamError:
-      description: Falha no provedor de IA
+      description: AI provider failure
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Problem" }
@@ -562,7 +562,7 @@ components:
 
     QuestionFormat:
       type: string
-      description: v0 só usa single e multi.
+      description: v0 only uses single and multi.
       enum: [single, multi, text]
 
     QuestionLevel:
@@ -587,7 +587,7 @@ components:
         weight:
           type: number
           format: double
-          description: Peso da área no sorteio (1.0 = normal).
+          description: Area weight when picking lessons (1.0 = normal).
         created_at: { type: string, format: date-time }
     AreaInput:
       type: object
@@ -667,7 +667,7 @@ components:
         minutes:
           type: integer
           nullable: true
-          description: Duração estimada do recurso inteiro.
+          description: Estimated duration of the whole resource.
         created_at: { type: string, format: date-time }
     ResourceInput:
       type: object
@@ -694,11 +694,11 @@ components:
         segment:
           type: string
           nullable: true
-          description: Trecho do recurso que cobre o conceito (ex. "cap. 5", "12:30–25:00").
+          description: Part of the resource that covers the concept (e.g. "ch. 5", "12:30–25:00").
         minutes:
           type: integer
           nullable: true
-          description: Duração do trecho; se nulo, usa a do recurso.
+          description: Duration of the segment; when null, the resource's duration is used.
         is_primary: { type: boolean }
         progress: { $ref: "#/components/schemas/Progress" }
     ConceptResourceInput:
@@ -719,19 +719,19 @@ components:
         minutes:
           type: integer
           minimum: 1
-          description: Tempo disponível (opcional).
+          description: Available time (optional).
         marathon:
           type: boolean
           default: false
-          description: Reservado para o v1.
+          description: Reserved for v1.
     LessonPickResult:
       type: object
       required: [outcome]
       description: |
-        outcome=lesson → lesson preenchido.
-        outcome=suggest_categories → alternatives preenchido.
-        outcome=review_first / suggest_review → review_queue_size preenchido.
-        outcome=nothing → nada para estudar agora.
+        outcome=lesson → lesson is set.
+        outcome=suggest_categories → alternatives is set.
+        outcome=review_first / suggest_review → review_queue_size is set.
+        outcome=nothing → nothing to study right now.
       properties:
         outcome:
           type: string
@@ -748,7 +748,7 @@ components:
         id:
           type: integer
           format: int64
-          description: ID da study_session.
+          description: study_session ID.
         concept: { $ref: "#/components/schemas/Concept" }
         resource: { $ref: "#/components/schemas/ConceptResource" }
         started_at: { type: string, format: date-time }
@@ -775,7 +775,7 @@ components:
         session_id:
           type: integer
           format: int64
-          description: study_session de review aberta para esta fila.
+          description: Review study_session opened for this queue.
         items:
           type: array
           items: { $ref: "#/components/schemas/ReviewItem" }
@@ -795,7 +795,7 @@ components:
         context: { $ref: "#/components/schemas/AttemptContext" }
         selected:
           type: array
-          description: Índices das opções marcadas.
+          description: Indexes of the selected options.
           items: { type: integer, minimum: 0 }
     AttemptResult:
       type: object
@@ -812,14 +812,14 @@ components:
           items: { type: integer }
         explanation: { type: string, nullable: true }
         concept:
-          description: Estado do conceito depois da tentativa (estágio, próximo vencimento).
+          description: Concept state after the attempt (stage, next due date).
           allOf:
             - $ref: "#/components/schemas/Concept"
 
     # ----- questions -----
     QuestionPublic:
       type: object
-      description: Pergunta sem gabarito, para responder.
+      description: A question without its answer key, for answering.
       required: [id, concept_id, level, format, prompt, options]
       properties:
         id: { type: integer, format: int64 }

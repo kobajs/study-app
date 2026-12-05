@@ -9,7 +9,7 @@ SELECT * FROM resources WHERE id = $1;
 -- name: CreateResource :one
 INSERT INTO resources (title, url, kind, minutes) VALUES ($1, $2, $3, $4) RETURNING *;
 
--- url/minutes: set_* distingue "não mexer" de "limpar (null)".
+-- url/minutes: set_* tells "leave as is" apart from "clear (null)".
 -- name: UpdateResource :one
 UPDATE resources SET
     title   = COALESCE(sqlc.narg('title'), title),

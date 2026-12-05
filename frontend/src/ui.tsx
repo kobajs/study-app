@@ -6,7 +6,7 @@ export function StageBadge({ stage }: { stage: Schema<'Stage'> }) {
   return <span className={`badge stage-${stage}`}>{stageLabel[stage]}</span>
 }
 
-/** Mostra a mensagem do Problem devolvido pela API (ou de um erro de rede). */
+/** Shows the message of the Problem returned by the API (or of a network error). */
 export function ErrorText({ error }: { error: unknown }) {
   if (!error) return null
   const msg =

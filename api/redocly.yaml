@@ -1,7 +1,7 @@
 extends:
-  - recommended-strict # warnings também falham
+  - recommended-strict # warnings fail too
 rules:
-  # API interna de um usuário só, sem autenticação no v0.
+  # Internal single-user API, no authentication in v0.
   security-defined: off
-  # App pessoal, sem licença publicada.
+  # Personal app, no published license.
   info-license: off

@@ -15,6 +15,6 @@ export const categoryLabel: Record<Schema<'Category'>, string> = {
   practice: 'Prática',
 }
 
-/** Converte "" em undefined e texto numérico em número (inputs opcionais). */
+/** Turns "" into undefined and numeric text into a number (optional inputs). */
 export const optNum = (v: string) => (v.trim() === '' ? undefined : Number(v))
 export const optStr = (v: string) => (v.trim() === '' ? undefined : v.trim())

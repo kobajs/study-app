@@ -1,4 +1,4 @@
-// Package db expõe as migrations embutidas no binário.
+// Package db exposes the migrations embedded in the binary.
 package db
 
 import (
@@ -15,7 +15,7 @@ import (
 //go:embed migrations/*.sql
 var Migrations embed.FS
 
-// NewProvider devolve um provider do goose sobre o pool. Feche o *sql.DB depois.
+// NewProvider returns a goose provider over the pool. Close the *sql.DB afterwards.
 func NewProvider(pool *pgxpool.Pool) (*goose.Provider, *sql.DB, error) {
 	sqlDB := stdlib.OpenDBFromPool(pool)
 	migrations, err := fs.Sub(Migrations, "migrations")
@@ -31,7 +31,7 @@ func NewProvider(pool *pgxpool.Pool) (*goose.Provider, *sql.DB, error) {
 	return p, sqlDB, nil
 }
 
-// Migrate aplica todas as migrations pendentes.
+// Migrate applies all pending migrations.
 func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	p, sqlDB, err := NewProvider(pool)
 	if err != nil {

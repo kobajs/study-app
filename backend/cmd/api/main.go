@@ -75,8 +75,8 @@ func run() error {
 	return srv.Shutdown(shutdownCtx)
 }
 
-// withCORS libera só as origens listadas (separadas por vírgula).
-// Em dev o Vite faz proxy de /api e CORS não é necessário.
+// withCORS allows only the listed origins (comma-separated).
+// In dev, Vite proxies /api, so CORS is not needed.
 func withCORS(origins string, next http.Handler) http.Handler {
 	allowed := map[string]bool{}
 	for _, o := range strings.Split(origins, ",") {

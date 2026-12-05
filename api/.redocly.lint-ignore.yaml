@@ -1,6 +1,6 @@
-# Exceções revisadas à mão. Não use --generate-ignore-file para silenciar problemas novos.
+# Hand-reviewed exceptions. Do not use --generate-ignore-file to silence new problems.
 openapi.yaml:
   operation-4xx-response:
-    - '#/paths/~1health/get/responses' # sem entrada; só 200 ou 5xx
-    - '#/paths/~1areas/get/responses' # sem parâmetros
-    - '#/paths/~1reviews~1queue/get/responses' # sem entrada; fila vazia é 200
+    - '#/paths/~1health/get/responses' # no input; only 200 or 5xx
+    - '#/paths/~1areas/get/responses' # no parameters
+    - '#/paths/~1reviews~1queue/get/responses' # no input; an empty queue is a 200

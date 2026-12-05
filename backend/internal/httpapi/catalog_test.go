@@ -99,7 +99,7 @@ func TestConceptsAndEdges(t *testing.T) {
 		t.Fatalf("edge: %d %s", r.Status, r.Body)
 	}
 
-	// Ciclo transitivo: Replication → Consensus → Election → Replication.
+	// Transitive cycle: Replication → Consensus → Election → Replication.
 	if r := edge(repl.Id, consensus.Id, "hard"); r.Status != http.StatusConflict {
 		t.Errorf("cycle: status %d, want 409; %s", r.Status, r.Body)
 	}
@@ -109,7 +109,7 @@ func TestConceptsAndEdges(t *testing.T) {
 	if r := edge(9999, repl.Id, "hard"); r.Status != http.StatusNotFound {
 		t.Errorf("unknown concept: status %d, want 404", r.Status)
 	}
-	// Repetir a aresta atualiza o tipo (upsert).
+	// Repeating an edge updates its kind (upsert).
 	if r := edge(elect.Id, repl.Id, "hard"); r.Status != http.StatusCreated {
 		t.Errorf("upsert edge: %d", r.Status)
 	}
@@ -136,7 +136,7 @@ func TestConceptsAndEdges(t *testing.T) {
 		t.Errorf("after removing edge: stage %s, want available", d.Stage)
 	}
 
-	// Apagar a área apaga os conceitos.
+	// Deleting the area deletes its concepts.
 	expectStatus(t, http.StatusNoContent, "DELETE", fmt.Sprintf("/areas/%d", area.Id), nil)
 	expectStatus(t, http.StatusNotFound, "GET", fmt.Sprintf("/concepts/%d", repl.Id), nil)
 }
@@ -150,7 +150,7 @@ func TestResourcesAndLinks(t *testing.T) {
 	must(t, http.StatusCreated, "POST", "/resources",
 		map[string]any{"title": "DDIA", "kind": "reading", "url": "https://dataintensive.net", "minutes": 600}, &r)
 
-	// PATCH: url null limpa; minutes ausente não mexe.
+	// PATCH: url null clears it; absent minutes are left as is.
 	var p api.Resource
 	must(t, http.StatusOK, "PATCH", fmt.Sprintf("/resources/%d", r.Id), `{"url": null, "title": "DDIA (2nd ed.)"}`, &p)
 	if p.Url.IsSpecified() && !p.Url.IsNull() {

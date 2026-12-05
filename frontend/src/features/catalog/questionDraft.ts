@@ -1,7 +1,7 @@
 /**
- * Converte o rascunho do formulário (opções com possíveis linhas vazias e
- * gabarito por índice do rascunho) em options/correct_options da API:
- * descarta opções vazias e reindexa o gabarito.
+ * Turns the form draft (options that may include blank rows, and an answer
+ * key indexed by draft position) into the API's options/correct_options:
+ * drops blank options and reindexes the answer key.
  */
 export function buildChoices(draft: string[], correct: number[]) {
   const kept = draft.map((text, i) => ({ text: text.trim(), i })).filter((o) => o.text !== '')

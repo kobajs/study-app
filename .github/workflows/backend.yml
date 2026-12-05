@@ -24,7 +24,7 @@ jobs:
       DATABASE_URL: postgres://study:study@localhost:5432/study?sslmode=disable
     steps:
       - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2 # Go e Node nas versões do mise.toml
+      - uses: jdx/mise-action@v2 # Go and Node at the versions in mise.toml
       - uses: actions/cache@v4
         with:
           path: |

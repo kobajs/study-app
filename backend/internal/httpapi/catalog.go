@@ -139,7 +139,7 @@ func (s *Server) DeleteConcept(ctx context.Context, req DeleteConceptRequestObje
 	return DeleteConcept204Response{}, nil
 }
 
-// concept lê o conceito com o estágio efetivo (view concept_status).
+// concept loads a concept with its effective stage (concept_status view).
 func (s *Server) concept(ctx context.Context, id int64) (Concept, error) {
 	r, err := s.q.GetConcept(ctx, id)
 	if err != nil {

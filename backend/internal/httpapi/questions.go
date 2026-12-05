@@ -31,7 +31,7 @@ func (s *Server) ListConceptQuestions(ctx context.Context, req ListConceptQuesti
 	return ListConceptQuestions200JSONResponse(out), nil
 }
 
-// Perguntas criadas pelo usuário nascem active; as da IA nascem suggested.
+// Questions written by the user start active; AI-generated ones start suggested.
 func (s *Server) CreateConceptQuestion(ctx context.Context, req CreateConceptQuestionRequestObject) (CreateConceptQuestionResponseObject, error) {
 	b := req.Body
 	if err := validateChoices(b.Format, b.Options, b.CorrectOptions); err != nil {
@@ -71,7 +71,7 @@ func (s *Server) UpdateQuestion(ctx context.Context, req UpdateQuestionRequestOb
 		if err != nil {
 			return err
 		}
-		// Valida o estado final (opções e gabarito podem mudar separadamente).
+		// Validate the final state (options and answer key may change separately).
 		opts, correct := curQ.Options, curQ.CorrectOptions
 		if b.Options != nil {
 			opts = *b.Options
@@ -114,8 +114,8 @@ func (s *Server) DeleteQuestion(ctx context.Context, req DeleteQuestionRequestOb
 	return DeleteQuestion204Response{}, nil
 }
 
-// validateChoices garante que o gabarito aponta para opções existentes,
-// sem repetição, e que single tem exatamente uma correta.
+// validateChoices ensures the answer key points at existing options,
+// without repeats, and that single-choice has exactly one correct answer.
 func validateChoices(format QuestionFormat, options []string, correct []int) error {
 	if format == QuestionFormatText {
 		return badRequest("format text is not supported in v0")

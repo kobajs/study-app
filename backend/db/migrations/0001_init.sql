@@ -1,7 +1,7 @@
 -- +goose Up
 -- +goose StatementBegin
 
--- Parâmetros do algoritmo (pesos, limites). Nunca hardcoded no código.
+-- Algorithm parameters (weights, limits). Never hardcoded.
 CREATE TABLE settings (
     key        text PRIMARY KEY,
     value      jsonb NOT NULL,
@@ -50,7 +50,7 @@ CREATE TABLE concepts (
     UNIQUE (area_id, name)
 );
 
--- concept_id depende de prereq_id.
+-- concept_id depends on prereq_id.
 CREATE TABLE concept_edges (
     concept_id bigint NOT NULL REFERENCES concepts (id) ON DELETE CASCADE,
     prereq_id  bigint NOT NULL REFERENCES concepts (id) ON DELETE CASCADE,
@@ -84,8 +84,8 @@ CREATE TABLE concept_resources (
 );
 CREATE INDEX concept_resources_resource_idx ON concept_resources (resource_id);
 
--- Estado FSRS por conceito. A linha nasce quando a lição é concluída;
--- sem linha → locked/available (derivado do grafo).
+-- Per-concept FSRS state. The row is created when the lesson is completed;
+-- no row → locked/available (derived from the graph).
 CREATE TABLE concept_mastery (
     concept_id     bigint PRIMARY KEY REFERENCES concepts (id) ON DELETE CASCADE,
     stage          text NOT NULL CHECK (stage IN ('learning', 'firm', 'mastered', 'done')),
@@ -144,8 +144,8 @@ CREATE TABLE attempts (
 );
 CREATE INDEX attempts_question_idx ON attempts (question_id);
 
--- Estágio efetivo de cada conceito (inclui locked/available derivados do grafo).
--- hard: pré-requisito em firm+; soft: pré-requisito com lição feita (learning+).
+-- Effective stage of every concept (including locked/available derived from the graph).
+-- hard: prerequisite at firm+; soft: prerequisite lesson done (learning+).
 CREATE VIEW concept_status AS
 SELECT
     c.id AS concept_id,
