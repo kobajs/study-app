@@ -90,6 +90,15 @@ func (q *Queries) CreateReviewSession(ctx context.Context) (StudySession, error)
 	return i, err
 }
 
+const deleteSession = `-- name: DeleteSession :exec
+DELETE FROM study_sessions WHERE id = $1
+`
+
+func (q *Queries) DeleteSession(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, deleteSession, id)
+	return err
+}
+
 const descendantCounts = `-- name: DescendantCounts :many
 WITH RECURSIVE d(root, id) AS (
     SELECT e.prereq_id, e.concept_id FROM concept_edges e
@@ -241,6 +250,52 @@ func (q *Queries) LessonCandidates(ctx context.Context) ([]LessonCandidatesRow, 
 		return nil, err
 	}
 	return items, nil
+}
+
+const lockSession = `-- name: LockSession :one
+SELECT id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at FROM study_sessions WHERE id = $1 FOR UPDATE
+`
+
+// LockSession: GetSession with a row lock, held until the transaction ends.
+func (q *Queries) LockSession(ctx context.Context, id int64) (StudySession, error) {
+	row := q.db.QueryRow(ctx, lockSession, id)
+	var i StudySession
+	err := row.Scan(
+		&i.ID,
+		&i.Mode,
+		&i.Category,
+		&i.Minutes,
+		&i.ConceptID,
+		&i.ResourceID,
+		&i.AreaID,
+		&i.StartedAt,
+		&i.CompletedAt,
+	)
+	return i, err
+}
+
+const otherOpenLessons = `-- name: OtherOpenLessons :one
+SELECT EXISTS (
+    SELECT 1 FROM study_sessions
+    WHERE mode = 'lesson' AND completed_at IS NULL AND id <> $1::bigint
+      AND concept_id = $2::bigint AND resource_id = $3::bigint
+) AS open
+`
+
+type OtherOpenLessonsParams struct {
+	ID         int64
+	ConceptID  int64
+	ResourceID int64
+}
+
+// OtherOpenLessons: whether another unfinished lesson session (other than
+// the given one) is on the same concept resource, i.e. it was in progress
+// before this pick.
+func (q *Queries) OtherOpenLessons(ctx context.Context, arg OtherOpenLessonsParams) (bool, error) {
+	row := q.db.QueryRow(ctx, otherOpenLessons, arg.ID, arg.ConceptID, arg.ResourceID)
+	var open bool
+	err := row.Scan(&open)
+	return open, err
 }
 
 const postLessonQuestions = `-- name: PostLessonQuestions :many

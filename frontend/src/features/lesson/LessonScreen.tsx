@@ -20,6 +20,7 @@ export function LessonScreen({ onGoReview }: { onGoReview: () => void }) {
 
   const pickLesson = $api.useMutation('post', '/lessons/pick')
   const complete = $api.useMutation('post', '/lessons/{id}/complete')
+  const skip = $api.useMutation('post', '/lessons/{id}/skip')
 
   const pickWith = (request: Schema<'LessonPickRequest'>) =>
     pickLesson.mutate({ body: request }, { onSuccess: (result) => setStep({ kind: 'outcome', result, request }) })
@@ -34,6 +35,10 @@ export function LessonScreen({ onGoReview }: { onGoReview: () => void }) {
     )
 
   const restart = () => setStep({ kind: 'choose' })
+
+  // Skipping undoes the pick's in_progress mark, so the lesson is not favored next time.
+  const skipLesson = (lesson: Schema<'Lesson'>) =>
+    skip.mutate({ params: { path: { id: lesson.id } } }, { onSuccess: restart })
 
   if (step.kind === 'quiz') {
     return (
@@ -60,13 +65,13 @@ export function LessonScreen({ onGoReview }: { onGoReview: () => void }) {
       return (
         <div className="stack">
           <LessonCard lesson={lesson} />
-          <button onClick={() => finish(lesson)} disabled={complete.isPending}>
+          <button onClick={() => finish(lesson)} disabled={complete.isPending || skip.isPending}>
             Done
           </button>
-          <button className="link" onClick={restart}>
+          <button className="link" onClick={() => skipLesson(lesson)} disabled={complete.isPending || skip.isPending}>
             ‹ Pick something else
           </button>
-          <ErrorText error={complete.error} />
+          <ErrorText error={complete.error ?? skip.error} />
         </div>
       )
     }

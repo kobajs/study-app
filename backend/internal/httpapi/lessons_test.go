@@ -143,7 +143,8 @@ func TestCompleteLesson(t *testing.T) {
 	}
 
 	// With questions, completing returns them without the answer key and
-	// leaves the stage alone until an answer comes in.
+	// already moves the concept to learning, so skipping the quiz does not
+	// strand it.
 	for _, prompt := range []string{"Q1", "Q2", "Q3"} {
 		expectStatus(t, http.StatusCreated, "POST", fmt.Sprintf("/concepts/%d/questions", consensus.Id), map[string]any{
 			"level": "recall", "format": "single", "prompt": prompt,
@@ -162,7 +163,44 @@ func TestCompleteLesson(t *testing.T) {
 	if len(done.Questions) != 2 {
 		t.Errorf("got %d questions, want 2", len(done.Questions))
 	}
-	if s := stageOf(t, consensus.Id); s != api.StageAvailable {
-		t.Errorf("consensus stage = %s, want available until answered", s)
+	if s := stageOf(t, consensus.Id); s != api.StageLearning {
+		t.Errorf("consensus stage = %s, want learning even before the quiz is answered", s)
 	}
+}
+
+func TestSkipLesson(t *testing.T) {
+	setup(t)
+	area := createArea(t, "Distributed")
+	repl := createConcept(t, area.Id, "Replication")
+	talk := createResource(t, "Replication talk", "video", 30)
+	link(t, repl.Id, talk.Id)
+
+	progress := func() api.Progress {
+		t.Helper()
+		var c api.ConceptDetail
+		must(t, http.StatusOK, "GET", fmt.Sprintf("/concepts/%d", repl.Id), nil, &c)
+		return c.Resources[0].Progress
+	}
+
+	// Skipping a fresh pick restores not_started, so it gets no in-progress bonus.
+	l := pick(t, map[string]any{"category": "video"}).Lesson
+	expectStatus(t, http.StatusNoContent, "POST", fmt.Sprintf("/lessons/%d/skip", l.Id), nil)
+	if p := progress(); p != api.ProgressNotStarted {
+		t.Errorf("progress after skip = %s, want not_started", p)
+	}
+	expectStatus(t, http.StatusNotFound, "POST", fmt.Sprintf("/lessons/%d/skip", l.Id), nil)
+
+	// A resource left in progress by an earlier, unfinished lesson stays so.
+	pick(t, map[string]any{"category": "video"})
+	l = pick(t, map[string]any{"category": "video"}).Lesson
+	expectStatus(t, http.StatusNoContent, "POST", fmt.Sprintf("/lessons/%d/skip", l.Id), nil)
+	if p := progress(); p != api.ProgressInProgress {
+		t.Errorf("progress after skipping a resumed lesson = %s, want in_progress", p)
+	}
+
+	// Completed lessons cannot be skipped; review sessions are not lessons.
+	l = pick(t, map[string]any{"category": "video"}).Lesson
+	expectStatus(t, http.StatusOK, "POST", fmt.Sprintf("/lessons/%d/complete", l.Id), nil)
+	expectStatus(t, http.StatusConflict, "POST", fmt.Sprintf("/lessons/%d/skip", l.Id), nil)
+	expectStatus(t, http.StatusNotFound, "POST", fmt.Sprintf("/lessons/%d/skip", reviewSession(t)), nil)
 }

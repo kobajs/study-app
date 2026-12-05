@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -37,7 +38,9 @@ func (s *Server) CreateAttempt(ctx context.Context, req CreateAttemptRequestObje
 		if question.Status != QuestionStatusActive {
 			return badRequest("question %d is %s, not active", question.Id, question.Status)
 		}
-		session, err := q.GetSession(ctx, b.SessionId)
+		// Locking the session serializes answers to it, so the "one answer
+		// per concept" check below cannot race with a concurrent attempt.
+		session, err := q.LockSession(ctx, b.SessionId)
 		if err != nil {
 			return notFoundIfNoRows(err, "session")
 		}
@@ -72,7 +75,7 @@ func (s *Server) CreateAttempt(ctx context.Context, req CreateAttemptRequestObje
 		if err != nil {
 			return err
 		}
-		return s.schedule(ctx, q, sched, b.Context, question.ConceptId, rating)
+		return s.schedule(ctx, q, sched, b.Context, question.ConceptId, rating, answered)
 	})
 	if err != nil {
 		return nil, err
@@ -113,13 +116,15 @@ func checkSessionContext(session store.StudySession, ctxKind AttemptContext, con
 }
 
 // schedule updates the concept's FSRS state after an attempt.
-//   - post_lesson: the first answer puts the concept into learning, rated
-//     Good if right or Again if wrong (so it comes back sooner). Without
-//     this, a wrong answer would strand the concept: its resource is done,
-//     so it would never be picked again nor reviewed. Later post-lesson
-//     answers do not reschedule it.
-//   - review: every answer is an FSRS review.
-func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.Scheduler, kind AttemptContext, conceptID int64, rating mastery.Rating) error {
+//   - post_lesson: completing the lesson already put the concept into
+//     learning (rated Good). The first answer of the lesson re-rates that
+//     first step: Good if right, Again if wrong (so it comes back sooner).
+//     Later post-lesson answers, or answers after the concept has been
+//     reviewed, do not reschedule it.
+//   - review: one FSRS review per answer, only for due concepts.
+//
+// answeredBefore tells whether the session already had an answer for the concept.
+func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.Scheduler, kind AttemptContext, conceptID int64, rating mastery.Rating, answeredBefore bool) error {
 	current, err := q.GetMastery(ctx, conceptID)
 	exists := err == nil
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
@@ -127,7 +132,7 @@ func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.
 	}
 	switch kind {
 	case AttemptContextPostLesson:
-		if exists {
+		if exists && (answeredBefore || current.Reps > 1 || current.Stage == mastery.StageDone) {
 			return nil
 		}
 		p, err := sched.Review(conceptID, nil, rating, s.now())
@@ -139,6 +144,12 @@ func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.
 	case AttemptContextReview:
 		if !exists {
 			return conflict("concept %d has not been learned yet, so it cannot be reviewed", conceptID)
+		}
+		if current.Stage == mastery.StageDone {
+			return conflict("concept %d is done, so it is not reviewed", conceptID)
+		}
+		if current.Due.After(s.now()) {
+			return conflict("concept %d is not due for review until %s", conceptID, current.Due.Format(time.RFC3339))
 		}
 		p, err := sched.Review(conceptID, &current, rating, s.now())
 		if err != nil {

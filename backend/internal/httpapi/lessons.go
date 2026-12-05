@@ -164,12 +164,10 @@ func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestOb
 		if err != nil {
 			return err
 		}
-		// Without questions there is nothing to answer, so the lesson alone
-		// moves the concept to learning; otherwise a correct answer does.
-		if len(questions) == 0 {
-			return s.startLearning(ctx, q, cfg, conceptID)
-		}
-		return nil
+		// The lesson alone moves the concept to learning, so it is scheduled
+		// even if the quiz is skipped (its resource is done, so it would
+		// never be picked again). The first quiz answer, if any, re-rates it.
+		return s.startLearning(ctx, q, cfg, conceptID)
 	})
 	if err != nil {
 		return nil, err
@@ -183,6 +181,52 @@ func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestOb
 		out.Questions = append(out.Questions, pub)
 	}
 	return out, nil
+}
+
+// SkipLesson discards a picked, unfinished lesson and undoes the in_progress
+// mark the pick put on its resource, unless another open lesson on the same
+// resource means it was already in progress before.
+func (s *Server) SkipLesson(ctx context.Context, req SkipLessonRequestObject) (SkipLessonResponseObject, error) {
+	err := s.tx(ctx, func(q *store.Queries) error {
+		session, err := q.LockSession(ctx, req.Id)
+		if err != nil {
+			return notFoundIfNoRows(err, "lesson")
+		}
+		if session.Mode != "lesson" {
+			return notFound("lesson")
+		}
+		if session.CompletedAt != nil {
+			return conflict("lesson %d is already completed", req.Id)
+		}
+		if err := q.DeleteSession(ctx, req.Id); err != nil {
+			return err
+		}
+		if session.ConceptID == nil || session.ResourceID == nil {
+			return nil
+		}
+		cr, err := q.GetConceptResource(ctx, store.GetConceptResourceParams{ConceptID: *session.ConceptID, ResourceID: *session.ResourceID})
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil // the link was removed meanwhile
+		} else if err != nil {
+			return err
+		}
+		if cr.Progress != string(ProgressInProgress) {
+			return nil
+		}
+		stillOpen, err := q.OtherOpenLessons(ctx, store.OtherOpenLessonsParams{
+			ID: req.Id, ConceptID: *session.ConceptID, ResourceID: *session.ResourceID,
+		})
+		if err != nil || stillOpen {
+			return err
+		}
+		return q.SetResourceProgress(ctx, store.SetResourceProgressParams{
+			ConceptID: *session.ConceptID, ResourceID: *session.ResourceID, Progress: string(ProgressNotStarted),
+		})
+	})
+	if err != nil {
+		return nil, err
+	}
+	return SkipLesson204Response{}, nil
 }
 
 // startLearning puts a concept into FSRS (stage learning) unless it already is.

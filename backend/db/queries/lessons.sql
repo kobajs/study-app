@@ -72,3 +72,20 @@ SELECT * FROM questions
 WHERE concept_id = $1 AND status = 'active'
 ORDER BY (level = 'recall') DESC, random()
 LIMIT $2;
+
+-- LockSession: GetSession with a row lock, held until the transaction ends.
+-- name: LockSession :one
+SELECT * FROM study_sessions WHERE id = $1 FOR UPDATE;
+
+-- name: DeleteSession :exec
+DELETE FROM study_sessions WHERE id = $1;
+
+-- OtherOpenLessons: whether another unfinished lesson session (other than
+-- the given one) is on the same concept resource, i.e. it was in progress
+-- before this pick.
+-- name: OtherOpenLessons :one
+SELECT EXISTS (
+    SELECT 1 FROM study_sessions
+    WHERE mode = 'lesson' AND completed_at IS NULL AND id <> sqlc.arg(id)::bigint
+      AND concept_id = sqlc.arg(concept_id)::bigint AND resource_id = sqlc.arg(resource_id)::bigint
+) AS open;

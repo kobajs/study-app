@@ -359,6 +359,22 @@ paths:
               schema: { $ref: "#/components/schemas/LessonCompleteResult" }
         "404": { $ref: "#/components/responses/NotFound" }
         "409": { $ref: "#/components/responses/Conflict" }
+  /lessons/{id}/skip:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      tags: [lessons]
+      operationId: skipLesson
+      summary: Skip the lesson
+      description: >-
+        Discards a picked lesson that was not started. Its resource goes back
+        to the progress it had before the pick, so skipping it does not make
+        it more likely to be picked again.
+      responses:
+        "204":
+          description: Lesson skipped
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
 
   # ---------- reviews ----------
   /reviews/queue:

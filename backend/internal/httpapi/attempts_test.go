@@ -127,6 +127,12 @@ func TestReviewAttempts(t *testing.T) {
 		"question_id": q.Id, "session_id": lessonID, "context": "post_lesson", "selected": []int{1},
 	})
 
+	// Not due yet: a review answer would reschedule it early.
+	if r := answer(t, q.Id, session, "review", 1); r.Status != http.StatusConflict {
+		t.Errorf("review before due: %d, want 409", r.Status)
+	}
+	exec(t, `UPDATE concept_mastery SET due = now() - interval '1 minute' WHERE concept_id = $1`, concept.Id)
+
 	var res api.AttemptResult
 	answer(t, q.Id, session, "review", 1).decode(t, &res)
 	if !res.Correct || res.Concept.Stage != api.StageLearning {
@@ -142,6 +148,11 @@ func TestReviewAttempts(t *testing.T) {
 	// One answer per concept per review session.
 	if r := answer(t, q.Id, session, "review", 1); r.Status != http.StatusConflict {
 		t.Errorf("second review answer in the same session: %d, want 409", r.Status)
+	}
+	// Done concepts are not reviewed, even when due.
+	exec(t, `UPDATE concept_mastery SET stage = 'done', due = now() - interval '1 minute' WHERE concept_id = $1`, concept.Id)
+	if r := answer(t, q.Id, reviewSession(t), "review", 1); r.Status != http.StatusConflict {
+		t.Errorf("review of a done concept: %d, want 409", r.Status)
 	}
 }
 
