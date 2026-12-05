@@ -17,6 +17,7 @@ The app is generic (any text-based track), not interview-specific. The concept l
 ### Review — what is due
 - Shuffled queue: due concepts (one question per concept) + due flashcards. The user stops whenever they want.
 - Queue cleared → nothing until the next due date (1 day, 3 days, 1 week…).
+- v0 rules: the question's level follows the stage when one matches (any level otherwise). A due concept with no active select question is left out of the queue and does not count towards `review_queue_limit`. Reloading the queue within an hour of the last answer resumes the same review session: answered concepts stay out and the order is unchanged.
 - Flashcard: flip the card and self-grade (`again | hard | good | easy`).
 - Concept question: a quiz in `single | multi | text` format.
 

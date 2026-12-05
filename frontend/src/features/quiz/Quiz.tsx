@@ -6,12 +6,14 @@ type Props = {
   questions: Schema<'QuestionPublic'>[]
   sessionId: number
   context: Schema<'AttemptContext'>
-  /** Called after the last question, with every attempt result. */
+  /** Shows a "Stop here" button that ends the quiz early. */
+  canStop?: boolean
+  /** Called after the last question (or on stop), with every attempt result so far. */
   onDone: (results: Schema<'AttemptResult'>[]) => void
 }
 
 /** Asks the questions one at a time and grades each answer on the server. */
-export function Quiz({ questions, sessionId, context, onDone }: Props) {
+export function Quiz({ questions, sessionId, context, canStop, onDone }: Props) {
   const [index, setIndex] = useState(0)
   const [results, setResults] = useState<Schema<'AttemptResult'>[]>([])
   const q = questions[index]
@@ -37,6 +39,11 @@ export function Quiz({ questions, sessionId, context, onDone }: Props) {
       />
       {result && (
         <button onClick={next}>{index + 1 < questions.length ? 'Next question' : 'Finish'}</button>
+      )}
+      {canStop && index + 1 < questions.length && (
+        <button className="link" onClick={() => onDone(results)}>
+          Stop here
+        </button>
       )}
     </div>
   )

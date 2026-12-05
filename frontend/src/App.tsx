@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { $api } from './api/client'
 import { CatalogScreen } from './features/catalog/CatalogScreen'
 import { LessonScreen } from './features/lesson/LessonScreen'
+import { ReviewScreen } from './features/review/ReviewScreen'
 
 type Tab = 'lesson' | 'review' | 'catalog'
 
@@ -29,7 +30,7 @@ export default function App() {
         ) : tab === 'lesson' ? (
           <LessonScreen onGoReview={() => setTab('review')} />
         ) : (
-          <p className="placeholder">{tabs.find((t) => t.id === tab)?.label}: coming soon.</p>
+          <ReviewScreen />
         )}
       </main>
       <nav className="tabbar">

@@ -15,7 +15,3 @@ type notImplemented struct{}
 func (notImplemented) GenerateConceptQuestions(context.Context, GenerateConceptQuestionsRequestObject) (GenerateConceptQuestionsResponseObject, error) {
 	return nil, ErrNotImplemented
 }
-
-func (notImplemented) GetReviewQueue(context.Context, GetReviewQueueRequestObject) (GetReviewQueueResponseObject, error) {
-	return nil, ErrNotImplemented
-}

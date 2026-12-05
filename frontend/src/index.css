@@ -152,3 +152,6 @@ h2 { margin: 0; font-size: 1.3rem; }
 .feedback p { margin: 6px 0 0; }
 .feedback.right { background: color-mix(in srgb, var(--ok) 12%, transparent); }
 .feedback.wrong { background: color-mix(in srgb, var(--down) 12%, transparent); }
+
+/* review */
+ul.plain { list-style: none; padding: 0; margin: 0; }

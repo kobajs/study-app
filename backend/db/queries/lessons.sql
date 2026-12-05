@@ -1,5 +1,12 @@
+-- ReviewQueueSize counts due concepts that can be reviewed: a concept with
+-- no active select question cannot be, so it does not block lessons either.
 -- name: ReviewQueueSize :one
-SELECT count(*) FROM concept_mastery WHERE stage <> 'done' AND due <= now();
+SELECT count(*) FROM concept_mastery m
+WHERE m.stage <> 'done' AND m.due <= now()
+  AND EXISTS (
+    SELECT 1 FROM questions q
+    WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')
+  );
 
 -- LessonCandidates returns every primary, unfinished resource of every
 -- available concept, in all categories; filtering and scoring happen in Go.
