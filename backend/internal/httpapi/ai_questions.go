@@ -52,8 +52,9 @@ func (s *Server) GenerateConceptQuestions(ctx context.Context, req GenerateConce
 	generated, err := s.ai.GenerateQuestions(ctx, ai.Request{Concept: info, Count: count, Level: level, Existing: prompts})
 	if err != nil {
 		slog.ErrorContext(ctx, "generate questions", "concept", concept.ID, "err", err)
-		if errors.Is(err, ai.ErrNotConfigured) {
-			return nil, badGateway("AI is not set up on the server: set ANTHROPIC_API_KEY")
+		var nc *ai.NotConfiguredError
+		if errors.As(err, &nc) {
+			return nil, badGateway("AI is not set up on the server: " + nc.Hint)
 		}
 		return nil, badGateway("the AI provider failed; try again")
 	}

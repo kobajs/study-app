@@ -92,8 +92,8 @@ func TestGenerateQuestionsDefaultsAndErrors(t *testing.T) {
 
 	useAI(t, nil, errors.New("boom"))
 	expectStatus(t, http.StatusBadGateway, "POST", path, nil)
-	useAI(t, nil, ai.ErrNotConfigured)
-	if r := call(t, "POST", path, nil); r.Status != http.StatusBadGateway || !strings.Contains(string(r.Body), "ANTHROPIC_API_KEY") {
+	useAI(t, nil, &ai.NotConfiguredError{Hint: "run: ollama pull qwen3:14b", Err: errors.New("not found")})
+	if r := call(t, "POST", path, nil); r.Status != http.StatusBadGateway || !strings.Contains(string(r.Body), "ollama pull qwen3:14b") {
 		t.Errorf("not configured: %d %s", r.Status, r.Body)
 	}
 

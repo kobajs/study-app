@@ -12,9 +12,19 @@ import (
 // ErrUnavailable means the provider failed or refused; callers answer 502.
 var ErrUnavailable = errors.New("ai: provider unavailable")
 
-// ErrNotConfigured means the server has no valid credentials for the
-// provider. It wraps ErrUnavailable.
-var ErrNotConfigured = fmt.Errorf("%w: credentials missing or invalid", ErrUnavailable)
+// NotConfiguredError means the provider is not set up on this server
+// (missing credentials, Ollama not running, model not pulled). Hint tells
+// the user how to fix it. It matches ErrUnavailable with errors.Is.
+type NotConfiguredError struct {
+	Hint string
+	Err  error
+}
+
+func (e *NotConfiguredError) Error() string {
+	return fmt.Sprintf("ai: not configured (%s): %v", e.Hint, e.Err)
+}
+
+func (e *NotConfiguredError) Unwrap() []error { return []error{ErrUnavailable, e.Err} }
 
 // ConceptInfo describes the concept the questions are about.
 type ConceptInfo struct {

@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -45,9 +46,11 @@ func run() error {
 		}
 	}
 
-	// Credentials come from ANTHROPIC_API_KEY (or an `ant auth login` profile);
-	// without them, generating questions answers 502.
-	api := httpapi.NewServer(pool, httpapi.WithGenerator(ai.NewClaude(os.Getenv("AI_MODEL"))))
+	gen, err := newGenerator()
+	if err != nil {
+		return err
+	}
+	api := httpapi.NewServer(pool, httpapi.WithGenerator(gen))
 	apiHandler, err := api.Handler()
 	if err != nil {
 		return err
@@ -76,6 +79,24 @@ func run() error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
+}
+
+// newGenerator picks the AI provider from AI_PROVIDER:
+//   - claude (default): credentials from ANTHROPIC_API_KEY (or an
+//     `ant auth login` profile), model from AI_MODEL.
+//   - ollama: a local model for free testing; OLLAMA_MODEL is required,
+//     OLLAMA_URL defaults to http://localhost:11434.
+//
+// Missing credentials or models are reported when generating (502 with a hint).
+func newGenerator() (ai.Generator, error) {
+	switch p := envOr("AI_PROVIDER", "claude"); p {
+	case "claude":
+		return ai.NewClaude(os.Getenv("AI_MODEL")), nil
+	case "ollama":
+		return ai.NewOllama(os.Getenv("OLLAMA_URL"), os.Getenv("OLLAMA_MODEL")), nil
+	default:
+		return nil, fmt.Errorf("unknown AI_PROVIDER %q (want claude or ollama)", p)
+	}
 }
 
 // withCORS allows only the listed origins (comma-separated).

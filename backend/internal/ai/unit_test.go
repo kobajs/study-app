@@ -31,11 +31,19 @@ func TestLevelForStage(t *testing.T) {
 }
 
 func TestClassify(t *testing.T) {
-	if err := classify(errors.New("no Anthropic credentials found. The SDK tried...")); !errors.Is(err, ErrNotConfigured) {
+	var nc *NotConfiguredError
+	err := classify(errors.New("no Anthropic credentials found. The SDK tried..."))
+	if !errors.As(err, &nc) || nc.Hint != claudeHint || !errors.Is(err, ErrUnavailable) {
 		t.Errorf("missing credentials: %v", err)
 	}
-	err := classify(errors.New("connection reset"))
-	if !errors.Is(err, ErrUnavailable) || errors.Is(err, ErrNotConfigured) {
+	err = classify(errors.New("connection reset"))
+	if !errors.Is(err, ErrUnavailable) || errors.As(err, &nc) {
 		t.Errorf("network error: %v", err)
+	}
+}
+
+func TestSupportsFallback(t *testing.T) {
+	if !supportsFallback("claude-opus-5-5") || supportsFallback("claude-haiku-5-5") {
+		t.Error("fallbacks: only the models that accept them")
 	}
 }
