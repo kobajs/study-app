@@ -2,7 +2,8 @@
 //
 // Usa TEST_DATABASE_URL (ou DATABASE_URL) como conexão de administração,
 // cria um banco novo com as migrations aplicadas e o remove no fim.
-// Sem nenhuma das duas variáveis, os testes que dependem dele são pulados.
+// Sem nenhuma das duas variáveis, os testes que dependem dele são pulados,
+// a menos que REQUIRE_TEST_DB esteja definido (make check e CI), quando falham.
 package testdb
 
 import (
@@ -33,6 +34,9 @@ func Open(ctx context.Context) (*DB, string, error) {
 		admin = os.Getenv("DATABASE_URL")
 	}
 	if admin == "" {
+		if os.Getenv("REQUIRE_TEST_DB") != "" {
+			return nil, "", fmt.Errorf("REQUIRE_TEST_DB is set but TEST_DATABASE_URL/DATABASE_URL is empty")
+		}
 		return nil, "TEST_DATABASE_URL/DATABASE_URL not set", nil
 	}
 	b := make([]byte, 4)
@@ -43,7 +47,7 @@ func Open(ctx context.Context) (*DB, string, error) {
 	if err != nil {
 		return nil, "", fmt.Errorf("connect admin: %w", err)
 	}
-	defer conn.Close(ctx)
+	defer func() { _ = conn.Close(ctx) }()
 	if _, err := conn.Exec(ctx, "CREATE DATABASE "+pgx.Identifier{name}.Sanitize()); err != nil {
 		return nil, "", fmt.Errorf("create database: %w", err)
 	}
@@ -70,7 +74,7 @@ func (d *DB) Close(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer conn.Close(ctx)
+	defer func() { _ = conn.Close(ctx) }()
 	_, err = conn.Exec(ctx, "DROP DATABASE IF EXISTS "+pgx.Identifier{d.name}.Sanitize()+" WITH (FORCE)")
 	return err
 }

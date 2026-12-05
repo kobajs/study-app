@@ -1,0 +1,30 @@
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - errorlint
+    - gocritic
+    - nilerr
+    - noctx
+    - unconvert
+    - unparam
+    - usestdlibvars
+  # misspell fica de fora: os comentários são em português.
+  exclusions:
+    generated: strict # api.gen.go, store/*.go e stubs.go
+    rules:
+      - path: _test\.go
+        linters: [noctx]
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes: [github.com/kobajs/study-app]

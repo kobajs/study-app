@@ -21,6 +21,7 @@ func notFound(what string) error { return &httpError{http.StatusNotFound, what +
 func conflict(format string, a ...any) error {
 	return &httpError{http.StatusConflict, fmt.Sprintf(format, a...)}
 }
+
 func badRequest(format string, a ...any) error {
 	return &httpError{http.StatusBadRequest, fmt.Sprintf(format, a...)}
 }

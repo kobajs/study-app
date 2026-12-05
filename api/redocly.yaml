@@ -1,0 +1,7 @@
+extends:
+  - recommended-strict # warnings também falham
+rules:
+  # API interna de um usuário só, sem autenticação no v0.
+  security-defined: off
+  # App pessoal, sem licença publicada.
+  info-license: off

@@ -1,0 +1,6 @@
+# Exceções revisadas à mão. Não use --generate-ignore-file para silenciar problemas novos.
+openapi.yaml:
+  operation-4xx-response:
+    - '#/paths/~1health/get/responses' # sem entrada; só 200 ou 5xx
+    - '#/paths/~1areas/get/responses' # sem parâmetros
+    - '#/paths/~1reviews~1queue/get/responses' # sem entrada; fila vazia é 200

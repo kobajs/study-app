@@ -94,7 +94,7 @@ func call(t *testing.T, method, path string, body any) resp {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer res.Body.Close()
+	defer func() { _ = res.Body.Close() }()
 	b, _ := io.ReadAll(res.Body)
 	return resp{res.StatusCode, b}
 }

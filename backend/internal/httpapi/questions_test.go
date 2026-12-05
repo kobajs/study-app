@@ -15,8 +15,8 @@ func TestQuestions(t *testing.T) {
 
 	valid := map[string]any{
 		"level": "recall", "format": "single",
-		"prompt":  "Por que replicar dados?",
-		"options": []string{"Disponibilidade e leitura escalável", "Reduzir o tamanho do banco"},
+		"prompt":          "Por que replicar dados?",
+		"options":         []string{"Disponibilidade e leitura escalável", "Reduzir o tamanho do banco"},
 		"correct_options": []int{0},
 	}
 	var q api.Question

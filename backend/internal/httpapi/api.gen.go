@@ -277,7 +277,9 @@ type AttemptInput struct {
 
 // AttemptResult defines model for AttemptResult.
 type AttemptResult struct {
-	AttemptId      int64                     `json:"attempt_id"`
+	AttemptId int64 `json:"attempt_id"`
+
+	// Concept Estado do conceito depois da tentativa (estágio, próximo vencimento).
 	Concept        Concept                   `json:"concept"`
 	Correct        bool                      `json:"correct"`
 	CorrectOptions []int                     `json:"correct_options"`
@@ -616,94 +618,94 @@ type UpdateResourceJSONRequestBody = ResourcePatch
 
 // ServerInterface represents all server handlers.
 type ServerInterface interface {
-
+	// ListAreas Lista áreas
 	// (GET /areas)
 	ListAreas(w http.ResponseWriter, r *http.Request)
-
+	// CreateArea Cria área
 	// (POST /areas)
 	CreateArea(w http.ResponseWriter, r *http.Request)
-
+	// DeleteArea Apaga área (e seus conceitos)
 	// (DELETE /areas/{id})
 	DeleteArea(w http.ResponseWriter, r *http.Request, id Id)
-
+	// GetArea Detalha área
 	// (GET /areas/{id})
 	GetArea(w http.ResponseWriter, r *http.Request, id Id)
-
+	// UpdateArea Atualiza área
 	// (PATCH /areas/{id})
 	UpdateArea(w http.ResponseWriter, r *http.Request, id Id)
-
+	// CreateAttempt Responde uma pergunta
 	// (POST /attempts)
 	CreateAttempt(w http.ResponseWriter, r *http.Request)
-
+	// ListConcepts Lista conceitos
 	// (GET /concepts)
 	ListConcepts(w http.ResponseWriter, r *http.Request, params ListConceptsParams)
-
+	// CreateConcept Cria conceito
 	// (POST /concepts)
 	CreateConcept(w http.ResponseWriter, r *http.Request)
-
+	// DeleteConcept Apaga conceito
 	// (DELETE /concepts/{id})
 	DeleteConcept(w http.ResponseWriter, r *http.Request, id Id)
-
+	// GetConcept Detalha conceito
 	// (GET /concepts/{id})
 	GetConcept(w http.ResponseWriter, r *http.Request, id Id)
-
+	// UpdateConcept Atualiza conceito
 	// (PATCH /concepts/{id})
 	UpdateConcept(w http.ResponseWriter, r *http.Request, id Id)
-
+	// AddConceptEdge Adiciona pré-requisito
 	// (POST /concepts/{id}/edges)
 	AddConceptEdge(w http.ResponseWriter, r *http.Request, id Id)
-
+	// DeleteConceptEdge Remove pré-requisito
 	// (DELETE /concepts/{id}/edges/{prereqId})
 	DeleteConceptEdge(w http.ResponseWriter, r *http.Request, id Id, prereqId int64)
-
+	// ListConceptQuestions Lista perguntas do conceito
 	// (GET /concepts/{id}/questions)
 	ListConceptQuestions(w http.ResponseWriter, r *http.Request, id Id, params ListConceptQuestionsParams)
-
+	// CreateConceptQuestion Cria pergunta manual
 	// (POST /concepts/{id}/questions)
 	CreateConceptQuestion(w http.ResponseWriter, r *http.Request, id Id)
-
+	// GenerateConceptQuestions Gera perguntas com IA
 	// (POST /concepts/{id}/questions:generate)
 	GenerateConceptQuestions(w http.ResponseWriter, r *http.Request, id Id)
-
+	// LinkConceptResource Liga recurso ao conceito
 	// (POST /concepts/{id}/resources)
 	LinkConceptResource(w http.ResponseWriter, r *http.Request, id Id)
-
+	// UnlinkConceptResource Desliga recurso do conceito
 	// (DELETE /concepts/{id}/resources/{resourceId})
 	UnlinkConceptResource(w http.ResponseWriter, r *http.Request, id Id, resourceId int64)
-
+	// GetHealth Verifica API e banco
 	// (GET /health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
-
+	// PickLesson Sorteia a próxima lição
 	// (POST /lessons/pick)
 	PickLesson(w http.ResponseWriter, r *http.Request)
-
+	// CompleteLesson Conclui a lição
 	// (POST /lessons/{id}/complete)
 	CompleteLesson(w http.ResponseWriter, r *http.Request, id Id)
-
+	// ListQuestions Lista perguntas
 	// (GET /questions)
 	ListQuestions(w http.ResponseWriter, r *http.Request, params ListQuestionsParams)
-
+	// DeleteQuestion Apaga pergunta
 	// (DELETE /questions/{id})
 	DeleteQuestion(w http.ResponseWriter, r *http.Request, id Id)
-
+	// UpdateQuestion Aprova, rejeita ou edita pergunta
 	// (PATCH /questions/{id})
 	UpdateQuestion(w http.ResponseWriter, r *http.Request, id Id)
-
+	// ListResources Lista recursos
 	// (GET /resources)
 	ListResources(w http.ResponseWriter, r *http.Request, params ListResourcesParams)
-
+	// CreateResource Cria recurso
 	// (POST /resources)
 	CreateResource(w http.ResponseWriter, r *http.Request)
-
+	// DeleteResource Apaga recurso
 	// (DELETE /resources/{id})
 	DeleteResource(w http.ResponseWriter, r *http.Request, id Id)
-
+	// GetResource Detalha recurso
 	// (GET /resources/{id})
 	GetResource(w http.ResponseWriter, r *http.Request, id Id)
-
+	// UpdateResource Atualiza recurso
 	// (PATCH /resources/{id})
 	UpdateResource(w http.ResponseWriter, r *http.Request, id Id)
-
+	// GetReviewQueue Fila de review vencida
 	// (GET /reviews/queue)
 	GetReviewQueue(w http.ResponseWriter, r *http.Request)
 }
@@ -1850,6 +1852,20 @@ func (response ListConcepts200JSONResponse) VisitListConceptsResponse(w http.Res
 	return err
 }
 
+type ListConcepts400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ListConcepts400JSONResponse) VisitListConceptsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CreateConceptRequestObject struct {
 	Body *CreateConceptJSONRequestBody
 }
@@ -2108,6 +2124,20 @@ func (response ListConceptQuestions200JSONResponse) VisitListConceptQuestionsRes
 	return err
 }
 
+type ListConceptQuestions400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ListConceptQuestions400JSONResponse) VisitListConceptQuestionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CreateConceptQuestionRequestObject struct {
 	Id   Id `json:"id"`
 	Body *CreateConceptQuestionJSONRequestBody
@@ -2338,6 +2368,20 @@ func (response PickLesson200JSONResponse) VisitPickLessonResponse(w http.Respons
 	return err
 }
 
+type PickLesson400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response PickLesson400JSONResponse) VisitPickLessonResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type CompleteLessonRequestObject struct {
 	Id Id `json:"id"`
 }
@@ -2406,6 +2450,20 @@ func (response ListQuestions200JSONResponse) VisitListQuestionsResponse(w http.R
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListQuestions400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ListQuestions400JSONResponse) VisitListQuestionsResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2509,6 +2567,20 @@ func (response ListResources200JSONResponse) VisitListResourcesResponse(w http.R
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type ListResources400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response ListResources400JSONResponse) VisitListResourcesResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -2675,94 +2747,94 @@ func (response GetReviewQueue200JSONResponse) VisitGetReviewQueueResponse(w http
 
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
-
+	// ListAreas Lista áreas
 	// (GET /areas)
 	ListAreas(ctx context.Context, request ListAreasRequestObject) (ListAreasResponseObject, error)
-
+	// CreateArea Cria área
 	// (POST /areas)
 	CreateArea(ctx context.Context, request CreateAreaRequestObject) (CreateAreaResponseObject, error)
-
+	// DeleteArea Apaga área (e seus conceitos)
 	// (DELETE /areas/{id})
 	DeleteArea(ctx context.Context, request DeleteAreaRequestObject) (DeleteAreaResponseObject, error)
-
+	// GetArea Detalha área
 	// (GET /areas/{id})
 	GetArea(ctx context.Context, request GetAreaRequestObject) (GetAreaResponseObject, error)
-
+	// UpdateArea Atualiza área
 	// (PATCH /areas/{id})
 	UpdateArea(ctx context.Context, request UpdateAreaRequestObject) (UpdateAreaResponseObject, error)
-
+	// CreateAttempt Responde uma pergunta
 	// (POST /attempts)
 	CreateAttempt(ctx context.Context, request CreateAttemptRequestObject) (CreateAttemptResponseObject, error)
-
+	// ListConcepts Lista conceitos
 	// (GET /concepts)
 	ListConcepts(ctx context.Context, request ListConceptsRequestObject) (ListConceptsResponseObject, error)
-
+	// CreateConcept Cria conceito
 	// (POST /concepts)
 	CreateConcept(ctx context.Context, request CreateConceptRequestObject) (CreateConceptResponseObject, error)
-
+	// DeleteConcept Apaga conceito
 	// (DELETE /concepts/{id})
 	DeleteConcept(ctx context.Context, request DeleteConceptRequestObject) (DeleteConceptResponseObject, error)
-
+	// GetConcept Detalha conceito
 	// (GET /concepts/{id})
 	GetConcept(ctx context.Context, request GetConceptRequestObject) (GetConceptResponseObject, error)
-
+	// UpdateConcept Atualiza conceito
 	// (PATCH /concepts/{id})
 	UpdateConcept(ctx context.Context, request UpdateConceptRequestObject) (UpdateConceptResponseObject, error)
-
+	// AddConceptEdge Adiciona pré-requisito
 	// (POST /concepts/{id}/edges)
 	AddConceptEdge(ctx context.Context, request AddConceptEdgeRequestObject) (AddConceptEdgeResponseObject, error)
-
+	// DeleteConceptEdge Remove pré-requisito
 	// (DELETE /concepts/{id}/edges/{prereqId})
 	DeleteConceptEdge(ctx context.Context, request DeleteConceptEdgeRequestObject) (DeleteConceptEdgeResponseObject, error)
-
+	// ListConceptQuestions Lista perguntas do conceito
 	// (GET /concepts/{id}/questions)
 	ListConceptQuestions(ctx context.Context, request ListConceptQuestionsRequestObject) (ListConceptQuestionsResponseObject, error)
-
+	// CreateConceptQuestion Cria pergunta manual
 	// (POST /concepts/{id}/questions)
 	CreateConceptQuestion(ctx context.Context, request CreateConceptQuestionRequestObject) (CreateConceptQuestionResponseObject, error)
-
+	// GenerateConceptQuestions Gera perguntas com IA
 	// (POST /concepts/{id}/questions:generate)
 	GenerateConceptQuestions(ctx context.Context, request GenerateConceptQuestionsRequestObject) (GenerateConceptQuestionsResponseObject, error)
-
+	// LinkConceptResource Liga recurso ao conceito
 	// (POST /concepts/{id}/resources)
 	LinkConceptResource(ctx context.Context, request LinkConceptResourceRequestObject) (LinkConceptResourceResponseObject, error)
-
+	// UnlinkConceptResource Desliga recurso do conceito
 	// (DELETE /concepts/{id}/resources/{resourceId})
 	UnlinkConceptResource(ctx context.Context, request UnlinkConceptResourceRequestObject) (UnlinkConceptResourceResponseObject, error)
-
+	// GetHealth Verifica API e banco
 	// (GET /health)
 	GetHealth(ctx context.Context, request GetHealthRequestObject) (GetHealthResponseObject, error)
-
+	// PickLesson Sorteia a próxima lição
 	// (POST /lessons/pick)
 	PickLesson(ctx context.Context, request PickLessonRequestObject) (PickLessonResponseObject, error)
-
+	// CompleteLesson Conclui a lição
 	// (POST /lessons/{id}/complete)
 	CompleteLesson(ctx context.Context, request CompleteLessonRequestObject) (CompleteLessonResponseObject, error)
-
+	// ListQuestions Lista perguntas
 	// (GET /questions)
 	ListQuestions(ctx context.Context, request ListQuestionsRequestObject) (ListQuestionsResponseObject, error)
-
+	// DeleteQuestion Apaga pergunta
 	// (DELETE /questions/{id})
 	DeleteQuestion(ctx context.Context, request DeleteQuestionRequestObject) (DeleteQuestionResponseObject, error)
-
+	// UpdateQuestion Aprova, rejeita ou edita pergunta
 	// (PATCH /questions/{id})
 	UpdateQuestion(ctx context.Context, request UpdateQuestionRequestObject) (UpdateQuestionResponseObject, error)
-
+	// ListResources Lista recursos
 	// (GET /resources)
 	ListResources(ctx context.Context, request ListResourcesRequestObject) (ListResourcesResponseObject, error)
-
+	// CreateResource Cria recurso
 	// (POST /resources)
 	CreateResource(ctx context.Context, request CreateResourceRequestObject) (CreateResourceResponseObject, error)
-
+	// DeleteResource Apaga recurso
 	// (DELETE /resources/{id})
 	DeleteResource(ctx context.Context, request DeleteResourceRequestObject) (DeleteResourceResponseObject, error)
-
+	// GetResource Detalha recurso
 	// (GET /resources/{id})
 	GetResource(ctx context.Context, request GetResourceRequestObject) (GetResourceResponseObject, error)
-
+	// UpdateResource Atualiza recurso
 	// (PATCH /resources/{id})
 	UpdateResource(ctx context.Context, request UpdateResourceRequestObject) (UpdateResourceResponseObject, error)
-
+	// GetReviewQueue Fila de review vencida
 	// (GET /reviews/queue)
 	GetReviewQueue(ctx context.Context, request GetReviewQueueRequestObject) (GetReviewQueueResponseObject, error)
 }
@@ -3675,64 +3747,69 @@ func (sh *strictHandler) GetReviewQueue(w http.ResponseWriter, r *http.Request) 
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"7FzLbuNGun6VQp2zaAOMJHd3DnAcZOG40xkjPUmnO1nFhlEmf1GVJqvoqqLijiFgZjO72cw8QWMWwQyQ",
-	"VTBPoDfJkwzqQrIoXmVLchazMWypWPVfvv9aP32HQ55mnAFTEp/c4YwIkoICYf46j/RPyvAJzoha4AAz",
-	"kgI+wTTCARZwk1MBET5RIocAy3ABKdFPzLlIidLrmPq/5zjA6n0G9k+IQeDVaqUflxlnEsxJn5HoDdzk",
-	"IJX+K+RMATO/kixLaEgU5Wz6g+RMf1Yd9L8C5vgE/8+04mJqv5XT14JfJ5DawyKQoaCZ3gaf4M+ZEiQi",
-	"iLLl+kNCI4JXAT7jbJ7Q8CAE2LMURxEgkIpEXFPwFVcvec6iQ1Dw1fofHAHTxwh3/HeZVAJI+rkQXByC",
-	"hpckWRDEOMoEX0LEhRbH+SnWK93jevdTAeaUTPAMhKIWMaEAoiC6IqqGuIgo+EjRFCrUSSUoizWHNBqF",
-	"zgLmd80dfgQaL8yJdVZeg+QoImj9QYBhSXKhgHL05HgyQ58ips9MjiY48Ejl+XXi0cny9NoYh29a31tb",
-	"MwSVxwc+95flBvz6BwiVJlOL7JxluWrKrWAtpewVsFgt8Mlx0Mdok96UMprmKT6ZDdFuDusi8DVR4eIR",
-	"CGwSoxSkmTrTcL81WwLTT3+PMy7VVQJScmYc3pLCj/iyhRq3RYfMw2rnPlPZoGMVYOMRKWdXo5ErIYFQ",
-	"QdSE6PqvLKIhSBQRiXi2/nn9b5AoJSIkEZEamVRBKp3oN+XnHeE+IUKQ9/ZIKbegcQMiPou1vYJSbB5X",
-	"l93qewMyT1qET+zX40UYchZCNqitM7esEVyMP0cRR2Yj6+UzTrXgkQKmiKJLgp6AVOsPMeUBysT611ua",
-	"crQEFtIUmOJHE0uJEGAjkiPzmvMECPO+vOLmYMNqqcBhpcFtlhBGLM13mOVJQrTxuFjeALgMuYAmqGaT",
-	"yfE9fJqnk4rL4pAma5VO2vR/RhTEXLz3DXdJI+DGZEmkOQhwJkioaAit5ltsccZz1ma/3gm9kCjWGfW4",
-	"rQbwX+5dPNLKYgXJDXALIFsg+x4xs6bvlogY5dC52SCqHh6QdepAtcsgSbuZSEViGFLcW7OoNfIWEi5j",
-	"sC+QYvs6HYPh2anzBShCDdkkSb6e45Pvx3mcVbAJg0yAIVxSBXVP0Lff51EMjoYWDyFA8lyEW+zn6Hvj",
-	"HmxuuiHfOtX+iU2hXVZi6wiy25nCEKxHZSGbXq0OlR7Nd6Q+j8NCF5GlHtvyGb1gPKlUXmWCpsS60KaR",
-	"ppTlDrk1rvCLXJD1z7pWiThSAsIF/wRJQCxPeIBySRDR3wgIcyH5pNvneMRkgscCpBxRudh1njEMPeNj",
-	"X0KcuvKpztS3hg+PbnSTAwr5tQDkZQ1P4HaCLnBIsgn6+AIH6AIfPz15NvvtT39/+vHJbHaBjybDTnYz",
-	"3FSq87iqaciT0OUwOjqssa7xCObEJGc1EtsBUCafx23KK0jeJiMu1dAvGn/rNsa1u2wy+o6yaAgV+skv",
-	"9bpV4JzePZPl6uHAHtxF57ahxfDWFVeueqKv+f4BMdY/YWO/9iBQytLL9hZEmOKBz1VrevcFMBBEwTeu",
-	"1pBer2nTs+VM1RD7LMApuXWInAUD8ExgCcmQJAoyXpnFrS74la05uzzv2NqkTLHqDuj8ha5FpMqj91eu",
-	"4qp1JrqNaawfbEkFpCJiu+SzLR0Ly6rLc17e1pedwjzjaZaAgq46sShEx+c7hR5f59cJDXdfGteK4Yq8",
-	"bhZf0/BdN7TvUcSkRBC14KxmEXOSSNiset+ABLHUha9uISOOlscTHGwT6r+FNOMoojLjbP3LEhL0hGeh",
-	"yahNnOszvK6aakhUBRLqlPBchTyFT23jB/32l78h92smAFi4oBGfXLBimczjGKS6cqdSkOYRkigQusJe",
-	"gmx/0PaTruZUSIWmqNjHfmz2cCtucsjhStKfoH0jxtWCstg8wnRj2+gAtIETgUjMBZlcMBxsIMKncHyS",
-	"XyuVWzCflK6rbxvn4FZBIW3fn5cdt6ZoyzacFZu3xn6MA+yk0RoJGgIdUaEXBLaB6WtBY8p82nMJAgeY",
-	"0Nbzi254wzpTkNIF0X4vWCxso+a1l9kW9DCurpx/xAGm7KpM7gIccdbeDyk82/gEouELm5HrIe2q+3Qu",
-	"tm1x8VKXfYw6jduApvLRQeKtXd3MxzdbXY6Mcv+BbsKlp66XTi6bDm05Q3L9qymXJGVxAghQmieKar9a",
-	"AMV+gwNsvtEChVv/wCY6Orvd3Zru7yynlJ3blceDHcsGVfOS+THqcKK6Z8oW4B4YVyRV/Dxt8pMJnmZq",
-	"TIHu48VSW3JbblNR1GyftrmKOkOevxAQkkSfoO8Fgc/npi8LjAjKe9HQ0dM4DBoGjft3ruUHeJNO1TpX",
-	"3HJXKeKcKYIkpCgm10RQxQObM9hL+QjEpJEtbN30ua9Bjj5gjzrtVuP4GsXm7cMG22eeb0tUlG7apjsm",
-	"musbjSWYlOiHzfuxipeePt4+79DHNEZqtcZwD1DLJNX5rdc60ydSMbL1p6hK2jsZuUhG+JE2bds9Hb+D",
-	"rf+BttkDhNbfmCg5H3BDTg79fNdY7uOyIybsiMst9D2O62Htt3CqCwrt/3fRrLnx8u5tsu32Jq/XNcCX",
-	"nbR/o2uhJvGlbxxVFXpiGGyD1K271oXSA0Cu/CXXIFRVyRI0pwkZ1aXq66JYZtqE8bboYZZFKA/fWS+7",
-	"JNTCQntzIpi9UJ5TkeIAp0QqEBB1l1OaIMrmvMn7mZm+UuYqgGSZmwbLIz5BLzlToD9YgohIBEVb5ZqE",
-	"74BF6AknGf0o5BHEwI4umL45mAv9kPkyA6a/15TYA48m6DSipp0iUEh0q4Vpl3qTw7UgnyABKV+CQDy/",
-	"YKlpG0gaMzqnoe7pwC2NAU1JRqfLp7aV4EwLv9X6Q6dZhk5fn+MAL0HIYjbgeDKzEddQg0/ws8ls8gwH",
-	"ZprQYGpKBNgprxiMoWgImqxOzx7iV1SqU7NiY17w6Wy21YTaKBDrk1ouLRtza+s/G5L0F4rE0nWcSMJj",
-	"rKuxjMsWVs5MXDBHWHyCVJ/x6P3OBu2qma9V3QS0L1s15He804NbhxwFJXa08vls1rVJSdXUGwFtl+wq",
-	"cHCZ3tFoZa1JN3Sbsn5hPi9lXeP7edMM32js04LU58OkloOaXRBoBfMXoNpJmu1dFQaxu2PPnxLu6AtV",
-	"S6bnEV5d6odcLlCXyndZtH+7sHnIKLvYvzJOVU4S+hPZHeCMZdiRKsNFrwey6/YlbH8O8tB+qDYH2CJ4",
-	"+40ZziPI9CVcWYEYX3I3iO0P7t3Ldz1EpTb3kU6lLo3rD49nxaKGWVLN800O5krfDe5XIyrbTOtfHiL6",
-	"emnwUAA+c/q5Xww+864Qd28BtSGlA1tAKcKOYMx3G4wLfI6Mx77cR4Zkvv+Q3EnVbNdqKUbtuvGMQp7q",
-	"YWFg0fpfLKREIigaHfL3HL4PYlKPEsR7TKqM43yXcbxmVFOIYmi8mDVeZ84LbtDt6kCUp3r0/J8fFUOY",
-	"HJEq9k3QGwj1jVFIw4Sb9wPqmj+NIiccMzy0H9WbrQ/sRaszd1bPbA0P/cD/Dz9QvrO2FZ6md3bO6nwL",
-	"r13q+PDF1PbQD1pfWiyYfuCri5dNqdZGh4YytXIIbVzGVt4CjwNv44LoILlbceqY5K24fpL1TNtTvjfq",
-	"tAp26fnKm6/QmDLKIOEol/n6g9Cv6jEiQ0D2UuWo6fBq2WPJ8X78Xv2K/cAOsNLm4zrBDkj02N9J7CY9",
-	"dx0y0fmpns8CASgr8fvE2iYqr+SObJeW6JdB7JVVE0XFLGqLN9gHkDpHX1er1UMxtEfXYGRNIyLvFTs/",
-	"nj0dfqD+uvN4sNXei9khxl7R2KRkxcUm8V8F0IWBff0BFUORAaq/H9DisV5R9m5zEnevKXr9dvNxqt+S",
-	"0xaAaRlHh2/r9GVkJZymd8WvA3nZdyzp0Ovhq+pd5WYV67vIzhZAErXoTMa+APUHu+KBuVH9xrSa4IFb",
-	"omfN8Qnm7wbH2t1jzTvJJny//rKmCPleKkgdquzMrJxmNHzX3QPWY8+vqvfZd+8ImoPoBy7YG+PdrW6g",
-	"mCcJebKgEUE8NyFHKveqmX4ha05+gnpgcDLekLgx49C9XbDjoPBHIkL9jlviKH5Suy4/0g0jGyaSfP1L",
-	"RJC+Ml7yZAnoWL8m5iUr5mZdj/a1JLaOdg8Ye1XOxpsYvYmAWH/IdB6A5MbrcQcuquuqbyv4NiGmZxbi",
-	"hF/rSJ1LV24QpPSPCPwksUgkP60SybZYLv9bOhaw6E3Xyr9H9qVrpdxh2hu7qHCLfuxGpWJgJUpIuWo2",
-	"QHpEkCqiJzwQROa3PCWlg2gCznZ2D1TnPkpvt6/O3bykfcRat1ZwdHaX3pSrRvkGN604MrMuZ/EO4xN6",
-	"/oNAy6VucT1yj6vAPVdFj1oO9dVB+7gN9AqZUW73kSuXrsqgm6zZQVTj8Px7vu07kNU8SkzoU81+Lvzc",
-	"zMf0ppjD7UZmNa67VwlUx/TNXtj/VhVxGdQSCZRxUSbpAYL0mgj9f/6iDRftjbqYCWGxLBBqhrGxHTY9",
-	"Nmh0zxT/G64U4CooPyryc++j4gTvoyq0eh+6Mnp1ufrPAA==",
+	"7DxNbyO32X+F4PsebGAiybubF3gd5OB4s1sj28Sxk15iw6BnHknMzpCzJEfxxhDQXnrrpf0Fix6CFsgp",
+	"6CVX/ZP8koIfM8PRfMqW5B56MSzNkHy+v6l7HPIk5QyYkvj4HqdEkAQUCPPpLNJ/KcPHOCVqjgPMSAL4",
+	"GNMIB1jAu4wKiPCxEhkEWIZzSIheMeUiIUq/x9T/vcABVu9TsB9hBgIvl0u9XKacSTAnfUaiC3iXgVT6",
+	"U8iZAmb+JWka05Aoytn4e8mZ/q486H8FTPEx/p9xicXYPpXjc8FvY0jsYRHIUNBUb4OP8edMCRIRRNli",
+	"9SGmEcHLAJ9yNo1puBcA7FmKowgQSEUiriH4kqtXPGPRPiD4cvV3joDpY4Q7/ttUKgEk+VwILvYBwysS",
+	"zwliHKWCLyDiQpPj7ATrN91yvfuJAHNKKngKQlErMaEAoiC6IaoicRFR8JGiCZRSJ5WgbKYxpNEg6czF",
+	"/L6+ww9AZ3NzYhWVc5AcRQStPggwKEkuFFCODo5GE/QpYvrM+HCEAw9Unt3GHpwsS26Ncviq9Z3VNQNQ",
+	"cXzgY39dbMBvv4dQaTA1yc5Ymqk63XLUEsreAJupOT4+CroQrcObUEaTLMHHkz7YzWFtAJ4TFc6fAMA6",
+	"MEpBkqpTLe53ZktgevV3OOVS3cQgJWfG4C0o/ICvG6BxW7TQPCx37lKVNTiWATYWkXJ2M1hyJcQQKojq",
+	"Irr6C4toCBJFRCKern5a/QskSogISUSklkyqIJGO9Ov0845w3xAhyHt7pJQbwLgmIj6Klb2CgmweVtft",
+	"7LsAmcUNxCf28XAShpyFkFqzF8dfTfHxd918O3ULltc1R2NsO4o4Mptai59yqpmAFDBFFF0QdABSrT7M",
+	"KA9QKla/3NGEowWwkCbAFD8cWaiEAOudHMi3nMdAmPfwhpuDDdoFM/sZCHdpTBixMN9jlsUx0Yrk/HpN",
+	"2GXIBdQFbDIaHT3Avnn8KbHMD6mjVvKnSRZOiYIZF+99JV7QCLhRXxJpDAKcChIqGkKjKudbnPKMNemy",
+	"d0KnUOTvGfa4rXp0odg7X9KIYimea4IugGwg5Q/wnxV+N3jHKIPWzXql6vHOWYcRVJsPEjeriVRkBn2M",
+	"uzQvNXrhnMKFP/YJkm9fhaPXVTt2vgRFaPwAmxOsi0EqwAAuqYKqJeja7/NoBg6GBgshQPJMhBvs5+C7",
+	"cAvrm67Rtwq1f2KdaNcl2Voc7maq0CfWgyKSdatWFZUOzreEQU+DQhuQBR+bYhv9wnBQqbxJBU2INaF1",
+	"JU0oy5zkVrDCLzNBVj/pvCXiSAkI5/wTJAGxLOYByiRBRD8REGZC8lG7zfGASQWfCZByQBZj3/OUoW+N",
+	"L/sSZolLpapIfWPw8OBG7zJAIb8VgLyo4QDuRugKhyQdoY+vcICu8NGz4+eT3/74t2cfH08mV/hw1G9k",
+	"191NyToPqwqHPApd90tHizZWOR7BlJhArQJiswAUgehRE/NykDeJjgs2dJPG37oJcW0u64i+pSzqkwq9",
+	"8gv93jJwRu+BgXO5OLAHt8G5qWsxuLX5lZsO72ueP8LH+ies7dfsBApaetHenAiTSPCpagzvXgMDQRR8",
+	"7fIO6dWd1i1bxlRFYp8HOCF3TiInQY94xrCAuI8SORhvzMuNJviNzT/bLO9AT1yGWFUDdPZS5yJSZdH7",
+	"G5d9VaoU7co01A42hAJSEbFZ8NkUjuUEqBgvb+vrVmKe8iSNQUFbzpgnpcPjnZyP59ltTMPtp8mVxLgE",
+	"rx3Fcxq+bRftByQxCRFEzTmraMSUxBLWs94LkCAWOvHV5WTE0eJohINNXP03kKQcRVSmnK1+XkCMDnga",
+	"moja+LkuxWvLqfpIlUtCFRKeqZAn8KktAqHf/vxX5P5NBQAL5zTioyuWvyaz2QykunGnUpBmCYkVCJ1h",
+	"L0A2L7S1pZspFVKhMcr3sV+bPdwb7zLI4EbSH6F5I8bVnLKZWcJ0kdvwALSCE4HIjAsyumI4WJMIH8Lh",
+	"QX4lVW6Q+bgwXV3bOAO3DHJq+/a8qL7VSVuU5CzZvHfs1zjAjhqNnqBG0AEZeg5gkzB9JeiMMh/2TILA",
+	"ASa08fy8Ml7TzgSkdE602wrmLzZBc+5Ftjk8jKsbZx9xgCm7KYK7AEecNddDcss2PICo2cK653pMueoh",
+	"lYtNS1y84GUXoo7j1qGpbLCTuLRv1+Px9VKXA6PYv6eacO2x65Wjy7pBW0yQXP1i0iVJ2SwGBCjJYkW1",
+	"Xc0FxT7BATZPNEHhzj+wLh2tle92TndXmRPKzuybR70VyxpU0wL5IexwpHpgyBbgDjEuQSrxeVbHJxU8",
+	"SdWQBN2XFwttgW2xTQlRvXzaZCqqCHn2QkBIYn2C7hECn05NXRYYEZR3SkNLTWM/0tCr3P/hXH6ENWll",
+	"rTPFDX1LMcuYIkhCgmbklgiqeGBjBtugj0CMatHCxkWfhyrk4AN2yNN2Ng7PUWzc3q+wXep5WUhFYaZt",
+	"uGO8ue5oLMCERN+v98pKXDrqeLvspw8pjFRyjf4aoKZJouNbr3SmT6RiYOlPURU3VzIyEQ+wI03ctns6",
+	"fHtL/z1ls0cQrbswUWDeY4YcHbrxrqDchWWLT9gSlhvwexjW/dxvwFQnFNr+b6NY886LuzeJtpuLvF7V",
+	"AF+3wv61zoXqwBe2cVBW6JGhtwxS1e5KFUoPA7n0l9yCUGUmS9CUxmRQlaqrimKRaSLGZV7DLJJQHr61",
+	"VnZBqBULbc2JYLahPKUiwQFOiFQgIGpPpzRAlE15HfdTM4mlTCuApKmbDMsiPkKvOFOgv1iAiEgEeVnl",
+	"loRvgUXogJOUfhTyCGbADq+Y7hxMhV5kHqbA9HMNiT3wcIROImrKKQKFRJdamDap7zK4FeQTJCDhCxCI",
+	"Z1csMWUDSWeMTmmoazpwR2eAxiSl48UzW0pwqoUvNf/QSZqik/MzHOAFCJnPBhyNJtbjGmjwMX4+moye",
+	"48BMFhqZGhMBduJrBkZRtAiaqE7PIeI3VKoT88ba7OCzyWSjabVBQqxPamha1mbYVn8yIOkHMktsj8OA",
+	"6mbBNLSKzKQrRZGYz7BO01IuG3A8NQ7DnG0FF6T6jEfvtzaNVw6GLau6oY3cskbYo60e3DgJKSix85cv",
+	"JpO2TQqoxt6caJXkeh9L8UaCLwMnXuN7Gi2t9ukCcJ0FL833BQsq5HhRV9sLrSs0x+BFPwbFkGcV/pOU",
+	"zBwC6ACQhEwW3T952CJEjXryGlQz9JOdM9Mow2MpodtV8dzRok17vDHllmJU+cr4LDKjWWkegFTp9W0a",
+	"7V7nbPAzSOd2z6YTlZGY/ki2ILVupz7NsyNeBsFOw2ff2xUf/BnNfZu/yoxiA0/sEzMsSJCpk7g0BzG+",
+	"4G5I3B8kfJDJfBy3L1xBAGUJQamrHHhMt9GadEx3gWe3Qz/NX6rpNGX4WIesZgjBXTsoh2o2uWtwvY94",
+	"wQvc+0KG09ysP97r2UCj8BMPiDVOvR7q9lWuMqW1Z5UrONISdPAtBR2FQrZZv1wRBoYePkcGRh98O9FH",
+	"Jybt0UYrwJNt8zIfUGzXKRTyRI9YA4tW/2QhJRJBXh6S24pMeui0/eBkL0r6JCFKh5IWUQrfWpSymaqO",
+	"IZpB7VbccI46q7uGlUu8UZboWf9/fJRPvXJESuc+QhcQ6hZdSMOYm8sZVbk4iSJHOjOttRvBMFvv2WqX",
+	"Z24tT9xYePSC/+9fUFwYXJO2nMNV9m4ic+N7O/x2toG/KORgXxmr2QeGYPkQkxg03jvNyfLI26fXdbpX",
+	"Jr76wtVidnBY2Fo074epQK2vt5cANj91SASbdw3loxOShmg2bdy8lCtv+G0ZbNM0F73Q0NgalELMUSaz",
+	"1QehL3IyIkNAts12WLfIlXC6IOZuDHN16GLPFroUlKe10vVIPJcclBCWkbhFZjp0/3jmhoO37fTR2Yke",
+	"6QMBnngfWLuAii7uoS3sE31/yHY562KWjy83WKJdSFrrtPRyuXyskO3QLBla04jIB3n/jyfP+hdUb8tX",
+	"pfE1CN+O6Zzk7GSwOFYuW21RCt/QmQk782458e+XaBjtnRqUT9oGqHrppMHovaHs7fp4906TlGrL/Gkq",
+	"CgWmDSKoaRw9RW3OMLeBswPDzkLmxvf5vz3B57csbmH+vooWL0HGPtYR335m3hyGliTaRiA6BxKreWvc",
+	"+RrU7+wbjwwDqz39csYM7oi+DYGPMX/be/HCLat3zeu68NUXawz7AwjTRNbdYQTolrDQ55R8LxUkTjzt",
+	"2LccpzR829420JP7b8qfZ9i+2anfpdhzgaR2Q6HR6OQjUSGP5zQiiGfGBUrlbkvqO4VT8iOIB1mmChMv",
+	"zQ+b6LuW7qcKCIrt+R4rHffWeGksTeiu3mzZuf2eiJCgAhZ0UJklOdQ+2JqHOFv9HBGk5ykWPF4AOtJ3",
+	"KP2swxQMSRw3xPgOdk/kdsr2tWtKnSGPWH1IdcSD5Nrd0b0XQE4NlSnqF4ympHtdtHVKOIv5rY5HMuny",
+	"MoKU/hOBHyznAfWnZUDdFLHI/6bvudBsPWXviHGLzwPbIJUUer9TGA2tzW0UHfIK/1puaARYFMLrCgwB",
+	"0nO8VBE9hoUgMv/5fde6aNtewZ5KD0/SLegqPawPNew1+rZMLHhWsKxPlLRiVNK91srjRfHWIJvlBpAH",
+	"5jXFeO1+bFXHj4I0zEX4vbvHm6qiF7h5q3zHGe6TprZdOe1Wu+WO/q1pqZeIDnITT5J5WjfRhUp7t7wd",
+	"4MleuOkUalu98G4ibL8VviclfBL31sW2HXTD+1XRjHON3+WXAtpFurw7sFPylMd0jVXZn86LuAwqARNK",
+	"uSiSogBBckuEFuGIr49vv6I2t3C3D+x2LYNueiGIRS7h5vIItsPxR0aa3Zr7xrnxoABIBq1jK6PSrecM",
+	"Wgbr+1263xsFl+RKk/mDTcH0Dz0eGB6sfo24mSg89HbNk7L6rj4lpB1HNOyVpn/x6vLiskJVf9OcRvVN",
+	"vTK9SVU9EpjGDZV5/cKU8G2+d3bi7V2GUA2EIKtfI9BTlCfnZ94aV11aXi//PQA=",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

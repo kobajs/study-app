@@ -3,27 +3,21 @@ name: frontend
 on:
   push:
     branches: [main]
-    paths: ["frontend/**", "api/**", ".github/workflows/frontend.yml"]
+    paths: ["frontend/**", "api/**", "scripts/**", "Makefile", "mise.toml", ".github/workflows/frontend.yml"]
   pull_request:
-    paths: ["frontend/**", "api/**", ".github/workflows/frontend.yml"]
+    paths: ["frontend/**", "api/**", "scripts/**", "Makefile", "mise.toml", ".github/workflows/frontend.yml"]
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: jdx/mise-action@v2
+      - uses: actions/cache@v4
         with:
-          node-version: 26
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json', 'mise.toml') }}
       - run: npm ci
-      - name: API types are up to date
-        run: |
-          npm run gen
-          git diff --exit-code -- src/api/schema.d.ts
-      - run: npm run lint
-      - run: npm run build
+        working-directory: frontend
+      - run: make check-api
+      - run: make check-frontend

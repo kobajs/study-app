@@ -3,16 +3,13 @@ name: backend
 on:
   push:
     branches: [main]
-    paths: ["backend/**", "api/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "api/**", "frontend/src/api/**", "scripts/**", "Makefile", "mise.toml", ".github/workflows/backend.yml"]
   pull_request:
-    paths: ["backend/**", "api/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", "api/**", "frontend/src/api/**", "scripts/**", "Makefile", "mise.toml", ".github/workflows/backend.yml"]
 
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
     services:
       postgres:
         image: postgres:17-alpine
@@ -27,22 +24,19 @@ jobs:
       DATABASE_URL: postgres://study:study@localhost:5432/study?sslmode=disable
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: jdx/mise-action@v2 # Go e Node nas versões do mise.toml
+      - uses: actions/cache@v4
         with:
-          go-version-file: backend/go.mod
-          cache-dependency-path: |
-            backend/go.sum
-            backend/tools/go.sum
-      - name: Generated code is up to date
-        run: |
-          go tool -modfile=tools/go.mod sqlc generate
-          go generate ./internal/httpapi/...
-          git diff --exit-code -- internal/store internal/httpapi/api.gen.go
-      - name: Migrate up/down/up
-        run: |
-          go tool -modfile=tools/go.mod goose -dir db/migrations postgres "$DATABASE_URL" up
-          go tool -modfile=tools/go.mod goose -dir db/migrations postgres "$DATABASE_URL" reset
-          go tool -modfile=tools/go.mod goose -dir db/migrations postgres "$DATABASE_URL" up
-      - run: go vet ./...
-      - run: go test ./...
-      - run: docker build .
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+            ~/.cache/golangci-lint
+          key: go-${{ runner.os }}-${{ hashFiles('backend/go.sum', 'backend/tools/go.sum', 'mise.toml') }}
+      - name: npm ci (Redocly e openapi-typescript)
+        run: npm ci
+        working-directory: frontend
+      - run: make check-api
+      - run: make check-gen
+      - run: make check-backend
+      - name: Docker image builds
+        run: docker build backend

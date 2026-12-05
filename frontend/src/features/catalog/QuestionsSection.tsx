@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { $api, type Schema } from '../../api/client'
 import { ErrorText, Section } from '../../ui'
+import { buildChoices } from './questionDraft'
 
 const statusLabel: Record<Schema<'QuestionStatus'>, string> = {
   suggested: 'sugerida',
@@ -72,16 +73,13 @@ function QuestionForm({ conceptId, onDone }: { conceptId: number; onDone: () => 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const f = new FormData(e.currentTarget)
-    // Remove opções vazias e reindexa o gabarito.
-    const kept = options.map((o, i) => ({ o: o.trim(), i })).filter((x) => x.o)
     create.mutate({
       params: { path: { id: conceptId } },
       body: {
         level: f.get('level') as Schema<'QuestionLevel'>,
         format: multi ? 'multi' : 'single',
         prompt: String(f.get('prompt')).trim(),
-        options: kept.map((x) => x.o),
-        correct_options: kept.flatMap((x, idx) => (correct.includes(x.i) ? [idx] : [])),
+        ...buildChoices(options, correct),
         explanation: String(f.get('explanation')).trim() || undefined,
       },
     })

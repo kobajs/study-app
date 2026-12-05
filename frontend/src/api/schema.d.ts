@@ -11,6 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Verifica API e banco */
         get: operations["getHealth"];
         put?: never;
         post?: never;
@@ -27,8 +28,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Lista áreas */
         get: operations["listAreas"];
         put?: never;
+        /** Cria área */
         post: operations["createArea"];
         delete?: never;
         options?: never;
@@ -45,12 +48,15 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** Detalha área */
         get: operations["getArea"];
         put?: never;
         post?: never;
+        /** Apaga área (e seus conceitos) */
         delete: operations["deleteArea"];
         options?: never;
         head?: never;
+        /** Atualiza área */
         patch: operations["updateArea"];
         trace?: never;
     };
@@ -61,8 +67,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Lista conceitos */
         get: operations["listConcepts"];
         put?: never;
+        /** Cria conceito */
         post: operations["createConcept"];
         delete?: never;
         options?: never;
@@ -79,12 +87,15 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** Detalha conceito */
         get: operations["getConcept"];
         put?: never;
         post?: never;
+        /** Apaga conceito */
         delete: operations["deleteConcept"];
         options?: never;
         head?: never;
+        /** Atualiza conceito */
         patch: operations["updateConcept"];
         trace?: never;
     };
@@ -99,7 +110,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Adiciona um pré-requisito ao conceito. Recusa ciclos. */
+        /**
+         * Adiciona pré-requisito
+         * @description Adiciona um pré-requisito ao conceito. Recusa ciclos.
+         */
         post: operations["addConceptEdge"];
         delete?: never;
         options?: never;
@@ -120,6 +134,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Remove pré-requisito */
         delete: operations["deleteConceptEdge"];
         options?: never;
         head?: never;
@@ -137,7 +152,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Liga um recurso ao conceito (com trecho opcional, ex. "cap. 5"). */
+        /**
+         * Liga recurso ao conceito
+         * @description Liga um recurso ao conceito (com trecho opcional, ex. "cap. 5").
+         */
         post: operations["linkConceptResource"];
         delete?: never;
         options?: never;
@@ -158,6 +176,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Desliga recurso do conceito */
         delete: operations["unlinkConceptResource"];
         options?: never;
         head?: never;
@@ -171,8 +190,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Lista recursos */
         get: operations["listResources"];
         put?: never;
+        /** Cria recurso */
         post: operations["createResource"];
         delete?: never;
         options?: never;
@@ -189,12 +210,15 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** Detalha recurso */
         get: operations["getResource"];
         put?: never;
         post?: never;
+        /** Apaga recurso */
         delete: operations["deleteResource"];
         options?: never;
         head?: never;
+        /** Atualiza recurso */
         patch: operations["updateResource"];
         trace?: never;
     };
@@ -207,6 +231,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Sorteia a próxima lição */
         post: operations["pickLesson"];
         delete?: never;
         options?: never;
@@ -225,7 +250,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description Marca a lição (study_session) como concluída e devolve 1–2 perguntas de recall. */
+        /**
+         * Conclui a lição
+         * @description Marca a lição (study_session) como concluída e devolve 1–2 perguntas de recall.
+         */
         post: operations["completeLesson"];
         delete?: never;
         options?: never;
@@ -240,6 +268,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Fila de review vencida */
         get: operations["getReviewQueue"];
         put?: never;
         post?: never;
@@ -258,6 +287,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** Responde uma pergunta */
         post: operations["createAttempt"];
         delete?: never;
         options?: never;
@@ -274,9 +304,13 @@ export interface paths {
             };
             cookie?: never;
         };
+        /** Lista perguntas do conceito */
         get: operations["listConceptQuestions"];
         put?: never;
-        /** @description Pergunta criada pelo usuário (nasce active). */
+        /**
+         * Cria pergunta manual
+         * @description Pergunta criada pelo usuário (nasce active).
+         */
         post: operations["createConceptQuestion"];
         delete?: never;
         options?: never;
@@ -295,7 +329,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description A IA sugere perguntas (status suggested) para aprovação. */
+        /**
+         * Gera perguntas com IA
+         * @description A IA sugere perguntas (status suggested) para aprovação.
+         */
         post: operations["generateConceptQuestions"];
         delete?: never;
         options?: never;
@@ -310,7 +347,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** @description Lista global, usada pela tela de aprovação (status=suggested). */
+        /**
+         * Lista perguntas
+         * @description Lista global, usada pela tela de aprovação (status=suggested).
+         */
         get: operations["listQuestions"];
         put?: never;
         post?: never;
@@ -332,10 +372,14 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
+        /** Apaga pergunta */
         delete: operations["deleteQuestion"];
         options?: never;
         head?: never;
-        /** @description Aprovar (status=active), rejeitar ou editar uma pergunta. */
+        /**
+         * Aprova, rejeita ou edita pergunta
+         * @description Aprovar (status=active), rejeitar ou editar uma pergunta.
+         */
         patch: operations["updateQuestion"];
         trace?: never;
     };
@@ -795,6 +839,7 @@ export interface operations {
                     "application/json": components["schemas"]["Concept"][];
                 };
             };
+            400: components["responses"]["BadRequest"];
         };
     };
     createConcept: {
@@ -1014,6 +1059,7 @@ export interface operations {
                     "application/json": components["schemas"]["Resource"][];
                 };
             };
+            400: components["responses"]["BadRequest"];
         };
     };
     createResource: {
@@ -1134,6 +1180,7 @@ export interface operations {
                     "application/json": components["schemas"]["LessonPickResult"];
                 };
             };
+            400: components["responses"]["BadRequest"];
         };
     };
     completeLesson: {
@@ -1228,6 +1275,7 @@ export interface operations {
                     "application/json": components["schemas"]["Question"][];
                 };
             };
+            400: components["responses"]["BadRequest"];
         };
     };
     createConceptQuestion: {
@@ -1306,6 +1354,7 @@ export interface operations {
                     "application/json": components["schemas"]["Question"][];
                 };
             };
+            400: components["responses"]["BadRequest"];
         };
     };
     deleteQuestion: {

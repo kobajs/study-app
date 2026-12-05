@@ -11,16 +11,22 @@ servers:
 
 tags:
   - name: catalog
+    description: Áreas, conceitos, dependências e recursos.
   - name: lessons
+    description: Sorteio e conclusão de lições (conteúdo novo).
   - name: reviews
+    description: Fila de revisão e respostas (FSRS por conceito).
   - name: questions
+    description: Perguntas sobre conceitos, manuais ou sugeridas pela IA.
   - name: system
+    description: Saúde da API.
 
 paths:
   /health:
     get:
       tags: [system]
       operationId: getHealth
+      summary: Verifica API e banco
       responses:
         "200":
           description: OK
@@ -37,6 +43,7 @@ paths:
     get:
       tags: [catalog]
       operationId: listAreas
+      summary: Lista áreas
       responses:
         "200":
           description: Áreas
@@ -48,6 +55,7 @@ paths:
     post:
       tags: [catalog]
       operationId: createArea
+      summary: Cria área
       requestBody:
         required: true
         content:
@@ -66,6 +74,7 @@ paths:
     get:
       tags: [catalog]
       operationId: getArea
+      summary: Detalha área
       responses:
         "200":
           description: Área
@@ -76,6 +85,7 @@ paths:
     patch:
       tags: [catalog]
       operationId: updateArea
+      summary: Atualiza área
       requestBody:
         required: true
         content:
@@ -91,6 +101,7 @@ paths:
     delete:
       tags: [catalog]
       operationId: deleteArea
+      summary: Apaga área (e seus conceitos)
       responses:
         "204": { description: Removida }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -100,6 +111,7 @@ paths:
     get:
       tags: [catalog]
       operationId: listConcepts
+      summary: Lista conceitos
       parameters:
         - name: area_id
           in: query
@@ -113,9 +125,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Concept" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     post:
       tags: [catalog]
       operationId: createConcept
+      summary: Cria conceito
       requestBody:
         required: true
         content:
@@ -134,6 +148,7 @@ paths:
     get:
       tags: [catalog]
       operationId: getConcept
+      summary: Detalha conceito
       responses:
         "200":
           description: Conceito com dependências e recursos
@@ -144,6 +159,7 @@ paths:
     patch:
       tags: [catalog]
       operationId: updateConcept
+      summary: Atualiza conceito
       requestBody:
         required: true
         content:
@@ -159,6 +175,7 @@ paths:
     delete:
       tags: [catalog]
       operationId: deleteConcept
+      summary: Apaga conceito
       responses:
         "204": { description: Removido }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -168,6 +185,7 @@ paths:
     post:
       tags: [catalog]
       operationId: addConceptEdge
+      summary: Adiciona pré-requisito
       description: Adiciona um pré-requisito ao conceito. Recusa ciclos.
       requestBody:
         required: true
@@ -193,6 +211,7 @@ paths:
     delete:
       tags: [catalog]
       operationId: deleteConceptEdge
+      summary: Remove pré-requisito
       responses:
         "204": { description: Removida }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -202,6 +221,7 @@ paths:
     post:
       tags: [catalog]
       operationId: linkConceptResource
+      summary: Liga recurso ao conceito
       description: Liga um recurso ao conceito (com trecho opcional, ex. "cap. 5").
       requestBody:
         required: true
@@ -226,6 +246,7 @@ paths:
     delete:
       tags: [catalog]
       operationId: unlinkConceptResource
+      summary: Desliga recurso do conceito
       responses:
         "204": { description: Removido }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -235,6 +256,7 @@ paths:
     get:
       tags: [catalog]
       operationId: listResources
+      summary: Lista recursos
       parameters:
         - name: kind
           in: query
@@ -248,9 +270,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Resource" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     post:
       tags: [catalog]
       operationId: createResource
+      summary: Cria recurso
       requestBody:
         required: true
         content:
@@ -269,6 +293,7 @@ paths:
     get:
       tags: [catalog]
       operationId: getResource
+      summary: Detalha recurso
       responses:
         "200":
           description: Recurso
@@ -279,6 +304,7 @@ paths:
     patch:
       tags: [catalog]
       operationId: updateResource
+      summary: Atualiza recurso
       requestBody:
         required: true
         content:
@@ -294,6 +320,7 @@ paths:
     delete:
       tags: [catalog]
       operationId: deleteResource
+      summary: Apaga recurso
       responses:
         "204": { description: Removido }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -303,6 +330,7 @@ paths:
     post:
       tags: [lessons]
       operationId: pickLesson
+      summary: Sorteia a próxima lição
       requestBody:
         required: true
         content:
@@ -314,12 +342,14 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/LessonPickResult" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /lessons/{id}/complete:
     parameters:
       - $ref: "#/components/parameters/Id"
     post:
       tags: [lessons]
       operationId: completeLesson
+      summary: Conclui a lição
       description: Marca a lição (study_session) como concluída e devolve 1–2 perguntas de recall.
       responses:
         "200":
@@ -335,6 +365,7 @@ paths:
     get:
       tags: [reviews]
       operationId: getReviewQueue
+      summary: Fila de review vencida
       responses:
         "200":
           description: Conceitos vencidos, uma pergunta por conceito, embaralhados
@@ -345,6 +376,7 @@ paths:
     post:
       tags: [reviews]
       operationId: createAttempt
+      summary: Responde uma pergunta
       requestBody:
         required: true
         content:
@@ -366,6 +398,7 @@ paths:
     get:
       tags: [questions]
       operationId: listConceptQuestions
+      summary: Lista perguntas do conceito
       parameters:
         - name: status
           in: query
@@ -379,9 +412,11 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Question" }
+        "400": { $ref: "#/components/responses/BadRequest" }
     post:
       tags: [questions]
       operationId: createConceptQuestion
+      summary: Cria pergunta manual
       description: Pergunta criada pelo usuário (nasce active).
       requestBody:
         required: true
@@ -402,6 +437,7 @@ paths:
     post:
       tags: [questions]
       operationId: generateConceptQuestions
+      summary: Gera perguntas com IA
       description: A IA sugere perguntas (status suggested) para aprovação.
       requestBody:
         required: false
@@ -422,6 +458,7 @@ paths:
     get:
       tags: [questions]
       operationId: listQuestions
+      summary: Lista perguntas
       description: Lista global, usada pela tela de aprovação (status=suggested).
       parameters:
         - name: status
@@ -436,12 +473,14 @@ paths:
               schema:
                 type: array
                 items: { $ref: "#/components/schemas/Question" }
+        "400": { $ref: "#/components/responses/BadRequest" }
   /questions/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
     patch:
       tags: [questions]
       operationId: updateQuestion
+      summary: Aprova, rejeita ou edita pergunta
       description: Aprovar (status=active), rejeitar ou editar uma pergunta.
       requestBody:
         required: true
@@ -459,6 +498,7 @@ paths:
     delete:
       tags: [questions]
       operationId: deleteQuestion
+      summary: Apaga pergunta
       responses:
         "204": { description: Removida }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -772,8 +812,9 @@ components:
           items: { type: integer }
         explanation: { type: string, nullable: true }
         concept:
-          $ref: "#/components/schemas/Concept"
           description: Estado do conceito depois da tentativa (estágio, próximo vencimento).
+          allOf:
+            - $ref: "#/components/schemas/Concept"
 
     # ----- questions -----
     QuestionPublic:
