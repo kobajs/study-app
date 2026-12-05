@@ -31,8 +31,14 @@ CRUD de áreas/conceitos/dependências/recursos → lição (seleção por categ
 
 Fora do v0: flashcards, texto livre com rubrica, recomendações, modo maratona, calibração de tempo (v1); descoberta de conceitos por IA, visualização do grafo, ingestão de URL (v2).
 
-## Comandos (a criar)
-- `docker compose up -d` — Postgres local
-- `make migrate` — goose up
-- `make gen` — sqlc + oapi-codegen + openapi-typescript
+## Comandos
+Versões fixadas em `mise.toml` (Go 1.27, Node 26). Ferramentas Go (sqlc, goose, oapi-codegen, air) ficam em `backend/tools/go.mod` e rodam com `go tool -modfile=tools/go.mod …`, sem instalação global.
+- `cp .env.example .env` — config local (Postgres na porta **5433** do host; a 5432 é usada por outro projeto)
+- `make db` — Postgres local (docker compose)
+- `make migrate` / `make migrate-down` / `make migration name=…` — goose
+- `make gen` — sqlc + oapi-codegen + openapi-typescript (tipos usados por `openapi-fetch` e pelos hooks `$api` do `openapi-react-query`, em `frontend/src/api/client.ts`; rodar após mudar `api/openapi.yaml` ou `backend/db/`)
 - `make dev` — air (Go) + vite com proxy de `/api`
+- `make test` / `make build`
+
+Rotas ainda não implementadas caem nos stubs de `backend/internal/httpapi/stubs.go` (501). Ao implementar uma rota, defina o método em `Server` e apague o stub.
+Em produção a API roda as migrations no start (`MIGRATE_ON_START=true`, migrations embutidas via `backend/db/embed.go`).

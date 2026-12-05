@@ -1,0 +1,29 @@
+name: frontend
+
+on:
+  push:
+    branches: [main]
+    paths: ["frontend/**", "api/**", ".github/workflows/frontend.yml"]
+  pull_request:
+    paths: ["frontend/**", "api/**", ".github/workflows/frontend.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: API types are up to date
+        run: |
+          npm run gen
+          git diff --exit-code -- src/api/schema.d.ts
+      - run: npm run lint
+      - run: npm run build
