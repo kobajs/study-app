@@ -11,8 +11,8 @@ export default defineConfig({
       manifest: {
         name: 'Study',
         short_name: 'Study',
-        description: 'O que estudar agora.',
-        lang: 'pt-BR',
+        description: 'What to study next.',
+        lang: 'en',
         theme_color: '#111827',
         background_color: '#111827',
         display: 'standalone',

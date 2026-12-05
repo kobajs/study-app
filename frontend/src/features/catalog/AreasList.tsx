@@ -13,7 +13,7 @@ export function AreasList({ onOpenConcept }: { onOpenConcept: (id: number) => vo
     createArea.mutate({ body: { name: name.trim() } }, { onSuccess: () => setName('') })
   }
 
-  if (areas.isPending || concepts.isPending) return <p className="muted">Carregando…</p>
+  if (areas.isPending || concepts.isPending) return <p className="muted">Loading…</p>
   if (areas.error || concepts.error) return <ErrorText error={areas.error ?? concepts.error} />
 
   const byArea = new Map<number, Schema<'Concept'>[]>()
@@ -21,14 +21,14 @@ export function AreasList({ onOpenConcept }: { onOpenConcept: (id: number) => vo
 
   return (
     <div className="stack">
-      {areas.data.length === 0 && <p className="muted">Nenhuma área ainda. Comece criando uma.</p>}
+      {areas.data.length === 0 && <p className="muted">No areas yet. Start by creating one.</p>}
       {areas.data.map((a) => (
         <AreaCard key={a.id} area={a} concepts={byArea.get(a.id) ?? []} onOpenConcept={onOpenConcept} />
       ))}
       <form className="inline-form" onSubmit={submit}>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Nova área" aria-label="Nova área" />
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New area" aria-label="New area" />
         <button type="submit" disabled={!name.trim() || createArea.isPending}>
-          Criar
+          Create
         </button>
       </form>
       <ErrorText error={createArea.error} />
@@ -60,11 +60,11 @@ function AreaCard({
     )
   }
   const rename = () => {
-    const n = prompt('Nome da área', area.name)?.trim()
+    const n = prompt('Area name', area.name)?.trim()
     if (n && n !== area.name) updateArea.mutate({ ...path, body: { name: n } })
   }
   const remove = () => {
-    if (confirm(`Apagar "${area.name}" e seus ${concepts.length} conceitos?`)) deleteArea.mutate(path)
+    if (confirm(`Delete "${area.name}" and its ${concepts.length} concepts?`)) deleteArea.mutate(path)
   }
 
   return (
@@ -74,8 +74,8 @@ function AreaCard({
           {open ? '▾' : '▸'} {area.name} <span className="muted">({concepts.length})</span>
         </button>
         <div className="row">
-          <label className="weight" title="Peso no sorteio">
-            peso
+          <label className="weight" title="Weight when picking lessons">
+            weight
             <input
               type="number"
               step="0.1"
@@ -87,8 +87,8 @@ function AreaCard({
               }}
             />
           </label>
-          <button className="link" onClick={rename}>renomear</button>
-          <button className="link danger" onClick={remove}>apagar</button>
+          <button className="link" onClick={rename}>rename</button>
+          <button className="link danger" onClick={remove}>delete</button>
         </div>
       </div>
       {open && (
@@ -104,8 +104,8 @@ function AreaCard({
             ))}
           </ul>
           <form className="inline-form" onSubmit={submit}>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Novo conceito" aria-label={`Novo conceito em ${area.name}`} />
-            <button type="submit" disabled={!name.trim() || createConcept.isPending}>Adicionar</button>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New concept" aria-label={`New concept in ${area.name}`} />
+            <button type="submit" disabled={!name.trim() || createConcept.isPending}>Add</button>
           </form>
         </>
       )}

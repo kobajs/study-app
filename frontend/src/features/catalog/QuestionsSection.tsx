@@ -4,9 +4,9 @@ import { ErrorText, Section } from '../../ui'
 import { buildChoices } from './questionDraft'
 
 const statusLabel: Record<Schema<'QuestionStatus'>, string> = {
-  suggested: 'sugerida',
-  active: 'ativa',
-  rejected: 'rejeitada',
+  suggested: 'suggested',
+  active: 'active',
+  rejected: 'rejected',
 }
 
 export function QuestionsSection({ conceptId }: { conceptId: number }) {
@@ -21,15 +21,15 @@ export function QuestionsSection({ conceptId }: { conceptId: number }) {
   const list = (questions.data ?? []).filter((q) => q.status !== 'rejected')
 
   return (
-    <Section title="Perguntas" action={!adding && <button className="link" onClick={() => setAdding(true)}>+ escrever</button>}>
+    <Section title="Questions" action={!adding && <button className="link" onClick={() => setAdding(true)}>+ write</button>}>
       {questions.isSuccess && list.length === 0 && !adding && (
-        <p className="muted small">Sem perguntas ativas: depois da lição não haverá quiz deste conceito.</p>
+        <p className="muted small">No active questions: there will be no quiz for this concept after the lesson.</p>
       )}
       <ul className="list">
         {list.map((q) => (
           <li key={q.id} className={`question ${q.status}`}>
             <div className="row spread">
-              <span className="small muted">{q.level} · {q.format === 'multi' ? 'várias corretas' : 'uma correta'}</span>
+              <span className="small muted">{q.level} · {q.format === 'multi' ? 'multiple correct' : 'one correct'}</span>
               <span className={`badge q-${q.status}`}>{statusLabel[q.status]}</span>
             </div>
             <p>{q.prompt}</p>
@@ -42,13 +42,13 @@ export function QuestionsSection({ conceptId }: { conceptId: number }) {
             <div className="row">
               {q.status === 'suggested' && (
                 <>
-                  <button onClick={() => setStatus(q.id, 'active')}>Aprovar</button>
-                  <button className="link danger" onClick={() => setStatus(q.id, 'rejected')}>rejeitar</button>
+                  <button onClick={() => setStatus(q.id, 'active')}>Approve</button>
+                  <button className="link danger" onClick={() => setStatus(q.id, 'rejected')}>reject</button>
                 </>
               )}
               {q.status === 'active' && (
-                <button className="link danger" onClick={() => confirm('Apagar a pergunta?') && del.mutate({ params: { path: { id: q.id } } })}>
-                  apagar
+                <button className="link danger" onClick={() => confirm('Delete this question?') && del.mutate({ params: { path: { id: q.id } } })}>
+                  delete
                 </button>
               )}
             </div>
@@ -87,15 +87,15 @@ function QuestionForm({ conceptId, onDone }: { conceptId: number; onDone: () => 
 
   return (
     <form className="stack card" onSubmit={submit}>
-      <textarea name="prompt" rows={2} placeholder="Pergunta sobre o conceito (ex.: por que replicar dados?)" required aria-label="Pergunta" />
+      <textarea name="prompt" rows={2} placeholder="Question about the concept (e.g. why replicate data?)" required aria-label="Question" />
       <div className="row">
-        <select name="level" defaultValue="recall" aria-label="Nível">
+        <select name="level" defaultValue="recall" aria-label="Level">
           <option value="recall">recall</option>
           <option value="tradeoff">trade-off</option>
-          <option value="scenario">cenário</option>
+          <option value="scenario">scenario</option>
         </select>
         <label className="check">
-          <input type="checkbox" checked={multi} onChange={(e) => { setMulti(e.target.checked); setCorrect(correct.slice(0, 1)) }} /> várias corretas
+          <input type="checkbox" checked={multi} onChange={(e) => { setMulti(e.target.checked); setCorrect(correct.slice(0, 1)) }} /> multiple correct
         </label>
       </div>
       {options.map((o, i) => (
@@ -105,21 +105,21 @@ function QuestionForm({ conceptId, onDone }: { conceptId: number; onDone: () => 
             name="correct"
             checked={correct.includes(i)}
             onChange={() => toggle(i)}
-            aria-label={`Opção ${i + 1} correta`}
+            aria-label={`Option ${i + 1} is correct`}
           />
           <input
             value={o}
             onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))}
-            placeholder={`Opção ${i + 1}`}
-            aria-label={`Opção ${i + 1}`}
+            placeholder={`Option ${i + 1}`}
+            aria-label={`Option ${i + 1}`}
           />
         </div>
       ))}
-      <button type="button" className="link" onClick={() => setOptions([...options, ''])}>+ opção</button>
-      <input name="explanation" placeholder="Explicação (opcional, aparece depois de responder)" aria-label="Explicação" />
+      <button type="button" className="link" onClick={() => setOptions([...options, ''])}>+ option</button>
+      <input name="explanation" placeholder="Explanation (optional, shown after answering)" aria-label="Explanation" />
       <div className="row">
-        <button type="submit" disabled={create.isPending}>Salvar</button>
-        <button type="button" className="link" onClick={onDone}>cancelar</button>
+        <button type="submit" disabled={create.isPending}>Save</button>
+        <button type="button" className="link" onClick={onDone}>cancel</button>
       </div>
       <ErrorText error={create.error} />
     </form>

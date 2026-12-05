@@ -2,12 +2,10 @@
 
 Personal study app (single user). The user opens it in their free time and the app decides **what** to study and **where**, drawing from a curated pool of material. The focus is studying in general; interview prep is a by-product.
 
-The full design and its decisions are in `docs/design.md` (written in Portuguese). Read it before implementing any feature.
+The full design and its decisions are in `docs/design.md`. Read it before implementing any feature.
 
 ## Language
-- **Talk to the user in English.**
-- **Code comments, commit messages, docs and OpenAPI descriptions are in English.** Identifiers are in English.
-- UI text shown in the app stays in Portuguese (pt-BR) unless the user says otherwise.
+Everything is in English: conversation with the user, code comments, identifiers, commit messages, docs, OpenAPI descriptions, API error messages and the app's UI text.
 
 ## Stack
 - **Backend:** Go (`net/http` ServeMux), `pgx`, `sqlc`, `goose` (migrations), `go-fsrs` (open-spaced-repetition), Postgres

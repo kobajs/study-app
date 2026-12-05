@@ -9,14 +9,17 @@ linters:
     - bodyclose
     - errorlint
     - gocritic
+    - misspell
     - nilerr
     - noctx
     - unconvert
     - unparam
     - usestdlibvars
-  # misspell is left out: UI strings and seed data are in Portuguese.
+  settings:
+    misspell:
+      locale: US
   exclusions:
-    generated: strict # api.gen.go, store/*.go e stubs.go
+    generated: strict # api.gen.go, store/*.go and stubs.go
     rules:
       - path: _test\.go
         linters: [noctx]

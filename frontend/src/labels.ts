@@ -1,18 +1,18 @@
 import type { Schema } from './api/client'
 
 export const stageLabel: Record<Schema<'Stage'>, string> = {
-  locked: 'bloqueado',
-  available: 'disponível',
-  learning: 'aprendendo',
-  firm: 'firme',
-  mastered: 'dominado',
-  done: 'concluído',
+  locked: 'locked',
+  available: 'available',
+  learning: 'learning',
+  firm: 'firm',
+  mastered: 'mastered',
+  done: 'done',
 }
 
 export const categoryLabel: Record<Schema<'Category'>, string> = {
-  video: 'Vídeo',
-  reading: 'Leitura',
-  practice: 'Prática',
+  video: 'Video',
+  reading: 'Reading',
+  practice: 'Practice',
 }
 
 /** Turns "" into undefined and numeric text into a number (optional inputs). */

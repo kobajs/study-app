@@ -10,7 +10,7 @@ export function StageBadge({ stage }: { stage: Schema<'Stage'> }) {
 export function ErrorText({ error }: { error: unknown }) {
   if (!error) return null
   const msg =
-    typeof error === 'object' && error && 'message' in error ? String(error.message) : 'Algo deu errado'
+    typeof error === 'object' && error && 'message' in error ? String(error.message) : 'Something went wrong'
   return <p className="error">{msg}</p>
 }
 

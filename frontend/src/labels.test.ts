@@ -10,6 +10,6 @@ describe('optional form values', () => {
 
   it('optStr: empty → undefined, trims the rest', () => {
     expect(optStr('')).toBeUndefined()
-    expect(optStr('  cap. 5 ')).toBe('cap. 5')
+    expect(optStr('  ch. 5 ')).toBe('ch. 5')
   })
 })

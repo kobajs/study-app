@@ -5,9 +5,9 @@ import { CatalogScreen } from './features/catalog/CatalogScreen'
 type Tab = 'lesson' | 'review' | 'catalog'
 
 const tabs: { id: Tab; label: string }[] = [
-  { id: 'lesson', label: 'Lição' },
+  { id: 'lesson', label: 'Lesson' },
   { id: 'review', label: 'Review' },
-  { id: 'catalog', label: 'Catálogo' },
+  { id: 'catalog', label: 'Catalog' },
 ]
 
 export default function App() {
@@ -26,7 +26,7 @@ export default function App() {
         {tab === 'catalog' ? (
           <CatalogScreen />
         ) : (
-          <p className="placeholder">{tabs.find((t) => t.id === tab)?.label}: em construção.</p>
+          <p className="placeholder">{tabs.find((t) => t.id === tab)?.label}: coming soon.</p>
         )}
       </main>
       <nav className="tabbar">

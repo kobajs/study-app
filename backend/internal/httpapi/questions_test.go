@@ -15,8 +15,8 @@ func TestQuestions(t *testing.T) {
 
 	valid := map[string]any{
 		"level": "recall", "format": "single",
-		"prompt":          "Por que replicar dados?",
-		"options":         []string{"Disponibilidade e leitura escalável", "Reduzir o tamanho do banco"},
+		"prompt":          "Why replicate data?",
+		"options":         []string{"Availability and scalable reads", "Smaller database"},
 		"correct_options": []int{0},
 	}
 	var q api.Question
@@ -33,7 +33,7 @@ func TestQuestions(t *testing.T) {
 		{"single with two answers", func(m map[string]any) { m["correct_options"] = []int{0, 1} }},
 		{"repeated answer", func(m map[string]any) { m["format"] = "multi"; m["correct_options"] = []int{1, 1} }},
 		{"text not in v0", func(m map[string]any) { m["format"] = "text" }},
-		{"one option", func(m map[string]any) { m["options"] = []string{"só uma"} }},
+		{"one option", func(m map[string]any) { m["options"] = []string{"only one"} }},
 	}
 	for _, b := range bad {
 		t.Run(b.name, func(t *testing.T) {
@@ -60,8 +60,8 @@ func TestQuestions(t *testing.T) {
 
 	// PATCH validates the final state: here the old answer key (index 0) is still valid.
 	must(t, http.StatusOK, "PATCH", fmt.Sprintf("/questions/%d", q.Id),
-		map[string]any{"options": []string{"A", "B", "C"}, "explanation": "porque sim"}, &q)
-	if len(q.Options) != 3 || q.Explanation.MustGet() != "porque sim" {
+		map[string]any{"options": []string{"A", "B", "C"}, "explanation": "just because"}, &q)
+	if len(q.Options) != 3 || q.Explanation.MustGet() != "just because" {
 		t.Errorf("patched = %+v", q)
 	}
 	expectStatus(t, http.StatusBadRequest, "PATCH", fmt.Sprintf("/questions/%d", q.Id), map[string]any{"correct_options": []int{5}})

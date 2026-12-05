@@ -21,17 +21,17 @@ export function PrereqSection({ concept, onOpen }: { concept: Schema<'ConceptDet
   }
 
   return (
-    <Section title="Pré-requisitos">
-      {concept.prerequisites.length === 0 && <p className="muted small">Nenhum: o conceito fica disponível direto.</p>}
+    <Section title="Prerequisites">
+      {concept.prerequisites.length === 0 && <p className="muted small">None: the concept is available right away.</p>}
       <ul className="list">
         {concept.prerequisites.map((p) => (
           <li key={p.prereq_id} className="list-row">
             <button className="link" onClick={() => onOpen(p.prereq_id)}>{p.prereq_name}</button>
-            <span className={`tag ${p.kind}`} title={p.kind === 'hard' ? 'exige firme' : 'exige a lição feita'}>{p.kind}</span>
+            <span className={`tag ${p.kind}`} title={p.kind === 'hard' ? 'requires firm' : 'requires the lesson done'}>{p.kind}</span>
             <StageBadge stage={p.prereq_stage} />
             <button
               className="link danger"
-              aria-label={`Remover ${p.prereq_name}`}
+              aria-label={`Remove ${p.prereq_name}`}
               onClick={() => del.mutate({ params: { path: { id: concept.id, prereqId: p.prereq_id } } })}
             >
               ✕
@@ -41,13 +41,13 @@ export function PrereqSection({ concept, onOpen }: { concept: Schema<'ConceptDet
       </ul>
       {options.length > 0 && (
         <form className="inline-form" onSubmit={submit}>
-          <select value={prereq} onChange={(e) => setPrereq(e.target.value)} aria-label="Pré-requisito">
-            <option value="">Adicionar pré-requisito…</option>
+          <select value={prereq} onChange={(e) => setPrereq(e.target.value)} aria-label="Prerequisite">
+            <option value="">Add prerequisite…</option>
             {options.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
-          <select value={kind} onChange={(e) => setKind(e.target.value as Schema<'EdgeKind'>)} aria-label="Tipo">
+          <select value={kind} onChange={(e) => setKind(e.target.value as Schema<'EdgeKind'>)} aria-label="Kind">
             <option value="hard">hard</option>
             <option value="soft">soft</option>
           </select>

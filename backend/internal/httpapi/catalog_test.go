@@ -165,8 +165,8 @@ func TestResourcesAndLinks(t *testing.T) {
 
 	var link api.ConceptResource
 	must(t, http.StatusCreated, "POST", fmt.Sprintf("/concepts/%d/resources", c.Id),
-		map[string]any{"resource_id": r.Id, "segment": "cap. 5", "minutes": 90}, &link)
-	if !link.IsPrimary || link.Progress != api.ProgressNotStarted || link.Segment.MustGet() != "cap. 5" {
+		map[string]any{"resource_id": r.Id, "segment": "ch. 5", "minutes": 90}, &link)
+	if !link.IsPrimary || link.Progress != api.ProgressNotStarted || link.Segment.MustGet() != "ch. 5" {
 		t.Errorf("link = %+v", link)
 	}
 	expectStatus(t, http.StatusNotFound, "POST", fmt.Sprintf("/concepts/%d/resources", c.Id), map[string]any{"resource_id": 9999})

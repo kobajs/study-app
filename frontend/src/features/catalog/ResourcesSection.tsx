@@ -5,8 +5,8 @@ import { ErrorText, Section } from '../../ui'
 
 const progressLabel: Record<Schema<'Progress'>, string> = {
   not_started: '',
-  in_progress: 'em andamento',
-  done: 'feito',
+  in_progress: 'in progress',
+  done: 'done',
 }
 
 export function ResourcesSection({ concept }: { concept: Schema<'ConceptDetail'> }) {
@@ -15,10 +15,10 @@ export function ResourcesSection({ concept }: { concept: Schema<'ConceptDetail'>
 
   return (
     <Section
-      title="Recursos"
-      action={!adding && <button className="link" onClick={() => setAdding(true)}>+ adicionar</button>}
+      title="Resources"
+      action={!adding && <button className="link" onClick={() => setAdding(true)}>+ add</button>}
     >
-      {concept.resources.length === 0 && !adding && <p className="muted small">Sem recursos: o conceito não entra no sorteio de lição.</p>}
+      {concept.resources.length === 0 && !adding && <p className="muted small">No resources: this concept will not be picked for lessons.</p>}
       <ul className="list">
         {concept.resources.map((cr) => {
           const minutes = cr.minutes ?? cr.resource.minutes
@@ -33,13 +33,13 @@ export function ResourcesSection({ concept }: { concept: Schema<'ConceptDetail'>
                 )}
               </div>
               <div className="muted small">
-                {[cr.segment, minutes && `${minutes} min`, !cr.is_primary && 'reserva', progressLabel[cr.progress]]
+                {[cr.segment, minutes && `${minutes} min`, !cr.is_primary && 'backup', progressLabel[cr.progress]]
                   .filter(Boolean)
                   .join(' · ')}
               </div>
               <button
                 className="link danger"
-                aria-label={`Desligar ${cr.resource.title}`}
+                aria-label={`Unlink ${cr.resource.title}`}
                 onClick={() => unlink.mutate({ params: { path: { id: concept.id, resourceId: cr.resource.id } } })}
               >
                 ✕
@@ -98,8 +98,8 @@ function LinkResourceForm({ conceptId, linked, onDone }: { conceptId: number; li
 
   return (
     <form className="stack card" onSubmit={submit}>
-      <select value={existing} onChange={(e) => setExisting(e.target.value)} aria-label="Recurso">
-        <option value="new">Novo recurso…</option>
+      <select value={existing} onChange={(e) => setExisting(e.target.value)} aria-label="Resource">
+        <option value="new">New resource…</option>
         {available.map((r) => (
           <option key={r.id} value={r.id}>{categoryLabel[r.kind]}: {r.title}</option>
         ))}
@@ -107,29 +107,29 @@ function LinkResourceForm({ conceptId, linked, onDone }: { conceptId: number; li
 
       {existing === 'new' && (
         <>
-          <input name="title" placeholder="Título (ex.: Designing Data-Intensive Applications)" required aria-label="Título" />
+          <input name="title" placeholder="Title (e.g. Designing Data-Intensive Applications)" required aria-label="Title" />
           <div className="row">
-            <select name="kind" defaultValue="reading" aria-label="Categoria">
-              <option value="video">Vídeo</option>
-              <option value="reading">Leitura</option>
-              <option value="practice">Prática</option>
+            <select name="kind" defaultValue="reading" aria-label="Category">
+              <option value="video">Video</option>
+              <option value="reading">Reading</option>
+              <option value="practice">Practice</option>
             </select>
-            <input name="minutes" type="number" min="1" placeholder="min (total)" aria-label="Minutos do recurso inteiro" />
+            <input name="minutes" type="number" min="1" placeholder="min (total)" aria-label="Minutes for the whole resource" />
           </div>
-          <input name="url" type="url" placeholder="URL (opcional)" aria-label="URL" />
+          <input name="url" type="url" placeholder="URL (optional)" aria-label="URL" />
         </>
       )}
 
       <div className="row">
-        <input name="segment" placeholder='Trecho (ex.: "cap. 5", "12:30–25:00")' aria-label="Trecho" />
-        <input name="segment_minutes" type="number" min="1" placeholder="min" aria-label="Minutos do trecho" />
+        <input name="segment" placeholder='Segment (e.g. "ch. 5", "12:30–25:00")' aria-label="Segment" />
+        <input name="segment_minutes" type="number" min="1" placeholder="min" aria-label="Minutes for the segment" />
       </div>
       <label className="check">
-        <input type="checkbox" name="is_primary" defaultChecked /> principal (sorteável); desmarcado = reserva
+        <input type="checkbox" name="is_primary" defaultChecked /> primary (can be picked); unchecked = backup
       </label>
       <div className="row">
-        <button type="submit" disabled={busy}>Adicionar</button>
-        <button type="button" className="link" onClick={onDone}>cancelar</button>
+        <button type="submit" disabled={busy}>Add</button>
+        <button type="button" className="link" onClick={onDone}>cancel</button>
       </div>
       <ErrorText error={create.error ?? link.error} />
     </form>

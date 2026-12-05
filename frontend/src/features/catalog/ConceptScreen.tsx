@@ -12,13 +12,13 @@ export function ConceptScreen({ id, onBack, onOpen }: { id: number; onBack: () =
   const remove = $api.useMutation('delete', '/concepts/{id}', { onSuccess: onBack })
   const [editing, setEditing] = useState(false)
 
-  if (concept.isPending) return <p className="muted">Carregando…</p>
-  if (concept.error) return (<><button className="link" onClick={onBack}>‹ Catálogo</button><ErrorText error={concept.error} /></>)
+  if (concept.isPending) return <p className="muted">Loading…</p>
+  if (concept.error) return (<><button className="link" onClick={onBack}>‹ Catalog</button><ErrorText error={concept.error} /></>)
   const c = concept.data
 
   return (
     <div className="stack">
-      <button className="link back" onClick={onBack}>‹ Catálogo</button>
+      <button className="link back" onClick={onBack}>‹ Catalog</button>
 
       {editing ? (
         <form
@@ -32,11 +32,11 @@ export function ConceptScreen({ id, onBack, onOpen }: { id: number; onBack: () =
             )
           }}
         >
-          <input name="name" defaultValue={c.name} required aria-label="Nome" />
-          <textarea name="description" defaultValue={c.description} rows={3} placeholder="Descrição (opcional)" aria-label="Descrição" />
+          <input name="name" defaultValue={c.name} required aria-label="Name" />
+          <textarea name="description" defaultValue={c.description} rows={3} placeholder="Description (optional)" aria-label="Description" />
           <div className="row">
-            <button type="submit" disabled={update.isPending}>Salvar</button>
-            <button type="button" className="link" onClick={() => setEditing(false)}>cancelar</button>
+            <button type="submit" disabled={update.isPending}>Save</button>
+            <button type="button" className="link" onClick={() => setEditing(false)}>cancel</button>
           </div>
         </form>
       ) : (
@@ -47,12 +47,12 @@ export function ConceptScreen({ id, onBack, onOpen }: { id: number; onBack: () =
           </div>
           {c.description && <p className="muted">{c.description}</p>}
           <div className="row">
-            <button className="link" onClick={() => setEditing(true)}>editar</button>
+            <button className="link" onClick={() => setEditing(true)}>edit</button>
             <button
               className="link danger"
-              onClick={() => confirm(`Apagar "${c.name}"?`) && remove.mutate(path)}
+              onClick={() => confirm(`Delete "${c.name}"?`) && remove.mutate(path)}
             >
-              apagar
+              delete
             </button>
           </div>
         </header>
