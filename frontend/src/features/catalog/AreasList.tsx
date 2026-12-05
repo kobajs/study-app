@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { $api, type Schema } from '../../api/client'
-import { ErrorText, StageBadge } from '../../ui'
+import { DueText, ErrorText, StageBadge } from '../../ui'
 
 export function AreasList({ onOpenConcept }: { onOpenConcept: (id: number) => void }) {
   const areas = $api.useQuery('get', '/areas')
@@ -98,7 +98,10 @@ function AreaCard({
               <li key={c.id}>
                 <button className="list-item" onClick={() => onOpenConcept(c.id)}>
                   <span>{c.name}</span>
-                  <StageBadge stage={c.stage} />
+                  <span className="row nowrap">
+                    <DueText due={c.due} />
+                    <StageBadge stage={c.stage} />
+                  </span>
                 </button>
               </li>
             ))}
