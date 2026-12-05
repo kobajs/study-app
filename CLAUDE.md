@@ -17,7 +17,7 @@ Everything is in English: conversation with the user, code comments, identifiers
 ## Layout (monorepo)
 ```
 api/openapi.yaml
-backend/{cmd/api, internal/{httpapi,lesson,review,mastery,graph,ai,store,testdb}, db/{migrations,queries}, sqlc.yaml, Dockerfile}
+backend/{cmd/api, internal/{httpapi,lesson,mastery,settings,ai,store,testdb}, db/{migrations,queries}, sqlc.yaml, Dockerfile}
 frontend/src/{api, features/{lesson,review,catalog}}
 docker-compose.yml   Makefile   scripts/   .github/workflows/{backend,frontend}.yml
 ```

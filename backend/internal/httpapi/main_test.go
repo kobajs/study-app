@@ -30,7 +30,8 @@ func TestMain(m *testing.M) {
 		os.Exit(1)
 	}
 	if tdb != nil {
-		h, err := httpapi.NewServer(tdb.Pool).Handler()
+		// rand=0 always picks the best-scored lesson, so tests are deterministic.
+		h, err := httpapi.NewServer(tdb.Pool, httpapi.WithRand(func() float64 { return 0 })).Handler()
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "handler:", err)
 			os.Exit(1)

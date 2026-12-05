@@ -20,14 +20,6 @@ func (notImplemented) GenerateConceptQuestions(context.Context, GenerateConceptQ
 	return nil, ErrNotImplemented
 }
 
-func (notImplemented) PickLesson(context.Context, PickLessonRequestObject) (PickLessonResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
-func (notImplemented) CompleteLesson(context.Context, CompleteLessonRequestObject) (CompleteLessonResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
 func (notImplemented) GetReviewQueue(context.Context, GetReviewQueueRequestObject) (GetReviewQueueResponseObject, error) {
 	return nil, ErrNotImplemented
 }

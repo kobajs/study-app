@@ -1,0 +1,67 @@
+-- name: ReviewQueueSize :one
+SELECT count(*) FROM concept_mastery WHERE stage <> 'done' AND due <= now();
+
+-- LessonCandidates returns every primary, unfinished resource of every
+-- available concept, in all categories; filtering and scoring happen in Go.
+-- name: LessonCandidates :many
+SELECT cr.concept_id, cr.resource_id, r.kind AS category,
+       cr.minutes AS segment_minutes, r.minutes AS resource_minutes,
+       cr.progress, c.area_id, c.provisional, a.weight AS area_weight
+FROM concept_resources cr
+JOIN resources r ON r.id = cr.resource_id
+JOIN concepts c ON c.id = cr.concept_id
+JOIN areas a ON a.id = c.area_id
+JOIN concept_status s ON s.concept_id = c.id
+WHERE s.stage = 'available' AND cr.is_primary AND cr.progress <> 'done';
+
+-- DescendantCounts: how many concepts transitively depend on each concept.
+-- name: DescendantCounts :many
+WITH RECURSIVE d(root, id) AS (
+    SELECT e.prereq_id, e.concept_id FROM concept_edges e
+    UNION
+    SELECT d.root, e.concept_id FROM d JOIN concept_edges e ON e.prereq_id = d.id
+)
+SELECT root AS concept_id, count(DISTINCT id)::integer AS descendants FROM d GROUP BY root;
+
+-- RecentLessonAreas: areas of the most recently completed lessons, newest first.
+-- name: RecentLessonAreas :many
+SELECT area_id::bigint FROM study_sessions
+WHERE mode = 'lesson' AND completed_at IS NOT NULL AND area_id IS NOT NULL
+ORDER BY completed_at DESC
+LIMIT $1;
+
+-- name: CreateLessonSession :one
+INSERT INTO study_sessions (mode, category, minutes, concept_id, resource_id, area_id)
+VALUES ('lesson', $1, $2, $3, $4, $5)
+RETURNING *;
+
+-- name: CreateReviewSession :one
+INSERT INTO study_sessions (mode) VALUES ('review') RETURNING *;
+
+-- name: GetSession :one
+SELECT * FROM study_sessions WHERE id = $1;
+
+-- name: CompleteSession :one
+UPDATE study_sessions SET completed_at = now()
+WHERE id = $1 AND completed_at IS NULL
+RETURNING *;
+
+-- name: SetResourceProgress :exec
+UPDATE concept_resources SET
+    progress = $3,
+    completed_at = CASE WHEN $3 = 'done' THEN now() ELSE completed_at END
+WHERE concept_id = $1 AND resource_id = $2;
+
+-- name: GetConceptResource :one
+SELECT cr.concept_id, cr.segment, cr.minutes AS segment_minutes, cr.is_primary, cr.progress,
+       sqlc.embed(r)
+FROM concept_resources cr
+JOIN resources r ON r.id = cr.resource_id
+WHERE cr.concept_id = $1 AND cr.resource_id = $2;
+
+-- PostLessonQuestions: up to n active questions, recall first, otherwise random.
+-- name: PostLessonQuestions :many
+SELECT * FROM questions
+WHERE concept_id = $1 AND status = 'active'
+ORDER BY (level = 'recall') DESC, random()
+LIMIT $2;

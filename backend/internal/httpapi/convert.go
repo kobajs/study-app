@@ -143,3 +143,14 @@ func strPtr[T ~string](p *T) *string {
 	s := string(*p)
 	return &s
 }
+
+func toQuestionPublic(q store.Question) (QuestionPublic, error) {
+	full, err := toQuestion(q)
+	if err != nil {
+		return QuestionPublic{}, err
+	}
+	return QuestionPublic{
+		Id: full.Id, ConceptId: full.ConceptId, Level: full.Level,
+		Format: full.Format, Prompt: full.Prompt, Options: full.Options,
+	}, nil
+}

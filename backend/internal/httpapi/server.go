@@ -6,7 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"math/rand/v2"
 	"net/http"
+	"time"
 
 	"github.com/getkin/kin-openapi/openapi3filter"
 	"github.com/jackc/pgx/v5"
@@ -23,12 +25,26 @@ type Server struct {
 	notImplemented
 	pool *pgxpool.Pool
 	q    *store.Queries
+	now  func() time.Time
+	rand func() float64
 }
 
 var _ StrictServerInterface = (*Server)(nil)
 
-func NewServer(pool *pgxpool.Pool) *Server {
-	return &Server{pool: pool, q: store.New(pool)}
+type Option func(*Server)
+
+// WithClock overrides time.Now (tests).
+func WithClock(now func() time.Time) Option { return func(s *Server) { s.now = now } }
+
+// WithRand overrides the random source used to pick lessons (tests).
+func WithRand(r func() float64) Option { return func(s *Server) { s.rand = r } }
+
+func NewServer(pool *pgxpool.Pool, opts ...Option) *Server {
+	s := &Server{pool: pool, q: store.New(pool), now: time.Now, rand: rand.Float64}
+	for _, o := range opts {
+		o(s)
+	}
+	return s
 }
 
 // Handler mounts the router at /api/v1, with request validation from the OpenAPI spec.

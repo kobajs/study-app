@@ -44,18 +44,18 @@ type ConceptEdge struct {
 }
 
 type ConceptMastery struct {
-	ConceptID     int64
-	Stage         string
-	FsrsState     int16
-	Stability     float64
-	Difficulty    float64
-	ElapsedDays   int32
-	ScheduledDays int32
-	Reps          int32
-	Lapses        int32
-	Due           time.Time
-	LastReview    *time.Time
-	UpdatedAt     time.Time
+	ConceptID      int64
+	Stage          string
+	FsrsState      int16
+	Stability      float64
+	Difficulty     float64
+	ScheduledDays  int32
+	Reps           int32
+	Lapses         int32
+	Due            time.Time
+	LastReview     *time.Time
+	UpdatedAt      time.Time
+	RemainingSteps int32
 }
 
 type ConceptResource struct {
