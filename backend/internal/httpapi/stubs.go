@@ -12,10 +12,6 @@ var ErrNotImplemented = errors.New("not implemented")
 
 type notImplemented struct{}
 
-func (notImplemented) CreateAttempt(context.Context, CreateAttemptRequestObject) (CreateAttemptResponseObject, error) {
-	return nil, ErrNotImplemented
-}
-
 func (notImplemented) GenerateConceptQuestions(context.Context, GenerateConceptQuestionsRequestObject) (GenerateConceptQuestionsResponseObject, error) {
 	return nil, ErrNotImplemented
 }

@@ -97,3 +97,38 @@ func TestPatchField(t *testing.T) {
 		t.Errorf("value: set=%v v=%v", set, v)
 	}
 }
+
+func TestGrade(t *testing.T) {
+	single := Question{Format: QuestionFormatSingle, Options: []string{"a", "b", "c"}, CorrectOptions: []int{1}}
+	multi := Question{Format: QuestionFormatMulti, Options: []string{"a", "b", "c"}, CorrectOptions: []int{0, 2}}
+	cases := []struct {
+		name     string
+		q        Question
+		selected []int
+		want     bool
+		wantErr  bool
+	}{
+		{"single right", single, []int{1}, true, false},
+		{"single wrong", single, []int{0}, false, false},
+		{"single with two picks", single, []int{0, 1}, false, true},
+		{"single with none", single, nil, false, true},
+		{"multi right, any order", multi, []int{2, 0}, true, false},
+		{"multi missing one", multi, []int{0}, false, false},
+		{"multi with an extra", multi, []int{0, 1, 2}, false, false},
+		{"multi with none", multi, []int{}, false, true},
+		{"out of range", single, []int{3}, false, true},
+		{"repeated", multi, []int{0, 0}, false, true},
+		{"text not in v0", Question{Format: QuestionFormatText, Options: []string{"a"}}, []int{0}, false, true},
+	}
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			got, err := grade(c.q, c.selected)
+			if (err != nil) != c.wantErr {
+				t.Fatalf("err = %v, wantErr %v", err, c.wantErr)
+			}
+			if got != c.want {
+				t.Errorf("grade = %v, want %v", got, c.want)
+			}
+		})
+	}
+}

@@ -18,3 +18,11 @@ RETURNING *;
 INSERT INTO attempts (question_id, session_id, context, answer, score, fsrs_rating)
 VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING *;
+
+-- ConceptAnsweredInSession: whether the session already has an attempt for
+-- any question of this concept (one answer per concept per session).
+-- name: ConceptAnsweredInSession :one
+SELECT EXISTS (
+    SELECT 1 FROM attempts a JOIN questions q ON q.id = a.question_id
+    WHERE a.session_id = $1 AND q.concept_id = $2
+) AS answered;

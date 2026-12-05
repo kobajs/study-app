@@ -101,3 +101,6 @@ func RatingFor(score float64) fsrs.Rating {
 	}
 	return fsrs.Again
 }
+
+// Rating re-exports the FSRS rating so callers need not import go-fsrs.
+type Rating = fsrs.Rating
