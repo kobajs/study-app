@@ -1,6 +1,7 @@
-// Package ai generates study questions with an LLM. Everything it returns
-// is a suggestion: callers store it as status "suggested" until the user
-// approves it.
+// Package ai generates study questions and catalog imports with an LLM.
+// Everything it returns is a suggestion: questions are stored as status
+// "suggested" until the user approves them, and imports are previewed
+// before they are applied.
 package ai
 
 import (
@@ -56,7 +57,9 @@ type Question struct {
 	Explanation    string   `json:"explanation"`
 }
 
-// Generator produces question suggestions.
+// Generator produces suggestions for the user to review: questions about a
+// concept, and catalog imports parsed from free text.
 type Generator interface {
 	GenerateQuestions(ctx context.Context, req Request) ([]Question, error)
+	ParseCatalog(ctx context.Context, req CatalogRequest) (Catalog, error)
 }

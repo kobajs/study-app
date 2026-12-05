@@ -21,6 +21,14 @@ The app is generic (any text-based track), not interview-specific. The concept l
 - Flashcard: flip the card and self-grade (`again | hard | good | easy`).
 - Concept question: a quiz in `single | multi | text` format.
 
+### Catalog import — many concepts at once
+- One JSON format for the whole catalog: areas, concepts (by area and name), their resources and their prerequisites. Everything refers to each other **by name**, not by ID, so the file is easy to write by hand or with an LLM.
+- `POST /catalog/import?dry_run=true` returns a report (what would be created, updated or left unchanged, plus errors) without writing anything; the same call without `dry_run` applies it in one transaction. The preview is the user's confirmation.
+- Additive and idempotent: nothing is ever deleted, and importing the same file twice changes nothing. Matching: areas by name, concepts by area + name, resources by URL (or title + kind when there is no URL); names match case-insensitively. A concept's areas are created when missing.
+- A prerequisite is looked up in the concept's own area first, then in any area (ambiguous names need `area`). The default kind is `hard`. Unknown prerequisites, duplicates and cycles are reported as errors; with any error nothing is written.
+- Free text (a reading list, a table of contents, a Notion or CSV export) goes through `POST /catalog/import:parse`: the AI turns it into the import JSON, which the user reviews and edits before the preview. It knows the existing areas and concepts so it can reuse their names.
+- Imported progress (lessons, FSRS) is never touched: re-importing a resource link keeps its progress.
+
 ## 3. Concept stages
 `locked → available → learning → firm → mastered → done`
 
@@ -107,7 +115,7 @@ Key points:
 - `attempts.context`: `post_lesson | review`; `fsrs_rating` is derived from `score`.
 
 ## 9. Scope
-- **v0:** catalog CRUD, lesson + selection, AI-generated select questions (pending approval), per-concept FSRS + stages + frontier, review with select only, PWA.
+- **v0:** catalog CRUD + bulk import (JSON, or free text via AI), lesson + selection, AI-generated select questions (pending approval), per-concept FSRS + stages + frontier, review with select only, PWA.
 - **v1:** flashcards, free text with a rubric + dispute, alternative-resource recommendations, marathon, review limit configurable in the UI, time calibration.
 - **v2:** AI concept discovery (book tables of contents, roadmap.sh), graph visualization, URL ingestion.
 - After v0, the app can become an infra/distributed-systems lab (async grading with a queue, observability, GitOps).
@@ -128,6 +136,8 @@ Key points:
 | `GET /api/v1/reviews/queue` | Due review queue |
 | `POST /api/v1/attempts` | Answers; updates FSRS and stage |
 | `POST /api/v1/concepts/{id}/questions:generate` | AI suggests questions |
+| `POST /api/v1/catalog/import?dry_run=` | Bulk import (preview or apply) |
+| `POST /api/v1/catalog/import:parse` | AI turns free text into the import JSON |
 
 ## 12. Next steps
 1. Generate the repository skeleton (openapi, migration 0001, sqlc, Makefile, compose, workflows, main.go)

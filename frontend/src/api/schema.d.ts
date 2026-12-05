@@ -222,6 +222,46 @@ export interface paths {
         patch: operations["updateResource"];
         trace?: never;
     };
+    "/catalog/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import many catalog items at once
+         * @description Creates or updates areas, concepts, resources, their links and prerequisites, matched by name. Never deletes anything. With dry_run=true nothing is written and the report shows what would happen. When the report has errors, nothing is written either.
+         */
+        post: operations["importCatalog"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/catalog/import:parse": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Turn free text into the import format with AI
+         * @description The AI reads free text (a reading list, a table of contents, a CSV or Notion export) and returns it as a CatalogImport to review. Nothing is stored.
+         */
+        post: operations["parseCatalogImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lessons/pick": {
         parameters: {
             query?: never;
@@ -535,6 +575,62 @@ export interface components {
             minutes?: number;
             /** @default true */
             is_primary?: boolean;
+        };
+        CatalogImport: {
+            /** @description Optional; only needed to set weights. Areas named by concepts are created anyway. */
+            areas?: components["schemas"]["ImportArea"][];
+            concepts: components["schemas"]["ImportConcept"][];
+        };
+        ImportArea: {
+            name: string;
+            /** Format: double */
+            weight?: number;
+        };
+        ImportConcept: {
+            /** @description Area name. */
+            area: string;
+            name: string;
+            description?: string;
+            requires?: components["schemas"]["ImportPrereq"][];
+            resources?: components["schemas"]["ImportResource"][];
+        };
+        ImportPrereq: {
+            /** @description Name of the prerequisite concept. */
+            name: string;
+            /** @description Area of the prerequisite; needed only when the name exists in several areas. */
+            area?: string;
+            /** @default hard */
+            kind?: components["schemas"]["EdgeKind"];
+        };
+        ImportResource: {
+            title: string;
+            kind: components["schemas"]["Category"];
+            url?: string;
+            /** @description Duration of the whole resource. */
+            minutes?: number;
+            /** @description Part of the resource that covers the concept (e.g. "ch. 5"). */
+            segment?: string;
+            /** @description Duration of the segment. */
+            segment_minutes?: number;
+            /** @default true */
+            is_primary?: boolean;
+        };
+        ImportReport: {
+            /** @description True when the changes were written (not a dry run and no errors). */
+            applied: boolean;
+            items: components["schemas"]["ImportItem"][];
+            /** @description Problems that block the import; when not empty, nothing is written. */
+            errors: string[];
+        };
+        ImportItem: {
+            /** @enum {string} */
+            entity: "area" | "concept" | "resource" | "link" | "edge";
+            /** @enum {string} */
+            action: "create" | "update" | "unchanged";
+            label: string;
+        };
+        ParseImportRequest: {
+            text: string;
         };
         LessonPickRequest: {
             category: components["schemas"]["Category"];
@@ -1178,6 +1274,59 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+        };
+    };
+    importCatalog: {
+        parameters: {
+            query?: {
+                dry_run?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogImport"];
+            };
+        };
+        responses: {
+            /** @description What was (or would be) created, updated or left unchanged */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    parseCatalogImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParseImportRequest"];
+            };
+        };
+        responses: {
+            /** @description The catalog found in the text */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogImport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            502: components["responses"]["UpstreamError"];
         };
     };
     pickLesson: {

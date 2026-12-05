@@ -12,16 +12,23 @@ import (
 	api "github.com/kobajs/study-app/backend/internal/httpapi"
 )
 
-// fakeGenerator returns canned questions and records the last request.
+// fakeGenerator returns canned questions or catalogs and records the last request.
 type fakeGenerator struct {
-	questions []ai.Question
-	err       error
-	last      ai.Request
+	questions   []ai.Question
+	catalog     ai.Catalog
+	err         error
+	last        ai.Request
+	lastCatalog ai.CatalogRequest
 }
 
 func (f *fakeGenerator) GenerateQuestions(_ context.Context, req ai.Request) ([]ai.Question, error) {
 	f.last = req
 	return f.questions, f.err
+}
+
+func (f *fakeGenerator) ParseCatalog(_ context.Context, req ai.CatalogRequest) (ai.Catalog, error) {
+	f.lastCatalog = req
+	return f.catalog, f.err
 }
 
 var fakeAI = &fakeGenerator{}

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { $api, type Schema } from '../../api/client'
 import { DueText, ErrorText, StageBadge } from '../../ui'
 
-export function AreasList({ onOpenConcept }: { onOpenConcept: (id: number) => void }) {
+export function AreasList({ onOpenConcept, onImport }: { onOpenConcept: (id: number) => void; onImport: () => void }) {
   const areas = $api.useQuery('get', '/areas')
   const concepts = $api.useQuery('get', '/concepts')
   const createArea = $api.useMutation('post', '/areas')
@@ -21,7 +21,13 @@ export function AreasList({ onOpenConcept }: { onOpenConcept: (id: number) => vo
 
   return (
     <div className="stack">
-      {areas.data.length === 0 && <p className="muted">No areas yet. Start by creating one.</p>}
+      <div className="row spread">
+        <span className="muted small">{concepts.data.length} concepts</span>
+        <button className="link" onClick={onImport}>Import many…</button>
+      </div>
+      {areas.data.length === 0 && (
+        <p className="muted">No areas yet. Create one below, or import a whole list of concepts at once.</p>
+      )}
       {areas.data.map((a) => (
         <AreaCard key={a.id} area={a} concepts={byArea.get(a.id) ?? []} onOpenConcept={onOpenConcept} />
       ))}

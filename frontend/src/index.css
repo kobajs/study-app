@@ -160,6 +160,15 @@ h2 { margin: 0; font-size: 1.3rem; }
 /* review */
 ul.plain { list-style: none; padding: 0; margin: 0; }
 
+/* import */
+.import-text { width: 100%; box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; resize: vertical; }
+.import-items .list-row { padding: 3px 0; }
+.import-items .list-row > :first-child { flex: none; min-width: 4.5em; text-align: center; }
+.import-items .list-row > :last-child { flex: 1; }
+.import-create { background: color-mix(in srgb, var(--ok) 18%, transparent); color: var(--ok); }
+.import-update { background: color-mix(in srgb, #d97706 18%, transparent); color: #d97706; }
+.import-unchanged { background: color-mix(in srgb, var(--muted) 15%, transparent); color: var(--muted); }
+
 /* next review */
 .row.nowrap { flex-wrap: nowrap; }
 .due { white-space: nowrap; }
