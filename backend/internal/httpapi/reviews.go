@@ -22,16 +22,17 @@ func (s *Server) GetReviewQueue(ctx context.Context, _ GetReviewQueueRequestObje
 		session store.StudySession
 		rows    []store.Question
 	)
+	user := uid(ctx)
 	err := s.tx(ctx, func(q *store.Queries) error {
 		var err error
-		session, err = q.OpenReviewSession(ctx, now.Add(-reviewIdleTimeout))
+		session, err = q.OpenReviewSession(ctx, store.OpenReviewSessionParams{UserID: user, ActiveSince: now.Add(-reviewIdleTimeout)})
 		if errors.Is(err, pgx.ErrNoRows) {
-			session, err = q.CreateReviewSession(ctx)
+			session, err = q.CreateReviewSession(ctx, user)
 		}
 		if err != nil {
 			return err
 		}
-		rows, err = q.ReviewQuestions(ctx, store.ReviewQuestionsParams{Now: now, SessionID: session.ID})
+		rows, err = q.ReviewQuestions(ctx, store.ReviewQuestionsParams{UserID: user, Now: now, SessionID: session.ID})
 		return err
 	})
 	if err != nil {

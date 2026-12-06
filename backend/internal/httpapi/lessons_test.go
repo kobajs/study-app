@@ -89,7 +89,7 @@ func TestPickLessonOutcomes(t *testing.T) {
 	// Review gate: once the queue is over the limit, lessons are blocked.
 	exec(t, `UPDATE settings SET value = '0' WHERE key = 'review_queue_limit'`)
 	t.Cleanup(func() { exec(t, `UPDATE settings SET value = '50' WHERE key = 'review_queue_limit'`) })
-	exec(t, `INSERT INTO concept_mastery (concept_id, stage, due) VALUES ($1, 'learning', now() - interval '1 day')`, consensus.Id)
+	exec(t, `INSERT INTO concept_mastery (user_id, concept_id, stage, due) VALUES ('local', $1, 'learning', now() - interval '1 day')`, consensus.Id)
 	if res := pick(t, map[string]any{"category": "video"}); res.Outcome == api.LessonPickResultOutcomeReviewFirst {
 		t.Errorf("a due concept without questions cannot be reviewed, so it must not block lessons")
 	}

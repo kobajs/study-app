@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"math/rand/v2"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/getkin/kin-openapi/openapi3filter"
@@ -16,6 +17,7 @@ import (
 	middleware "github.com/oapi-codegen/nethttp-middleware"
 
 	"github.com/kobajs/study-app/backend/internal/ai"
+	"github.com/kobajs/study-app/backend/internal/auth"
 	"github.com/kobajs/study-app/backend/internal/store"
 )
 
@@ -31,7 +33,8 @@ type Server struct {
 	rand func() float64
 	ai   ai.Generator
 
-	verify func(authorization string) error
+	verify     func(authorization string) (auth.User, error)
+	adminEmail string
 }
 
 var _ StrictServerInterface = (*Server)(nil)
@@ -64,12 +67,15 @@ func (s *Server) Handler() (http.Handler, error) {
 			writeProblem(w, http.StatusBadRequest, err.Error())
 		},
 		ResponseErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
+			var he *httpError
+			if errors.As(err, &he) && he.retryAfter > 0 {
+				w.Header().Set("Retry-After", strconv.Itoa(he.retryAfter))
+			}
 			if status, msg := statusFor(err); status != 0 {
 				writeProblem(w, status, msg)
 				return
 			}
-			slog.ErrorContext(r.Context(), "request failed", "method", r.Method, "path", r.URL.Path, "err", err)
-			writeProblem(w, http.StatusInternalServerError, "internal error")
+			s.internalError(w, r, err)
 		},
 	})
 	mux := HandlerWithOptions(strict, StdHTTPServerOptions{
@@ -117,6 +123,12 @@ func notFoundIfNoRows(err error, what string) error {
 		return notFound(what)
 	}
 	return err
+}
+
+// internalError logs an unexpected error and answers 500 without details.
+func (s *Server) internalError(w http.ResponseWriter, r *http.Request, err error) {
+	slog.ErrorContext(r.Context(), "request failed", "method", r.Method, "path", r.URL.Path, "err", err)
+	writeProblem(w, http.StatusInternalServerError, "internal error")
 }
 
 func writeProblem(w http.ResponseWriter, status int, msg string) {

@@ -21,10 +21,19 @@ var errRollback = errors.New("rollback")
 // when the report has errors, so the preview is exactly what applying does.
 func (s *Server) ImportCatalog(ctx context.Context, req ImportCatalogRequestObject) (ImportCatalogResponseObject, error) {
 	dryRun := req.Params.DryRun != nil && *req.Params.DryRun
+	report, err := s.importCatalog(ctx, *req.Body, dryRun)
+	if err != nil {
+		return nil, err
+	}
+	return ImportCatalog200JSONResponse(report), nil
+}
+
+// importCatalog imports in into the caller's catalog (see ImportCatalog).
+func (s *Server) importCatalog(ctx context.Context, in CatalogImport, dryRun bool) (ImportReport, error) {
 	var report ImportReport
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
-		im := &importer{q: s.q.WithTx(tx), seenAreas: map[int64]bool{}, seenResources: map[int64]bool{}}
-		if err := im.run(ctx, *req.Body); err != nil {
+		im := &importer{q: s.q.WithTx(tx), user: uid(ctx), seenAreas: map[int64]bool{}, seenResources: map[int64]bool{}}
+		if err := im.run(ctx, in); err != nil {
 			return err
 		}
 		report = im.report
@@ -34,14 +43,15 @@ func (s *Server) ImportCatalog(ctx context.Context, req ImportCatalogRequestObje
 		return nil
 	})
 	if err != nil && !errors.Is(err, errRollback) {
-		return nil, err
+		return ImportReport{}, err
 	}
 	report.Applied = err == nil
-	return ImportCatalog200JSONResponse(report), nil
+	return report, nil
 }
 
 type importer struct {
 	q      *store.Queries
+	user   string // every row is the caller's
 	report ImportReport
 	// Areas and resources are reported once, even when several concepts name them.
 	seenAreas     map[int64]bool
@@ -180,7 +190,7 @@ func importFormat(q ImportQuestion) QuestionFormat {
 
 // area finds an area by name or creates it; weight, when set, is applied.
 func (im *importer) area(ctx context.Context, name string, weight *float64) (store.Area, error) {
-	a, err := im.q.FindAreaByName(ctx, name)
+	a, err := im.q.FindAreaByName(ctx, store.FindAreaByNameParams{UserID: im.user, Name: name})
 	action := ImportItemActionUnchanged
 	label := name
 	switch {
@@ -189,14 +199,14 @@ func (im *importer) area(ctx context.Context, name string, weight *float64) (sto
 		if weight != nil {
 			w = *weight
 		}
-		if a, err = im.q.CreateArea(ctx, store.CreateAreaParams{Name: name, Weight: w}); err != nil {
+		if a, err = im.q.CreateArea(ctx, store.CreateAreaParams{UserID: im.user, Name: name, Weight: w}); err != nil {
 			return a, err
 		}
 		action = ImportItemActionCreate
 	case err != nil:
 		return a, err
 	case weight != nil && *weight != a.Weight:
-		if a, err = im.q.UpdateArea(ctx, store.UpdateAreaParams{ID: a.ID, Weight: weight}); err != nil {
+		if a, err = im.q.UpdateArea(ctx, store.UpdateAreaParams{UserID: im.user, ID: a.ID, Weight: weight}); err != nil {
 			return a, err
 		}
 		action, label = ImportItemActionUpdate, fmt.Sprintf("%s (weight %g)", a.Name, a.Weight)
@@ -219,13 +229,13 @@ func (im *importer) concept(ctx context.Context, area store.Area, in ImportConce
 		d := strings.TrimSpace(*in.Description)
 		desc = &d
 	}
-	c, err := im.q.FindConceptByName(ctx, store.FindConceptByNameParams{AreaID: area.ID, Name: name})
+	c, err := im.q.FindConceptByName(ctx, store.FindConceptByNameParams{UserID: im.user, AreaID: area.ID, Name: name})
 	if errors.Is(err, pgx.ErrNoRows) {
 		d := ""
 		if desc != nil {
 			d = *desc
 		}
-		c, err = im.q.CreateConcept(ctx, store.CreateConceptParams{AreaID: area.ID, Name: name, Description: d})
+		c, err = im.q.CreateConcept(ctx, store.CreateConceptParams{UserID: im.user, AreaID: area.ID, Name: name, Description: d})
 		if err == nil {
 			im.item(ImportItemEntityConcept, ImportItemActionCreate, label)
 		}
@@ -236,7 +246,7 @@ func (im *importer) concept(ctx context.Context, area store.Area, in ImportConce
 	}
 	label = area.Name + " / " + c.Name
 	if desc != nil && *desc != c.Description {
-		c, err = im.q.UpdateConcept(ctx, store.UpdateConceptParams{ID: c.ID, Description: desc})
+		c, err = im.q.UpdateConcept(ctx, store.UpdateConceptParams{UserID: im.user, ID: c.ID, Description: desc})
 		if err == nil {
 			im.item(ImportItemEntityConcept, ImportItemActionUpdate, label+" (description)")
 		}
@@ -261,14 +271,14 @@ func (im *importer) resource(ctx context.Context, concept store.Concept, in Impo
 		err error
 	)
 	if url != nil {
-		r, err = im.q.FindResourceByURL(ctx, url)
+		r, err = im.q.FindResourceByURL(ctx, store.FindResourceByURLParams{UserID: im.user, Url: url})
 	} else {
-		r, err = im.q.FindResourceByTitle(ctx, store.FindResourceByTitleParams{Title: title, Kind: string(in.Kind)})
+		r, err = im.q.FindResourceByTitle(ctx, store.FindResourceByTitleParams{UserID: im.user, Title: title, Kind: string(in.Kind)})
 	}
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
 		r, err = im.q.CreateResource(ctx, store.CreateResourceParams{
-			Title: title, Url: url, Kind: string(in.Kind), Minutes: int32Ptr(in.Minutes),
+			UserID: im.user, Title: title, Url: url, Kind: string(in.Kind), Minutes: int32Ptr(in.Minutes),
 		})
 		if err != nil {
 			return err
@@ -288,7 +298,7 @@ func (im *importer) resource(ctx context.Context, concept store.Concept, in Impo
 // updateResource applies the title (when matched by URL) and the minutes.
 func (im *importer) updateResource(ctx context.Context, r store.Resource, title string, byURL bool, minutes *int) (store.Resource, error) {
 	first := !im.seenResources[r.ID]
-	p := store.UpdateResourceParams{ID: r.ID}
+	p := store.UpdateResourceParams{UserID: im.user, ID: r.ID}
 	var changes []string
 	if byURL && title != r.Title {
 		p.Title = &title
@@ -321,12 +331,12 @@ func (im *importer) link(ctx context.Context, concept store.Concept, r store.Res
 		label += " (" + *segment + ")"
 	}
 	want := store.UpsertConceptResourceParams{
-		ConceptID: concept.ID, ResourceID: r.ID, Segment: segment, Minutes: int32Ptr(in.SegmentMinutes), IsPrimary: true,
+		UserID: im.user, ConceptID: concept.ID, ResourceID: r.ID, Segment: segment, Minutes: int32Ptr(in.SegmentMinutes), IsPrimary: true,
 	}
 	if in.IsPrimary != nil {
 		want.IsPrimary = *in.IsPrimary
 	}
-	cur, err := im.q.FindConceptResource(ctx, store.FindConceptResourceParams{ConceptID: concept.ID, ResourceID: r.ID})
+	cur, err := im.q.FindConceptResource(ctx, store.FindConceptResourceParams{UserID: im.user, ConceptID: concept.ID, ResourceID: r.ID})
 	action := ImportItemActionCreate
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
@@ -371,11 +381,11 @@ func (im *importer) edge(ctx context.Context, concept store.Concept, in ImportPr
 		im.errorf("%q cannot require itself", concept.Name)
 		return nil
 	}
-	cur, err := im.q.FindEdge(ctx, store.FindEdgeParams{ConceptID: concept.ID, PrereqID: prereq.ID})
+	cur, err := im.q.FindEdge(ctx, store.FindEdgeParams{UserID: im.user, ConceptID: concept.ID, PrereqID: prereq.ID})
 	action := ImportItemActionCreate
 	switch {
 	case errors.Is(err, pgx.ErrNoRows):
-		cycle, err := im.q.WouldCreateCycle(ctx, store.WouldCreateCycleParams{ConceptID: concept.ID, PrereqID: prereq.ID})
+		cycle, err := im.q.WouldCreateCycle(ctx, store.WouldCreateCycleParams{UserID: im.user, ConceptID: concept.ID, PrereqID: prereq.ID})
 		if err != nil {
 			return err
 		}
@@ -391,7 +401,7 @@ func (im *importer) edge(ctx context.Context, concept store.Concept, in ImportPr
 	default:
 		action = ImportItemActionUpdate
 	}
-	if _, err := im.q.UpsertEdge(ctx, store.UpsertEdgeParams{ConceptID: concept.ID, PrereqID: prereq.ID, Kind: kind}); err != nil {
+	if _, err := im.q.UpsertEdge(ctx, store.UpsertEdgeParams{UserID: im.user, ConceptID: concept.ID, PrereqID: prereq.ID, Kind: kind}); err != nil {
 		return err
 	}
 	im.item(ImportItemEntityEdge, action, label)
@@ -402,7 +412,7 @@ func (im *importer) findPrereq(ctx context.Context, concept store.Concept, in Im
 	name := strings.TrimSpace(in.Name)
 	areaID := concept.AreaID
 	if a := trimmed(in.Area); a != nil {
-		area, err := im.q.FindAreaByName(ctx, *a)
+		area, err := im.q.FindAreaByName(ctx, store.FindAreaByNameParams{UserID: im.user, Name: *a})
 		if errors.Is(err, pgx.ErrNoRows) {
 			im.errorf("%q requires %q in area %q, which does not exist", concept.Name, name, *a)
 			return store.Concept{}, false, nil
@@ -412,7 +422,7 @@ func (im *importer) findPrereq(ctx context.Context, concept store.Concept, in Im
 		}
 		areaID = area.ID
 	}
-	c, err := im.q.FindConceptByName(ctx, store.FindConceptByNameParams{AreaID: areaID, Name: name})
+	c, err := im.q.FindConceptByName(ctx, store.FindConceptByNameParams{UserID: im.user, AreaID: areaID, Name: name})
 	if err == nil {
 		return c, true, nil
 	}
@@ -423,7 +433,7 @@ func (im *importer) findPrereq(ctx context.Context, concept store.Concept, in Im
 		im.errorf("%q requires %q, which is not in area %q", concept.Name, name, *in.Area)
 		return c, false, nil
 	}
-	all, err := im.q.FindConceptsByNameAnyArea(ctx, name)
+	all, err := im.q.FindConceptsByNameAnyArea(ctx, store.FindConceptsByNameAnyAreaParams{UserID: im.user, Name: name})
 	if err != nil {
 		return c, false, err
 	}
@@ -479,7 +489,7 @@ func (im *importer) question(ctx context.Context, concept store.Concept, in Impo
 			status = string(*in.Status)
 		}
 		_, err = im.q.CreateQuestion(ctx, store.CreateQuestionParams{
-			ConceptID: concept.ID, Level: level, Format: format, Prompt: prompt,
+			UserID: im.user, ConceptID: concept.ID, Level: level, Format: format, Prompt: prompt,
 			Options: opts, CorrectOptions: correct, Explanation: explanation,
 			Origin: string(OriginUser), Status: status,
 		})
@@ -493,7 +503,7 @@ func (im *importer) question(ctx context.Context, concept store.Concept, in Impo
 	if err := json.Unmarshal(cur.Options, &curOpts); err != nil {
 		return err
 	}
-	p := store.UpdateQuestionParams{ID: cur.ID}
+	p := store.UpdateQuestionParams{UserID: im.user, ID: cur.ID}
 	var changes []string
 	if in.Level != nil && string(*in.Level) != cur.Level {
 		p.Level = strPtr(in.Level)
@@ -504,7 +514,7 @@ func (im *importer) question(ctx context.Context, concept store.Concept, in Impo
 		changes = append(changes, "format")
 	}
 	if !slices.Equal(options, curOpts) {
-		answered, err := im.q.QuestionHasAttempts(ctx, cur.ID)
+		answered, err := im.q.QuestionHasAttempts(ctx, store.QuestionHasAttemptsParams{UserID: im.user, QuestionID: cur.ID})
 		if err != nil {
 			return err
 		}
@@ -536,7 +546,7 @@ func (im *importer) question(ctx context.Context, concept store.Concept, in Impo
 
 // findQuestion looks up the concept's question with the same promptKey.
 func (im *importer) findQuestion(ctx context.Context, conceptID int64, prompt string) (store.Question, bool, error) {
-	qs, err := im.q.ListQuestions(ctx, store.ListQuestionsParams{ConceptID: &conceptID})
+	qs, err := im.q.ListQuestions(ctx, store.ListQuestionsParams{UserID: im.user, ConceptID: &conceptID})
 	if err != nil {
 		return store.Question{}, false, err
 	}

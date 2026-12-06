@@ -8,9 +8,12 @@ info:
     removing one or changing its meaning requires /api/v2.
 
     Every route except /health needs a Neon Auth JWT
-    (`Authorization: Bearer <token>`) for the one allowed Google account:
-    401 when the token is missing or invalid, 403 for any other account. A server
-    started with AUTH_DISABLED=true (local development) skips the check.
+    (`Authorization: Bearer <token>`) for a Google-verified account: 401 when
+    the token is missing or invalid. A user's first request creates their
+    account, pending until an admin activates it; pending and disabled users
+    get 403 on every route but GET /me. Every user has their own catalog and
+    progress: another user's ids answer 404. A server started with
+    AUTH_DISABLED=true (local development) acts as the fixed user `local`.
 servers:
   - url: /api/v1
 
@@ -28,6 +31,8 @@ tags:
     description: Review queue and answers (per-concept FSRS).
   - name: questions
     description: Questions about concepts, written by hand or suggested by AI.
+  - name: users
+    description: The caller's account and, for admins, everyone's.
   - name: system
     description: API health.
 
@@ -386,7 +391,24 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/CatalogImport" }
         "400": { $ref: "#/components/responses/BadRequest" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
         "502": { $ref: "#/components/responses/UpstreamError" }
+  /catalog/starter:
+    post:
+      tags: [catalog]
+      operationId: importStarterCatalog
+      summary: Import the bundled starter catalog
+      description: >-
+        Imports the interview-prep starter catalog bundled with the API into
+        the caller's catalog, like POST /catalog/import. Offered to users
+        whose catalog is empty; importing it again changes nothing.
+      responses:
+        "200":
+          description: What was created, updated or left unchanged
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ImportReport" }
+        "403": { $ref: "#/components/responses/Forbidden" }
 
   # ---------- study ----------
   /study/summary:
@@ -592,6 +614,7 @@ paths:
                 type: array
                 items: { $ref: "#/components/schemas/Question" }
         "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/TooManyRequests" }
         "502": { $ref: "#/components/responses/UpstreamError" }
   /questions:
     get:
@@ -642,6 +665,63 @@ paths:
         "204": { description: Deleted }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  # ---------- users ----------
+  /me:
+    get:
+      tags: [users]
+      operationId: getMe
+      summary: The caller's account
+      description: >-
+        Works for pending and disabled users too, so the app can show
+        "Waiting for access" instead of an error.
+      responses:
+        "200":
+          description: The caller
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+  /admin/users:
+    get:
+      tags: [users]
+      operationId: listUsers
+      summary: List every user (admin)
+      responses:
+        "200":
+          description: Users, oldest first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/User" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+  /admin/users/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: The user's id (the Neon Auth token's sub).
+        schema: { type: string }
+    patch:
+      tags: [users]
+      operationId: updateUser
+      summary: Activate or disable a user (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserPatch" }
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "403": { $ref: "#/components/responses/Forbidden" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -670,6 +750,25 @@ components:
           schema: { $ref: "#/components/schemas/Problem" }
     Conflict:
       description: State conflict
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Unauthorized:
+      description: Missing or invalid token
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    Forbidden:
+      description: The caller may not do this (not active, or not an admin)
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    TooManyRequests:
+      description: The caller's daily AI quota is used up
+      headers:
+        Retry-After:
+          description: Seconds until the quota resets (the next UTC day).
+          schema: { type: integer }
       content:
         application/json:
           schema: { $ref: "#/components/schemas/Problem" }
@@ -722,6 +821,31 @@ components:
     AttemptContext:
       type: string
       enum: [post_lesson, review]
+
+    # ----- users -----
+    UserRole:
+      type: string
+      enum: [admin, member]
+    UserStatus:
+      type: string
+      description: New users are pending until an admin activates them.
+      enum: [pending, active, disabled]
+    User:
+      type: object
+      required: [id, email, role, status, created_at]
+      properties:
+        id: { type: string }
+        email: { type: string }
+        role: { $ref: "#/components/schemas/UserRole" }
+        status: { $ref: "#/components/schemas/UserStatus" }
+        created_at: { type: string, format: date-time }
+    UserPatch:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [active, disabled]
 
     # ----- areas -----
     Area:

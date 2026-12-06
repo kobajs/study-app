@@ -80,7 +80,7 @@ func TestConceptsAndEdges(t *testing.T) {
 	setup(t)
 	area := createArea(t, "Distributed")
 
-	expectStatus(t, http.StatusBadRequest, "POST", "/concepts", map[string]any{"area_id": 9999, "name": "orphan"})
+	expectStatus(t, http.StatusNotFound, "POST", "/concepts", map[string]any{"area_id": 9999, "name": "orphan"})
 
 	repl := createConcept(t, area.Id, "Replication")
 	elect := createConcept(t, area.Id, "Leader election")

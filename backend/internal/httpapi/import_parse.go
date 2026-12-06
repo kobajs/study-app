@@ -7,16 +7,17 @@ import (
 	"log/slog"
 
 	"github.com/kobajs/study-app/backend/internal/ai"
+	"github.com/kobajs/study-app/backend/internal/store"
 )
 
 // ParseCatalogImport asks the AI to turn free text into a CatalogImport.
 // Nothing is stored: the user reviews the result and imports it.
 func (s *Server) ParseCatalogImport(ctx context.Context, req ParseCatalogImportRequestObject) (ParseCatalogImportResponseObject, error) {
-	areas, err := s.q.ListAreas(ctx)
+	areas, err := s.q.ListAreas(ctx, uid(ctx))
 	if err != nil {
 		return nil, err
 	}
-	concepts, err := s.q.ListConcepts(ctx, nil)
+	concepts, err := s.q.ListConcepts(ctx, store.ListConceptsParams{UserID: uid(ctx)})
 	if err != nil {
 		return nil, err
 	}
@@ -32,6 +33,9 @@ func (s *Server) ParseCatalogImport(ctx context.Context, req ParseCatalogImportR
 
 	if s.ai == nil {
 		return nil, badGateway("AI is not configured on this server")
+	}
+	if err := s.takeAICall(ctx); err != nil {
+		return nil, err
 	}
 	catalog, err := s.ai.ParseCatalog(ctx, in)
 	if err != nil {

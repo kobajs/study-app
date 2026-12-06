@@ -9,7 +9,7 @@ import (
 // ---------- areas ----------
 
 func (s *Server) ListAreas(ctx context.Context, _ ListAreasRequestObject) (ListAreasResponseObject, error) {
-	rows, err := s.q.ListAreas(ctx)
+	rows, err := s.q.ListAreas(ctx, uid(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -25,7 +25,7 @@ func (s *Server) CreateArea(ctx context.Context, req CreateAreaRequestObject) (C
 	if req.Body.Weight != nil {
 		weight = *req.Body.Weight
 	}
-	a, err := s.q.CreateArea(ctx, store.CreateAreaParams{Name: req.Body.Name, Weight: weight})
+	a, err := s.q.CreateArea(ctx, store.CreateAreaParams{UserID: uid(ctx), Name: req.Body.Name, Weight: weight})
 	if err != nil {
 		return nil, err
 	}
@@ -33,7 +33,7 @@ func (s *Server) CreateArea(ctx context.Context, req CreateAreaRequestObject) (C
 }
 
 func (s *Server) GetArea(ctx context.Context, req GetAreaRequestObject) (GetAreaResponseObject, error) {
-	a, err := s.q.GetArea(ctx, req.Id)
+	a, err := s.q.GetArea(ctx, store.GetAreaParams{UserID: uid(ctx), ID: req.Id})
 	if err != nil {
 		return nil, err
 	}
@@ -41,7 +41,7 @@ func (s *Server) GetArea(ctx context.Context, req GetAreaRequestObject) (GetArea
 }
 
 func (s *Server) UpdateArea(ctx context.Context, req UpdateAreaRequestObject) (UpdateAreaResponseObject, error) {
-	a, err := s.q.UpdateArea(ctx, store.UpdateAreaParams{ID: req.Id, Name: req.Body.Name, Weight: req.Body.Weight})
+	a, err := s.q.UpdateArea(ctx, store.UpdateAreaParams{UserID: uid(ctx), ID: req.Id, Name: req.Body.Name, Weight: req.Body.Weight})
 	if err != nil {
 		return nil, err
 	}
@@ -49,7 +49,7 @@ func (s *Server) UpdateArea(ctx context.Context, req UpdateAreaRequestObject) (U
 }
 
 func (s *Server) DeleteArea(ctx context.Context, req DeleteAreaRequestObject) (DeleteAreaResponseObject, error) {
-	n, err := s.q.DeleteArea(ctx, req.Id)
+	n, err := s.q.DeleteArea(ctx, store.DeleteAreaParams{UserID: uid(ctx), ID: req.Id})
 	if err := mustAffect(n, err, "area"); err != nil {
 		return nil, err
 	}
@@ -59,7 +59,7 @@ func (s *Server) DeleteArea(ctx context.Context, req DeleteAreaRequestObject) (D
 // ---------- concepts ----------
 
 func (s *Server) ListConcepts(ctx context.Context, req ListConceptsRequestObject) (ListConceptsResponseObject, error) {
-	rows, err := s.q.ListConcepts(ctx, req.Params.AreaId)
+	rows, err := s.q.ListConcepts(ctx, store.ListConceptsParams{UserID: uid(ctx), AreaID: req.Params.AreaId})
 	if err != nil {
 		return nil, err
 	}
@@ -76,7 +76,10 @@ func (s *Server) CreateConcept(ctx context.Context, req CreateConceptRequestObje
 	if req.Body.Description != nil {
 		desc = *req.Body.Description
 	}
-	c, err := s.q.CreateConcept(ctx, store.CreateConceptParams{AreaID: req.Body.AreaId, Name: req.Body.Name, Description: desc})
+	if err := s.checkArea(ctx, &req.Body.AreaId); err != nil {
+		return nil, err
+	}
+	c, err := s.q.CreateConcept(ctx, store.CreateConceptParams{UserID: uid(ctx), AreaID: req.Body.AreaId, Name: req.Body.Name, Description: desc})
 	if err != nil {
 		return nil, err
 	}
@@ -92,11 +95,11 @@ func (s *Server) GetConcept(ctx context.Context, req GetConceptRequestObject) (G
 	if err != nil {
 		return nil, err
 	}
-	prereqs, err := s.q.ListPrerequisites(ctx, req.Id)
+	prereqs, err := s.q.ListPrerequisites(ctx, store.ListPrerequisitesParams{UserID: uid(ctx), ConceptID: req.Id})
 	if err != nil {
 		return nil, err
 	}
-	links, err := s.q.ListConceptResources(ctx, req.Id)
+	links, err := s.q.ListConceptResources(ctx, store.ListConceptResourcesParams{UserID: uid(ctx), ConceptID: req.Id})
 	if err != nil {
 		return nil, err
 	}
@@ -118,8 +121,11 @@ func (s *Server) GetConcept(ctx context.Context, req GetConceptRequestObject) (G
 }
 
 func (s *Server) UpdateConcept(ctx context.Context, req UpdateConceptRequestObject) (UpdateConceptResponseObject, error) {
+	if err := s.checkArea(ctx, req.Body.AreaId); err != nil {
+		return nil, err
+	}
 	_, err := s.q.UpdateConcept(ctx, store.UpdateConceptParams{
-		ID: req.Id, AreaID: req.Body.AreaId, Name: req.Body.Name, Description: req.Body.Description,
+		UserID: uid(ctx), ID: req.Id, AreaID: req.Body.AreaId, Name: req.Body.Name, Description: req.Body.Description,
 	})
 	if err != nil {
 		return nil, err
@@ -132,7 +138,7 @@ func (s *Server) UpdateConcept(ctx context.Context, req UpdateConceptRequestObje
 }
 
 func (s *Server) DeleteConcept(ctx context.Context, req DeleteConceptRequestObject) (DeleteConceptResponseObject, error) {
-	n, err := s.q.DeleteConcept(ctx, req.Id)
+	n, err := s.q.DeleteConcept(ctx, store.DeleteConceptParams{UserID: uid(ctx), ID: req.Id})
 	if err := mustAffect(n, err, "concept"); err != nil {
 		return nil, err
 	}
@@ -141,12 +147,22 @@ func (s *Server) DeleteConcept(ctx context.Context, req DeleteConceptRequestObje
 
 // concept loads a concept with its effective stage (concept_status view).
 func (s *Server) concept(ctx context.Context, id int64) (Concept, error) {
-	r, err := s.q.GetConcept(ctx, id)
+	r, err := s.q.GetConcept(ctx, store.GetConceptParams{UserID: uid(ctx), ID: id})
 	if err != nil {
 		return Concept{}, notFoundIfNoRows(err, "concept")
 	}
 	c := store.Concept{ID: r.ID, AreaID: r.AreaID, Name: r.Name, Description: r.Description, Provisional: r.Provisional, CreatedAt: r.CreatedAt}
 	return toConcept(c, r.Stage, r.Due), nil
+}
+
+// checkArea answers 404 when an area the request names is not the caller's,
+// before the foreign key would refuse it with a 400.
+func (s *Server) checkArea(ctx context.Context, id *int64) error {
+	if id == nil {
+		return nil
+	}
+	_, err := s.q.GetArea(ctx, store.GetAreaParams{UserID: uid(ctx), ID: *id})
+	return notFoundIfNoRows(err, "area")
 }
 
 // ---------- edges ----------
@@ -156,23 +172,24 @@ func (s *Server) AddConceptEdge(ctx context.Context, req AddConceptEdgeRequestOb
 		return nil, badRequest("a concept cannot depend on itself")
 	}
 	var edge store.ConceptEdge
+	user := uid(ctx)
 	err := s.tx(ctx, func(q *store.Queries) error {
-		concept, err := q.GetConcept(ctx, req.Id)
+		concept, err := q.GetConcept(ctx, store.GetConceptParams{UserID: user, ID: req.Id})
 		if err != nil {
 			return notFoundIfNoRows(err, "concept")
 		}
-		prereq, err := q.GetConcept(ctx, req.Body.PrereqId)
+		prereq, err := q.GetConcept(ctx, store.GetConceptParams{UserID: user, ID: req.Body.PrereqId})
 		if err != nil {
 			return notFoundIfNoRows(err, "prerequisite concept")
 		}
-		cycle, err := q.WouldCreateCycle(ctx, store.WouldCreateCycleParams{ConceptID: req.Id, PrereqID: req.Body.PrereqId})
+		cycle, err := q.WouldCreateCycle(ctx, store.WouldCreateCycleParams{UserID: user, ConceptID: req.Id, PrereqID: req.Body.PrereqId})
 		if err != nil {
 			return err
 		}
 		if cycle {
 			return conflict("%q already depends on %q (directly or transitively); this edge would create a cycle", prereq.Name, concept.Name)
 		}
-		edge, err = q.UpsertEdge(ctx, store.UpsertEdgeParams{ConceptID: req.Id, PrereqID: req.Body.PrereqId, Kind: string(req.Body.Kind)})
+		edge, err = q.UpsertEdge(ctx, store.UpsertEdgeParams{UserID: user, ConceptID: req.Id, PrereqID: req.Body.PrereqId, Kind: string(req.Body.Kind)})
 		return err
 	})
 	if err != nil {
@@ -182,7 +199,7 @@ func (s *Server) AddConceptEdge(ctx context.Context, req AddConceptEdgeRequestOb
 }
 
 func (s *Server) DeleteConceptEdge(ctx context.Context, req DeleteConceptEdgeRequestObject) (DeleteConceptEdgeResponseObject, error) {
-	n, err := s.q.DeleteEdge(ctx, store.DeleteEdgeParams{ConceptID: req.Id, PrereqID: req.PrereqId})
+	n, err := s.q.DeleteEdge(ctx, store.DeleteEdgeParams{UserID: uid(ctx), ConceptID: req.Id, PrereqID: req.PrereqId})
 	if err := mustAffect(n, err, "edge"); err != nil {
 		return nil, err
 	}
@@ -192,7 +209,7 @@ func (s *Server) DeleteConceptEdge(ctx context.Context, req DeleteConceptEdgeReq
 // ---------- resources ----------
 
 func (s *Server) ListResources(ctx context.Context, req ListResourcesRequestObject) (ListResourcesResponseObject, error) {
-	rows, err := s.q.ListResources(ctx, strPtr(req.Params.Kind))
+	rows, err := s.q.ListResources(ctx, store.ListResourcesParams{UserID: uid(ctx), Kind: strPtr(req.Params.Kind)})
 	if err != nil {
 		return nil, err
 	}
@@ -205,7 +222,7 @@ func (s *Server) ListResources(ctx context.Context, req ListResourcesRequestObje
 
 func (s *Server) CreateResource(ctx context.Context, req CreateResourceRequestObject) (CreateResourceResponseObject, error) {
 	r, err := s.q.CreateResource(ctx, store.CreateResourceParams{
-		Title: req.Body.Title, Url: req.Body.Url, Kind: string(req.Body.Kind), Minutes: int32Ptr(req.Body.Minutes),
+		UserID: uid(ctx), Title: req.Body.Title, Url: req.Body.Url, Kind: string(req.Body.Kind), Minutes: int32Ptr(req.Body.Minutes),
 	})
 	if err != nil {
 		return nil, err
@@ -214,7 +231,7 @@ func (s *Server) CreateResource(ctx context.Context, req CreateResourceRequestOb
 }
 
 func (s *Server) GetResource(ctx context.Context, req GetResourceRequestObject) (GetResourceResponseObject, error) {
-	r, err := s.q.GetResource(ctx, req.Id)
+	r, err := s.q.GetResource(ctx, store.GetResourceParams{UserID: uid(ctx), ID: req.Id})
 	if err != nil {
 		return nil, err
 	}
@@ -225,7 +242,7 @@ func (s *Server) UpdateResource(ctx context.Context, req UpdateResourceRequestOb
 	setURL, url := patchField(req.Body.Url)
 	setMin, minutes := patchField(req.Body.Minutes)
 	r, err := s.q.UpdateResource(ctx, store.UpdateResourceParams{
-		ID: req.Id, Title: req.Body.Title, Kind: strPtr(req.Body.Kind),
+		UserID: uid(ctx), ID: req.Id, Title: req.Body.Title, Kind: strPtr(req.Body.Kind),
 		SetUrl: setURL, Url: url, SetMinutes: setMin, Minutes: int32Ptr(minutes),
 	})
 	if err != nil {
@@ -235,7 +252,7 @@ func (s *Server) UpdateResource(ctx context.Context, req UpdateResourceRequestOb
 }
 
 func (s *Server) DeleteResource(ctx context.Context, req DeleteResourceRequestObject) (DeleteResourceResponseObject, error) {
-	n, err := s.q.DeleteResource(ctx, req.Id)
+	n, err := s.q.DeleteResource(ctx, store.DeleteResourceParams{UserID: uid(ctx), ID: req.Id})
 	if err := mustAffect(n, err, "resource"); err != nil {
 		return nil, err
 	}
@@ -245,10 +262,10 @@ func (s *Server) DeleteResource(ctx context.Context, req DeleteResourceRequestOb
 // ---------- concept ↔ resource ----------
 
 func (s *Server) LinkConceptResource(ctx context.Context, req LinkConceptResourceRequestObject) (LinkConceptResourceResponseObject, error) {
-	if _, err := s.q.GetConcept(ctx, req.Id); err != nil {
-		return nil, notFoundIfNoRows(err, "concept")
+	if _, err := s.concept(ctx, req.Id); err != nil {
+		return nil, err
 	}
-	res, err := s.q.GetResource(ctx, req.Body.ResourceId)
+	res, err := s.q.GetResource(ctx, store.GetResourceParams{UserID: uid(ctx), ID: req.Body.ResourceId})
 	if err != nil {
 		return nil, notFoundIfNoRows(err, "resource")
 	}
@@ -257,7 +274,7 @@ func (s *Server) LinkConceptResource(ctx context.Context, req LinkConceptResourc
 		primary = *req.Body.IsPrimary
 	}
 	cr, err := s.q.UpsertConceptResource(ctx, store.UpsertConceptResourceParams{
-		ConceptID: req.Id, ResourceID: res.ID, Segment: req.Body.Segment,
+		UserID: uid(ctx), ConceptID: req.Id, ResourceID: res.ID, Segment: req.Body.Segment,
 		Minutes: int32Ptr(req.Body.Minutes), IsPrimary: primary,
 	})
 	if err != nil {
@@ -270,7 +287,7 @@ func (s *Server) LinkConceptResource(ctx context.Context, req LinkConceptResourc
 }
 
 func (s *Server) UnlinkConceptResource(ctx context.Context, req UnlinkConceptResourceRequestObject) (UnlinkConceptResourceResponseObject, error) {
-	n, err := s.q.DeleteConceptResource(ctx, store.DeleteConceptResourceParams{ConceptID: req.Id, ResourceID: req.ResourceId})
+	n, err := s.q.DeleteConceptResource(ctx, store.DeleteConceptResourceParams{UserID: uid(ctx), ConceptID: req.Id, ResourceID: req.ResourceId})
 	if err := mustAffect(n, err, "concept resource link"); err != nil {
 		return nil, err
 	}

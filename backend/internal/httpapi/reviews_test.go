@@ -26,8 +26,8 @@ func createLeveledQuestion(t *testing.T, conceptID int64, level, status string) 
 
 func setMastery(t *testing.T, conceptID int64, stage, due string) {
 	t.Helper()
-	exec(t, `INSERT INTO concept_mastery (concept_id, stage, due, reps, stability, difficulty, fsrs_state, last_review)
-	         VALUES ($1, $2, now() + $3::interval, 1, 1, 5, 2, now() - interval '1 day')`, conceptID, stage, due)
+	exec(t, `INSERT INTO concept_mastery (user_id, concept_id, stage, due, reps, stability, difficulty, fsrs_state, last_review)
+	         VALUES ('local', $1, $2, now() + $3::interval, 1, 1, 5, 2, now() - interval '1 day')`, conceptID, stage, due)
 }
 
 func reviewQueue(t *testing.T) api.ReviewQueue {

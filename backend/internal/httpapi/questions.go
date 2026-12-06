@@ -8,7 +8,7 @@ import (
 )
 
 func (s *Server) ListQuestions(ctx context.Context, req ListQuestionsRequestObject) (ListQuestionsResponseObject, error) {
-	rows, err := s.q.ListQuestions(ctx, store.ListQuestionsParams{Status: strPtr(req.Params.Status)})
+	rows, err := s.q.ListQuestions(ctx, store.ListQuestionsParams{UserID: uid(ctx), Status: strPtr(req.Params.Status)})
 	if err != nil {
 		return nil, err
 	}
@@ -20,7 +20,7 @@ func (s *Server) ListQuestions(ctx context.Context, req ListQuestionsRequestObje
 }
 
 func (s *Server) ListConceptQuestions(ctx context.Context, req ListConceptQuestionsRequestObject) (ListConceptQuestionsResponseObject, error) {
-	rows, err := s.q.ListQuestions(ctx, store.ListQuestionsParams{ConceptID: &req.Id, Status: strPtr(req.Params.Status)})
+	rows, err := s.q.ListQuestions(ctx, store.ListQuestionsParams{UserID: uid(ctx), ConceptID: &req.Id, Status: strPtr(req.Params.Status)})
 	if err != nil {
 		return nil, err
 	}
@@ -37,15 +37,15 @@ func (s *Server) CreateConceptQuestion(ctx context.Context, req CreateConceptQue
 	if err := validateChoices(b.Format, b.Options, b.CorrectOptions); err != nil {
 		return nil, err
 	}
-	if _, err := s.q.GetConcept(ctx, req.Id); err != nil {
-		return nil, notFoundIfNoRows(err, "concept")
+	if _, err := s.concept(ctx, req.Id); err != nil {
+		return nil, err
 	}
 	opts, err := json.Marshal(b.Options)
 	if err != nil {
 		return nil, err
 	}
 	q, err := s.q.CreateQuestion(ctx, store.CreateQuestionParams{
-		ConceptID: req.Id, Level: string(b.Level), Format: string(b.Format), Prompt: b.Prompt,
+		UserID: uid(ctx), ConceptID: req.Id, Level: string(b.Level), Format: string(b.Format), Prompt: b.Prompt,
 		Options: opts, CorrectOptions: int32s(b.CorrectOptions), Explanation: b.Explanation,
 		Origin: string(OriginUser), Status: string(QuestionStatusActive),
 	})
@@ -62,8 +62,9 @@ func (s *Server) CreateConceptQuestion(ctx context.Context, req CreateConceptQue
 func (s *Server) UpdateQuestion(ctx context.Context, req UpdateQuestionRequestObject) (UpdateQuestionResponseObject, error) {
 	b := req.Body
 	var updated store.Question
+	user := uid(ctx)
 	err := s.tx(ctx, func(q *store.Queries) error {
-		cur, err := q.GetQuestion(ctx, req.Id)
+		cur, err := q.GetQuestion(ctx, store.GetQuestionParams{UserID: user, ID: req.Id})
 		if err != nil {
 			return notFoundIfNoRows(err, "question")
 		}
@@ -83,7 +84,7 @@ func (s *Server) UpdateQuestion(ctx context.Context, req UpdateQuestionRequestOb
 			return err
 		}
 
-		p := store.UpdateQuestionParams{ID: req.Id, Status: strPtr(b.Status), Level: strPtr(b.Level), Prompt: b.Prompt}
+		p := store.UpdateQuestionParams{UserID: user, ID: req.Id, Status: strPtr(b.Status), Level: strPtr(b.Level), Prompt: b.Prompt}
 		if b.Options != nil {
 			if p.Options, err = json.Marshal(*b.Options); err != nil {
 				return err
@@ -107,7 +108,7 @@ func (s *Server) UpdateQuestion(ctx context.Context, req UpdateQuestionRequestOb
 }
 
 func (s *Server) DeleteQuestion(ctx context.Context, req DeleteQuestionRequestObject) (DeleteQuestionResponseObject, error) {
-	n, err := s.q.DeleteQuestion(ctx, req.Id)
+	n, err := s.q.DeleteQuestion(ctx, store.DeleteQuestionParams{UserID: uid(ctx), ID: req.Id})
 	if err := mustAffect(n, err, "question"); err != nil {
 		return nil, err
 	}

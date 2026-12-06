@@ -11,18 +11,23 @@ import (
 )
 
 const openReviewSession = `-- name: OpenReviewSession :one
-SELECT s.id, s.mode, s.category, s.minutes, s.concept_id, s.resource_id, s.area_id, s.started_at, s.completed_at FROM study_sessions s
-WHERE s.mode = 'review' AND s.completed_at IS NULL
+SELECT s.id, s.mode, s.category, s.minutes, s.concept_id, s.resource_id, s.area_id, s.started_at, s.completed_at, s.user_id FROM study_sessions s
+WHERE s.user_id = $1 AND s.mode = 'review' AND s.completed_at IS NULL
   AND GREATEST(s.started_at, (SELECT max(a.created_at) FROM attempts a WHERE a.session_id = s.id))
-      > $1::timestamptz
+      > $2::timestamptz
 ORDER BY s.started_at DESC
 LIMIT 1
 `
 
+type OpenReviewSessionParams struct {
+	UserID      string
+	ActiveSince time.Time
+}
+
 // OpenReviewSession: the latest unfinished review session with activity
 // (its start or its last answer) after active_since, to resume it.
-func (q *Queries) OpenReviewSession(ctx context.Context, activeSince time.Time) (StudySession, error) {
-	row := q.db.QueryRow(ctx, openReviewSession, activeSince)
+func (q *Queries) OpenReviewSession(ctx context.Context, arg OpenReviewSessionParams) (StudySession, error) {
+	row := q.db.QueryRow(ctx, openReviewSession, arg.UserID, arg.ActiveSince)
 	var i StudySession
 	err := row.Scan(
 		&i.ID,
@@ -34,28 +39,31 @@ func (q *Queries) OpenReviewSession(ctx context.Context, activeSince time.Time) 
 		&i.AreaID,
 		&i.StartedAt,
 		&i.CompletedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const reviewQuestions = `-- name: ReviewQuestions :many
-SELECT DISTINCT ON (q.concept_id) q.id, q.concept_id, q.level, q.format, q.prompt, q.options, q.correct_options, q.explanation, q.reference_answer, q.rubric, q.origin, q.status, q.created_at
+SELECT DISTINCT ON (q.concept_id) q.id, q.concept_id, q.level, q.format, q.prompt, q.options, q.correct_options, q.explanation, q.reference_answer, q.rubric, q.origin, q.status, q.created_at, q.user_id
 FROM concept_mastery m
 JOIN questions q ON q.concept_id = m.concept_id
-WHERE m.stage <> 'done' AND m.due <= $1::timestamptz
+WHERE m.user_id = $1 AND m.stage <> 'done' AND m.due <= $2::timestamptz
   AND q.status = 'active' AND q.format IN ('single', 'multi')
   AND NOT EXISTS (
     SELECT 1 FROM attempts a JOIN questions aq ON aq.id = a.question_id
-    WHERE a.session_id = $2::bigint AND aq.concept_id = m.concept_id
+    WHERE a.session_id = $3::bigint AND aq.concept_id = m.concept_id
   )
 ORDER BY q.concept_id,
          (q.level = CASE m.stage WHEN 'learning' THEN 'recall' WHEN 'firm' THEN 'tradeoff' ELSE 'scenario' END) DESC,
-         md5($2::bigint::text || ':' || q.id::text)
+         md5($4 || ':' || q.id::text)
 `
 
 type ReviewQuestionsParams struct {
-	Now       time.Time
-	SessionID int64
+	UserID                 string
+	Now                    time.Time
+	SessionID              int64
+	SessionIdpgCatalogint8 string
 }
 
 // ReviewQuestions: one active select question per due concept not yet
@@ -64,7 +72,12 @@ type ReviewQuestionsParams struct {
 // question matches. The tie-break is stable within a session, so reloading
 // the queue returns the same questions.
 func (q *Queries) ReviewQuestions(ctx context.Context, arg ReviewQuestionsParams) ([]Question, error) {
-	rows, err := q.db.Query(ctx, reviewQuestions, arg.Now, arg.SessionID)
+	rows, err := q.db.Query(ctx, reviewQuestions,
+		arg.UserID,
+		arg.Now,
+		arg.SessionID,
+		arg.SessionIdpgCatalogint8,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -86,6 +99,7 @@ func (q *Queries) ReviewQuestions(ctx context.Context, arg ReviewQuestionsParams
 			&i.Origin,
 			&i.Status,
 			&i.CreatedAt,
+			&i.UserID,
 		); err != nil {
 			return nil, err
 		}

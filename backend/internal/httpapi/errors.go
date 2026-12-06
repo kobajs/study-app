@@ -11,21 +11,26 @@ import (
 
 // httpError carries an HTTP status up to ResponseErrorHandlerFunc.
 type httpError struct {
-	status int
-	msg    string
+	status     int
+	msg        string
+	retryAfter int // seconds; sent as Retry-After when set
 }
 
 func (e *httpError) Error() string { return e.msg }
 
-func notFound(what string) error { return &httpError{http.StatusNotFound, what + " not found"} }
+func notFound(what string) error {
+	return &httpError{status: http.StatusNotFound, msg: what + " not found"}
+}
+func forbidden(msg string) error { return &httpError{status: http.StatusForbidden, msg: msg} }
+
 func conflict(format string, a ...any) error {
-	return &httpError{http.StatusConflict, fmt.Sprintf(format, a...)}
+	return &httpError{status: http.StatusConflict, msg: fmt.Sprintf(format, a...)}
 }
 
-func badGateway(msg string) error { return &httpError{http.StatusBadGateway, msg} }
+func badGateway(msg string) error { return &httpError{status: http.StatusBadGateway, msg: msg} }
 
 func badRequest(format string, a ...any) error {
-	return &httpError{http.StatusBadRequest, fmt.Sprintf(format, a...)}
+	return &httpError{status: http.StatusBadRequest, msg: fmt.Sprintf(format, a...)}
 }
 
 // statusFor maps domain and Postgres errors to HTTP statuses.

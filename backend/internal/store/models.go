@@ -6,7 +6,15 @@ package store
 
 import (
 	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
+
+type AiUsage struct {
+	UserID string
+	Day    pgtype.Date
+	Calls  int32
+}
 
 type Area struct {
 	ID        int64
@@ -14,6 +22,7 @@ type Area struct {
 	Name      string
 	Weight    float64
 	CreatedAt time.Time
+	UserID    string
 }
 
 type Attempt struct {
@@ -25,6 +34,7 @@ type Attempt struct {
 	Score      float64
 	FsrsRating int16
 	CreatedAt  time.Time
+	UserID     string
 }
 
 type Concept struct {
@@ -34,6 +44,7 @@ type Concept struct {
 	Description string
 	Provisional bool
 	CreatedAt   time.Time
+	UserID      string
 }
 
 type ConceptEdge struct {
@@ -41,6 +52,7 @@ type ConceptEdge struct {
 	PrereqID  int64
 	Kind      string
 	CreatedAt time.Time
+	UserID    string
 }
 
 type ConceptMastery struct {
@@ -56,6 +68,7 @@ type ConceptMastery struct {
 	LastReview     *time.Time
 	UpdatedAt      time.Time
 	RemainingSteps int32
+	UserID         string
 }
 
 type ConceptResource struct {
@@ -67,6 +80,7 @@ type ConceptResource struct {
 	Progress    string
 	CompletedAt *time.Time
 	CreatedAt   time.Time
+	UserID      string
 }
 
 type ConceptStatus struct {
@@ -89,6 +103,7 @@ type Question struct {
 	Origin          string
 	Status          string
 	CreatedAt       time.Time
+	UserID          string
 }
 
 type Resource struct {
@@ -98,6 +113,7 @@ type Resource struct {
 	Kind      string
 	Minutes   *int32
 	CreatedAt time.Time
+	UserID    string
 }
 
 type Setting struct {
@@ -116,10 +132,20 @@ type StudySession struct {
 	AreaID      *int64
 	StartedAt   time.Time
 	CompletedAt *time.Time
+	UserID      string
 }
 
 type Track struct {
 	ID        int64
 	Name      string
+	CreatedAt time.Time
+	UserID    string
+}
+
+type User struct {
+	ID        string
+	Email     string
+	Role      string
+	Status    string
 	CreatedAt time.Time
 }

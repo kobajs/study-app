@@ -34,7 +34,7 @@ func answer(t *testing.T, questionID, sessionID int64, ctx string, selected ...i
 func reviewSession(t *testing.T) int64 {
 	t.Helper()
 	var id int64
-	if err := tdb.Pool.QueryRow(context.Background(), `INSERT INTO study_sessions (mode) VALUES ('review') RETURNING id`).Scan(&id); err != nil {
+	if err := tdb.Pool.QueryRow(context.Background(), `INSERT INTO study_sessions (user_id, mode) VALUES ('local', 'review') RETURNING id`).Scan(&id); err != nil {
 		t.Fatal(err)
 	}
 	return id

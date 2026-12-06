@@ -147,7 +147,9 @@ func directURL(pooled, direct string) (string, error) {
 }
 
 // authOption turns on Neon Auth when NEON_AUTH_BASE_URL is set: every route
-// but /health then needs a JWT for the verified address AUTH_EMAIL. Running without
+// but /health then needs a JWT for a Google-verified address, and only active
+// users get past GET /me. The address in AUTH_EMAIL becomes the admin on its
+// first sign-in; everyone else waits for the admin to activate them. Running without
 // auth must be explicit (AUTH_DISABLED=true, set by `make dev`), so a missing
 // variable in production fails the start instead of opening the API.
 func authOption(ctx context.Context) (httpapi.Option, error) {
@@ -159,11 +161,15 @@ func authOption(ctx context.Context) (httpapi.Option, error) {
 		}
 		return nil, errors.New("NEON_AUTH_BASE_URL is required (or AUTH_DISABLED=true for local development)")
 	}
-	v, err := auth.New(ctx, base, os.Getenv("NEON_AUTH_JWKS_URL"), os.Getenv("AUTH_EMAIL"))
+	admin := strings.TrimSpace(os.Getenv("AUTH_EMAIL"))
+	if admin == "" {
+		return nil, errors.New("AUTH_EMAIL is required with NEON_AUTH_BASE_URL (the admin's address)")
+	}
+	v, err := auth.New(ctx, base, os.Getenv("NEON_AUTH_JWKS_URL"))
 	if err != nil {
 		return nil, err
 	}
-	return httpapi.WithAuth(v.Verify), nil
+	return httpapi.WithAuth(v.Verify, admin), nil
 }
 
 // newGenerator picks the AI provider from AI_PROVIDER:

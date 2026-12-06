@@ -27,8 +27,9 @@ func (s *Server) CreateAttempt(ctx context.Context, req CreateAttemptRequestObje
 		question Question
 		correct  bool
 	)
+	user := uid(ctx)
 	err = s.tx(ctx, func(q *store.Queries) error {
-		row, err := q.GetQuestion(ctx, b.QuestionId)
+		row, err := q.GetQuestion(ctx, store.GetQuestionParams{UserID: user, ID: b.QuestionId})
 		if err != nil {
 			return notFoundIfNoRows(err, "question")
 		}
@@ -40,14 +41,14 @@ func (s *Server) CreateAttempt(ctx context.Context, req CreateAttemptRequestObje
 		}
 		// Locking the session serializes answers to it, so the "one answer
 		// per concept" check below cannot race with a concurrent attempt.
-		session, err := q.LockSession(ctx, b.SessionId)
+		session, err := q.LockSession(ctx, store.LockSessionParams{UserID: user, ID: b.SessionId})
 		if err != nil {
 			return notFoundIfNoRows(err, "session")
 		}
 		if err := checkSessionContext(session, b.Context, question.ConceptId); err != nil {
 			return err
 		}
-		answered, err := q.ConceptAnsweredInSession(ctx, store.ConceptAnsweredInSessionParams{SessionID: &session.ID, ConceptID: question.ConceptId})
+		answered, err := q.ConceptAnsweredInSession(ctx, store.ConceptAnsweredInSessionParams{UserID: user, SessionID: &session.ID, ConceptID: question.ConceptId})
 		if err != nil {
 			return err
 		}
@@ -69,13 +70,13 @@ func (s *Server) CreateAttempt(ctx context.Context, req CreateAttemptRequestObje
 			return err
 		}
 		attempt, err = q.CreateAttempt(ctx, store.CreateAttemptParams{
-			QuestionID: question.Id, SessionID: &session.ID, Context: string(b.Context),
+			UserID: user, QuestionID: question.Id, SessionID: &session.ID, Context: string(b.Context),
 			Answer: answer, Score: score, FsrsRating: int16(rating),
 		})
 		if err != nil {
 			return err
 		}
-		return s.schedule(ctx, q, sched, b.Context, question.ConceptId, rating, answered)
+		return s.schedule(ctx, q, sched, user, b.Context, question.ConceptId, rating, answered)
 	})
 	if err != nil {
 		return nil, err
@@ -124,8 +125,8 @@ func checkSessionContext(session store.StudySession, ctxKind AttemptContext, con
 //   - review: one FSRS review per answer, only for due concepts.
 //
 // answeredBefore tells whether the session already had an answer for the concept.
-func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.Scheduler, kind AttemptContext, conceptID int64, rating mastery.Rating, answeredBefore bool) error {
-	current, err := q.GetMastery(ctx, conceptID)
+func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.Scheduler, user string, kind AttemptContext, conceptID int64, rating mastery.Rating, answeredBefore bool) error {
+	current, err := q.GetMastery(ctx, store.GetMasteryParams{UserID: user, ConceptID: conceptID})
 	exists := err == nil
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return err
@@ -139,6 +140,7 @@ func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.
 		if err != nil {
 			return err
 		}
+		p.UserID = user
 		_, err = q.UpsertMastery(ctx, p)
 		return err
 	case AttemptContextReview:
@@ -155,6 +157,7 @@ func (s *Server) schedule(ctx context.Context, q *store.Queries, sched *mastery.
 		if err != nil {
 			return err
 		}
+		p.UserID = user
 		_, err = q.UpsertMastery(ctx, p)
 		return err
 	}
