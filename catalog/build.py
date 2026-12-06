@@ -9,6 +9,9 @@ StaffEng, plus official docs.
 
 import json
 import pathlib
+import random
+
+from questions import QUESTIONS
 
 # ---------- resources ----------
 HI = "https://www.hellointerview.com/learn/"
@@ -853,6 +856,40 @@ for item in concepts:
 names = [(x["area"].lower(), x["name"].lower()) for x in concepts]
 assert len(names) == len(set(names)), "duplicate concept"
 
+
+# ---------- review questions (catalog/questions.py) ----------
+def shuffled(q):
+    """Shuffles the options with a fixed seed per prompt, so every run gives the same file."""
+    order = list(range(len(q["options"])))
+    random.Random(q["prompt"]).shuffle(order)
+    out = dict(q, options=[q["options"][i] for i in order],
+               correct_options=sorted(order.index(i) for i in q["correct_options"]))
+    return out
+
+
+by_name = {x["name"]: x for x in concepts}
+assert len(by_name) == len(concepts), "concept names must be unique to key questions by name"
+unknown = sorted(set(QUESTIONS) - set(by_name))
+assert not unknown, f"questions for unknown concepts: {unknown}"
+for item in concepts:
+    qs = QUESTIONS.get(item["name"])
+    assert qs, f"no questions for {item['name']}"
+    assert 2 <= len(qs) <= 3, f"{item['name']} needs 2-3 questions"
+    levels = {q["level"] for q in qs}
+    assert "recall" in levels and levels & {"tradeoff", "scenario"}, f"{item['name']} needs mixed levels"
+    prompts = [q["prompt"].strip().lower() for q in qs]
+    assert len(prompts) == len(set(prompts)), f"duplicate prompt in {item['name']}"
+    for q in qs:
+        n = len(q["options"])
+        assert 3 <= n <= 5 and len({o.lower() for o in q["options"]}) == n, f"bad options: {q['prompt']}"
+        assert q["explanation"], f"no explanation: {q['prompt']}"
+        if len(q["correct_options"]) == 1:
+            # The answer must not stand out as by far the longest option.
+            answer = len(q["options"][q["correct_options"][0]])
+            longest_wrong = max(len(o) for i, o in enumerate(q["options"]) if i not in q["correct_options"])
+            assert answer <= 20 or answer <= 1.25 * longest_wrong, f"answer stands out by length: {q['prompt']}"
+    item["questions"] = [shuffled(q) for q in qs]
+
 out = pathlib.Path(__file__).with_name("interview-prep.json")
 out.write_text(json.dumps({"areas": AREAS, "concepts": concepts}, indent=2, ensure_ascii=False) + "\n")
-print(f"{len(concepts)} concepts in {len(AREAS)} areas -> {out}")
+print(f"{len(concepts)} concepts, {sum(len(x['questions']) for x in concepts)} questions in {len(AREAS)} areas -> {out}")
