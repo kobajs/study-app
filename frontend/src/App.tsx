@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { $api } from './api/client'
+import { SignOutButton } from './auth/AuthGate'
 import { CatalogScreen } from './features/catalog/CatalogScreen'
 import { StudyScreen } from './features/study/StudyScreen'
 
@@ -21,6 +22,7 @@ export default function App() {
         <span className={`status ${health.isSuccess ? 'ok' : 'down'}`}>
           {health.isPending ? '…' : health.isSuccess ? 'API ok' : 'API offline'}
         </span>
+        <SignOutButton />
       </header>
       <main className="app-main">
         {tab === 'catalog' ? <CatalogScreen /> : <StudyScreen />}

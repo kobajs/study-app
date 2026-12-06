@@ -30,6 +30,8 @@ type Server struct {
 	now  func() time.Time
 	rand func() float64
 	ai   ai.Generator
+
+	verify func(authorization string) error
 }
 
 var _ StrictServerInterface = (*Server)(nil)
@@ -54,7 +56,8 @@ func NewServer(pool *pgxpool.Pool, opts ...Option) *Server {
 	return s
 }
 
-// Handler mounts the router at /api/v1, with request validation from the OpenAPI spec.
+// Handler mounts the router at /api/v1, with request validation from the
+// OpenAPI spec and, with WithAuth, the bearer-token check.
 func (s *Server) Handler() (http.Handler, error) {
 	strict := NewStrictHandlerWithOptions(s, nil, StrictHTTPServerOptions{
 		RequestErrorHandlerFunc: func(w http.ResponseWriter, r *http.Request, err error) {
@@ -92,7 +95,7 @@ func (s *Server) Handler() (http.Handler, error) {
 			writeProblem(w, status, message)
 		},
 	})
-	return validate(mux), nil
+	return s.requireAuth(spec, validate(mux))
 }
 
 func (s *Server) GetHealth(ctx context.Context, _ GetHealthRequestObject) (GetHealthResponseObject, error) {

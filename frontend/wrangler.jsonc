@@ -1,0 +1,14 @@
+// Cloudflare Workers Builds config for the frontend (a static Vite PWA).
+// The build runs `npm run build` in frontend/, then `wrangler deploy` on the
+// production branch and `wrangler preview` on other branches, which needs the
+// `previews` block below (it may stay empty).
+{
+  "name": "study-app",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Client-side app: unknown paths (e.g. the OAuth return URL) serve index.html.
+    "not_found_handling": "single-page-application"
+  },
+  "previews": {}
+}
