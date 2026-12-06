@@ -43,7 +43,7 @@ html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: no
 .placeholder { color: var(--muted); }
 .tabbar {
   position: sticky; bottom: 0; z-index: 10; background: var(--bg);
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -173,3 +173,23 @@ ul.plain { list-style: none; padding: 0; margin: 0; }
 .row.nowrap { flex-wrap: nowrap; }
 .due { white-space: nowrap; }
 .due-now { color: var(--accent); font-weight: 600; }
+
+/* ---------- study cards ---------- */
+.study-card {
+  display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 12px;
+  padding: 18px; text-align: left; font-weight: 400;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 16px;
+}
+.study-card:not(:disabled):hover { background: var(--hover); }
+.study-card-title { font-size: 1.2rem; font-weight: 700; }
+.study-card-count { grid-row: 1 / span 3; grid-column: 2; align-self: center; font-size: 2.2rem; font-weight: 700; color: var(--accent); }
+.study-card-detail { color: var(--muted); }
+.study-card-note { font-size: 0.85rem; color: #d97706; }
+.resource-choice {
+  width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 12px; text-align: left; font-weight: 400;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: 12px;
+}
+.resource-choice:not(:disabled):hover { background: var(--hover); }
+.resource-choice-title { font-weight: 600; }
+button.secondary { background: var(--hover); color: var(--fg); }

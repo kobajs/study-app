@@ -34,23 +34,18 @@ func (s *Server) PickLesson(ctx context.Context, req PickLessonRequestObject) (P
 		return PickLesson200JSONResponse{Outcome: LessonPickResultOutcomeReviewFirst, ReviewQueueSize: &queueSize}, nil
 	}
 
-	cands, err := s.lessonCandidates(ctx)
+	all, err := s.studyCandidates(ctx)
 	if err != nil {
 		return nil, err
 	}
-	recent, err := s.q.RecentLessonAreas(ctx, int32(len(cfg.RecentAreaPenalties))) //nolint:gosec // a short settings list
+	cands := lesson.ForMode(all, lesson.ModeLearn)
+	recent, err := s.recentAreas(ctx, cfg)
 	if err != nil {
 		return nil, err
 	}
 	lreq := lesson.Request{Category: string(req.Body.Category), Minutes: req.Body.Minutes, RecentAreas: recent}
-	params := lesson.Params{
-		WeightArea: cfg.WeightArea, WeightUnlock: cfg.WeightUnlock, WeightInProgress: cfg.WeightInProgress,
-		WeightRecentArea: cfg.WeightRecentArea, WeightProvisional: cfg.WeightProvisional,
-		RecentAreaPenalties: cfg.RecentAreaPenalties,
-		Temperature:         cfg.PickTemperature, TopK: cfg.PickTopK, TimeSlack: cfg.TimeSlack,
-	}
 
-	picked, ok := lesson.Pick(cands, lreq, params, s.rand)
+	picked, ok := lesson.Pick(cands, lreq, pickParams(cfg), s.rand)
 	if !ok {
 		alts := lesson.Alternatives(cands, lreq, cfg.TimeSlack)
 		if len(alts) > 0 {
@@ -68,42 +63,56 @@ func (s *Server) PickLesson(ctx context.Context, req PickLessonRequestObject) (P
 		return PickLesson200JSONResponse{Outcome: LessonPickResultOutcomeNothing}, nil
 	}
 
+	category := string(req.Body.Category)
+	l, err := s.startLesson(ctx, picked.ConceptID, picked.ResourceID, category, req.Body.Minutes)
+	if err != nil {
+		return nil, err
+	}
+	return PickLesson200JSONResponse{Outcome: LessonPickResultOutcomeLesson, Lesson: &l}, nil
+}
+
+// startLesson opens a lesson session on a concept resource and marks the
+// resource in progress.
+func (s *Server) startLesson(ctx context.Context, conceptID, resourceID int64, category string, minutes *int) (Lesson, error) {
 	var session store.StudySession
-	err = s.tx(ctx, func(q *store.Queries) error {
-		category := string(req.Body.Category)
+	err := s.tx(ctx, func(q *store.Queries) error {
+		concept, err := q.GetConcept(ctx, conceptID)
+		if err != nil {
+			return notFoundIfNoRows(err, "concept")
+		}
 		session, err = q.CreateLessonSession(ctx, store.CreateLessonSessionParams{
-			Category: &category, Minutes: int32Ptr(req.Body.Minutes),
-			ConceptID: &picked.ConceptID, ResourceID: &picked.ResourceID, AreaID: &picked.AreaID,
+			Category: &category, Minutes: int32Ptr(minutes),
+			ConceptID: &conceptID, ResourceID: &resourceID, AreaID: &concept.AreaID,
 		})
 		if err != nil {
 			return err
 		}
 		return q.SetResourceProgress(ctx, store.SetResourceProgressParams{
-			ConceptID: picked.ConceptID, ResourceID: picked.ResourceID, Progress: string(ProgressInProgress),
+			ConceptID: conceptID, ResourceID: resourceID, Progress: string(ProgressInProgress),
 		})
 	})
 	if err != nil {
-		return nil, err
+		return Lesson{}, err
 	}
 
-	concept, err := s.concept(ctx, picked.ConceptID)
+	concept, err := s.concept(ctx, conceptID)
 	if err != nil {
-		return nil, err
+		return Lesson{}, err
 	}
-	cr, err := s.q.GetConceptResource(ctx, store.GetConceptResourceParams{ConceptID: picked.ConceptID, ResourceID: picked.ResourceID})
+	cr, err := s.q.GetConceptResource(ctx, store.GetConceptResourceParams{ConceptID: conceptID, ResourceID: resourceID})
 	if err != nil {
-		return nil, err
+		return Lesson{}, err
 	}
-	l := Lesson{
+	return Lesson{
 		Id: session.ID, Concept: concept,
 		Resource: toConceptResource(store.ListConceptResourcesRow(cr)), StartedAt: session.StartedAt,
-	}
-	return PickLesson200JSONResponse{Outcome: LessonPickResultOutcomeLesson, Lesson: &l}, nil
+	}, nil
 }
 
-// lessonCandidates loads every pickable resource with its unlock value.
-func (s *Server) lessonCandidates(ctx context.Context) ([]lesson.Candidate, error) {
-	rows, err := s.q.LessonCandidates(ctx)
+// studyCandidates loads every primary, unfinished resource of available and
+// learned concepts, with its unlock value.
+func (s *Server) studyCandidates(ctx context.Context) ([]lesson.Candidate, error) {
+	rows, err := s.q.StudyCandidates(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -130,10 +139,25 @@ func (s *Server) lessonCandidates(ctx context.Context) ([]lesson.Candidate, erro
 		out = append(out, lesson.Candidate{
 			ConceptID: r.ConceptID, ResourceID: r.ResourceID, AreaID: r.AreaID, Category: r.Category,
 			Minutes: intPtr(minutes), InProgress: r.Progress == string(ProgressInProgress),
-			Provisional: r.Provisional, AreaWeight: r.AreaWeight, Unlock: unlock,
+			Provisional: r.Provisional, AreaWeight: r.AreaWeight, Unlock: unlock, Stage: r.Stage,
 		})
 	}
 	return out, nil
+}
+
+// recentAreas returns the areas of the latest completed lessons, as many as
+// there are recent-area penalties.
+func (s *Server) recentAreas(ctx context.Context, cfg settings.Settings) ([]int64, error) {
+	return s.q.RecentLessonAreas(ctx, int32(len(cfg.RecentAreaPenalties))) //nolint:gosec // a short settings list
+}
+
+func pickParams(cfg settings.Settings) lesson.Params {
+	return lesson.Params{
+		WeightArea: cfg.WeightArea, WeightUnlock: cfg.WeightUnlock, WeightInProgress: cfg.WeightInProgress,
+		WeightRecentArea: cfg.WeightRecentArea, WeightProvisional: cfg.WeightProvisional,
+		RecentAreaPenalties: cfg.RecentAreaPenalties,
+		Temperature:         cfg.PickTemperature, TopK: cfg.PickTopK, TimeSlack: cfg.TimeSlack,
+	}
 }
 
 func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestObject) (CompleteLessonResponseObject, error) {
@@ -142,6 +166,7 @@ func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestOb
 		return nil, err
 	}
 	var questions []store.Question
+	var followUp bool
 	err = s.tx(ctx, func(q *store.Queries) error {
 		session, err := q.GetSession(ctx, req.Id)
 		if err != nil {
@@ -164,6 +189,15 @@ func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestOb
 		}); err != nil {
 			return err
 		}
+		// A follow-up lesson (e.g. a practice after the video) on a concept
+		// already in FSRS neither reschedules it nor asks quick questions:
+		// the review queue already tests it.
+		if _, err := q.GetMastery(ctx, conceptID); err == nil {
+			followUp = true
+			return nil
+		} else if !errors.Is(err, pgx.ErrNoRows) {
+			return err
+		}
 		questions, err = q.PostLessonQuestions(ctx, store.PostLessonQuestionsParams{ConceptID: conceptID, Limit: postLessonQuestions})
 		if err != nil {
 			return err
@@ -176,7 +210,7 @@ func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestOb
 	if err != nil {
 		return nil, err
 	}
-	out := CompleteLesson200JSONResponse{SessionId: req.Id, Questions: make([]QuestionPublic, 0, len(questions))}
+	out := CompleteLesson200JSONResponse{SessionId: req.Id, FollowUp: &followUp, Questions: make([]QuestionPublic, 0, len(questions))}
 	for _, q := range questions {
 		pub, err := toQuestionPublic(q)
 		if err != nil {

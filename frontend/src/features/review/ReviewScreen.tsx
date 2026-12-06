@@ -11,9 +11,16 @@ type Step =
   | { kind: 'quiz'; queue: Schema<'ReviewQueue'> }
   | { kind: 'finished'; results: Schema<'AttemptResult'>[] }
 
-export function ReviewScreen() {
+/** Opened from the Review card: starts right away when something is due. */
+export function ReviewScreen({ onExit }: { onExit: () => void }) {
   const [step, setStep] = useState<Step>({ kind: 'start' })
   const queue = $api.useQuery('get', '/reviews/queue', {}, { enabled: step.kind === 'start' })
+  const items = queue.data?.items ?? []
+
+  // Fresh data only (not a cached queue), so answered concepts are not asked again.
+  const ready = step.kind === 'start' && !queue.isFetching && queue.data && items.length > 0
+  // Adjusting state during render (not in an effect) starts the quiz without a flash.
+  if (ready && queue.data) setStep({ kind: 'quiz', queue: queue.data })
 
   if (step.kind === 'quiz') {
     return (
@@ -48,32 +55,27 @@ export function ReviewScreen() {
             </ul>
           )}
         </div>
-        <button onClick={() => setStep({ kind: 'start' })}>Back</button>
+        <button onClick={onExit}>Back to Study</button>
       </div>
     )
   }
 
-  const items = queue.data?.items ?? []
   return (
     <div className="stack">
       <h2>Review</h2>
-      {queue.isPending ? (
+      {queue.isFetching || ready ? (
         <p className="muted">Loading…</p>
-      ) : items.length === 0 ? (
-        <div className="card">
-          <p>All caught up. Nothing is due for review right now.</p>
-        </div>
       ) : (
-        <>
+        items.length === 0 &&
+        !queue.error && (
           <div className="card">
-            <p>
-              {items.length} {items.length === 1 ? 'concept is' : 'concepts are'} due. One question each; stop
-              whenever you want.
-            </p>
+            <p>All caught up. Nothing is due for review right now.</p>
           </div>
-          <button onClick={() => queue.data && setStep({ kind: 'quiz', queue: queue.data })}>Start review</button>
-        </>
+        )
       )}
+      <button className="link back" onClick={onExit}>
+        ‹ Back
+      </button>
       <ErrorText error={queue.error} />
     </div>
   )

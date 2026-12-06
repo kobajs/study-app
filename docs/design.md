@@ -8,9 +8,7 @@ Initial areas ("Senior SWE" track): frontend review, backend deep dive, distribu
 The app is generic (any text-based track), not interview-specific. The concept list is built incrementally.
 
 ## 2. Modes (WaniKani-style)
-### Study screen (planned, replaces the Lesson and Review tabs)
-> Status: proposal, not implemented. The rest of §2 and §7 describe the current v0 behavior until this lands.
-
+### Study screen (replaces the Lesson and Review tabs)
 One **Study** tab replaces the separate Lesson and Review tabs. Opening the app shows how much there is to do in each mode before anything is chosen, and the category and time filters move from before the pick to after it.
 
 Three big cards. Every count is a number of **concepts**, because the concept is the unit of picking, FSRS, stages and the frontier. Counting resources would inflate the number (one concept with three links counts three) and change it whenever a link is added, without adding anything to learn.
@@ -25,7 +23,9 @@ Three big cards. Every count is a number of **concepts**, because the concept is
 - **Review gate on the cards:** when the review count is over `review_queue_limit`, the Learn and Practice cards show "Clear reviews first" (e.g. "52 due · lessons paused") and are disabled, instead of the user tapping and getting `review_first`. The server still enforces the gate on pick.
 - **Why a separate Practice card:** practice (Leetcode, system design, a project) is a different situation from video and reading. It is long, hands-on, and done at a desk, while video and reading fill free time. In most concepts the practice comes after a video or reading.
 - **Why learned concepts count for Practice:** finishing a concept's first resource moves it to `learning`, which takes it out of the frontier. If only `available` concepts were candidates, a concept's practice resource could never be picked once its video was done.
-- **Empty states:** Learn with nothing to show suggests Practice or Review when those have items. Nothing anywhere → "Nothing to study right now; next review in …".
+- **Empty states:** an empty card is disabled; when nothing is due, the Review card shows when the next review is ("Next review in 3h").
+- The Review card starts the review quiz right away.
+- The category + time pick (`POST /lessons/pick`, the rest of this section and §7) stays in the API for older cached clients, but the UI no longer uses it.
 
 ### Lesson — new material
 - The user picks the category: `video` (on the train, at the gym), `reading` or `practice` (Leetcode, system design, a project). Available time is optional.
@@ -125,7 +125,7 @@ func Score(c Cand) float64 {
 - When nothing fits in the time: **suggest another category** (decided), rather than offering a larger resource in parts.
 - Future: a "skip" button with a temporary penalty on the rejected candidate.
 
-### 7.1 Concept-first pick (planned, for the Study screen in §2)
+### 7.1 Concept-first pick (the Study screen in §2)
 Same weights, top-K and softmax, but scored **per concept** with no category or time filter. The user chooses the resource after the pick.
 
 ```go
@@ -155,7 +155,8 @@ func PickConcept(mode Mode /* learn | practice */, exclude []ConceptID) (*Concep
 - **Keep the softmax, don't take the top score every time.** Always taking the highest score would show the same concept on every tap until it is finished. Top-K + temperature gives variety. "Something else" adds the concept to `exclude` for the current sitting and draws again, and it is the first version of the skip button above (no penalty stored yet).
 - **Resource choice (Learn):** the pick returns every unfinished primary resource of the concept, each with category and duration (segment minutes, else resource minutes, else unknown). Order: in progress first, then video, reading, practice. Practice is offered too, because a concept can be practice-only. When the concept also has an unfinished video or reading, the practice option is marked "usually after a video or reading". Showing durations replaces the time filter.
 - **Starting:** choosing a resource creates the lesson session and marks the resource `in_progress`, as the current pick does. Nothing is written until the user chooses, so browsing the pick and pressing "Something else" leaves no state behind.
-- **Follow-up lessons** (a concept already in FSRS, e.g. practice after the video): completing one marks the resource done but neither reschedules the concept nor asks post-lesson questions. The review queue already tests it.
+- **Follow-up lessons** (a concept already in FSRS, e.g. practice after the video): completing one marks the resource done but neither reschedules the concept nor asks post-lesson questions (`follow_up: true` in the response). The review queue already tests it.
+- **Starting a lesson** checks the review gate again, and that the resource is a primary, unfinished link of the concept. The concept must be `available`, or already learned (not `done`) when the resource is a practice.
 - The Practice pick uses the same score. The recent-area penalty still applies, so practice keeps interleaving areas.
 
 ## 8. Data model
@@ -192,7 +193,7 @@ Key points:
 | `POST /api/v1/catalog/import?dry_run=` | Bulk import (preview or apply) |
 | `POST /api/v1/catalog/import:parse` | AI turns free text into the import JSON |
 
-Planned for the Study screen (§2, §7.1). These are added alongside the existing routes, so `/api/v1` stays valid for an older cached PWA:
+Study screen (§2, §7.1). These were added alongside the existing routes, so `/api/v1` stays valid for an older cached PWA:
 
 | Route | Purpose |
 |---|---|
