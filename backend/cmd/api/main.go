@@ -107,7 +107,7 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 }
 
 // authOption turns on Neon Auth when NEON_AUTH_BASE_URL is set: every route
-// but /health then needs a JWT whose subject is AUTH_USER_ID. Running without
+// but /health then needs a JWT for the verified address AUTH_EMAIL. Running without
 // auth must be explicit (AUTH_DISABLED=true, set by `make dev`), so a missing
 // variable in production fails the start instead of opening the API.
 func authOption(ctx context.Context) (httpapi.Option, error) {
@@ -119,11 +119,7 @@ func authOption(ctx context.Context) (httpapi.Option, error) {
 		}
 		return nil, errors.New("NEON_AUTH_BASE_URL is required (or AUTH_DISABLED=true for local development)")
 	}
-	userID := os.Getenv("AUTH_USER_ID")
-	if userID == "" {
-		slog.Warn("AUTH_USER_ID is empty: every account is refused, and the 403 names the account's ID")
-	}
-	v, err := auth.New(ctx, base, os.Getenv("NEON_AUTH_JWKS_URL"), userID)
+	v, err := auth.New(ctx, base, os.Getenv("NEON_AUTH_JWKS_URL"), os.Getenv("AUTH_EMAIL"))
 	if err != nil {
 		return nil, err
 	}

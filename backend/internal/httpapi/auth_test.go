@@ -19,7 +19,7 @@ func TestAuth(t *testing.T) {
 		case "Bearer owner":
 			return nil
 		case "Bearer stranger":
-			return &auth.ForbiddenError{UserID: "stranger-id"}
+			return &auth.ForbiddenError{Email: "stranger@gmail.com"}
 		default:
 			return auth.ErrUnauthenticated
 		}
@@ -58,8 +58,8 @@ func TestAuth(t *testing.T) {
 	if status, _, _ := get("/areas", "Bearer expired"); status != http.StatusUnauthorized {
 		t.Errorf("areas with a bad token: %d, want 401", status)
 	}
-	if status, msg, _ := get("/areas", "Bearer stranger"); status != http.StatusForbidden || msg != "account stranger-id is not allowed to use this app" {
-		t.Errorf("areas as another account: %d %q, want 403 naming the account", status, msg)
+	if status, msg, _ := get("/areas", "Bearer stranger"); status != http.StatusForbidden || msg != "stranger@gmail.com is not allowed to use this app" {
+		t.Errorf("areas as another account: %d %q, want 403 naming the address", status, msg)
 	}
 	if status, _, _ := get("/areas", "Bearer owner"); status != http.StatusOK {
 		t.Errorf("areas as owner: %d, want 200", status)

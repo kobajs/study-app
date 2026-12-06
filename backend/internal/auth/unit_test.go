@@ -13,7 +13,7 @@ import (
 const (
 	baseURL = "https://ep-test.neonauth.example.com/neondb/auth"
 	origin  = "https://ep-test.neonauth.example.com"
-	owner   = "user-owner"
+	owner   = "owner@gmail.com"
 )
 
 func newVerifier(t *testing.T) (*Verifier, ed25519.PrivateKey) {
@@ -29,21 +29,25 @@ func newVerifier(t *testing.T) (*Verifier, ed25519.PrivateKey) {
 	return v, priv
 }
 
-func sign(t *testing.T, key ed25519.PrivateKey, claims jwt.RegisteredClaims) string {
+func sign(t *testing.T, key ed25519.PrivateKey, c claims) string {
 	t.Helper()
-	s, err := jwt.NewWithClaims(jwt.SigningMethodEdDSA, claims).SignedString(key)
+	s, err := jwt.NewWithClaims(jwt.SigningMethodEdDSA, c).SignedString(key)
 	if err != nil {
 		t.Fatal(err)
 	}
 	return "Bearer " + s
 }
 
-func valid(sub string) jwt.RegisteredClaims {
-	return jwt.RegisteredClaims{
-		Subject:   sub,
-		Issuer:    origin,
-		Audience:  jwt.ClaimStrings{origin},
-		ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
+func valid(email string) claims {
+	return claims{
+		RegisteredClaims: jwt.RegisteredClaims{
+			Subject:   "user-1",
+			Issuer:    origin,
+			Audience:  jwt.ClaimStrings{origin},
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(15 * time.Minute)),
+		},
+		Email:         email,
+		EmailVerified: true,
 	}
 }
 
@@ -59,6 +63,8 @@ func TestVerify(t *testing.T) {
 	wrongAudience.Audience = jwt.ClaimStrings{"https://evil.example.com"}
 	noExpiry := valid(owner)
 	noExpiry.ExpiresAt = nil
+	noSubject := valid(owner)
+	noSubject.Subject = ""
 
 	unauthenticated := map[string]string{
 		"missing":         "",
@@ -69,7 +75,8 @@ func TestVerify(t *testing.T) {
 		"full-URL issuer": sign(t, key, fullURLIssuer),
 		"wrong audience":  sign(t, key, wrongAudience),
 		"no expiry":       sign(t, key, noExpiry),
-		"no subject":      sign(t, key, valid("")),
+		"no subject":      sign(t, key, noSubject),
+		"no email":        sign(t, key, valid("")),
 	}
 	for name, header := range unauthenticated {
 		if err := v.Verify(header); !errors.Is(err, ErrUnauthenticated) {
@@ -77,12 +84,24 @@ func TestVerify(t *testing.T) {
 		}
 	}
 
-	var forbidden *ForbiddenError
-	if err := v.Verify(sign(t, key, valid("someone-else"))); !errors.As(err, &forbidden) || forbidden.UserID != "someone-else" {
-		t.Errorf("other account: got %v, want ForbiddenError", err)
+	unverified := valid(owner)
+	unverified.EmailVerified = false
+	forbidden := map[string]string{
+		"other address":      sign(t, key, valid("someone@gmail.com")),
+		"unverified address": sign(t, key, unverified),
 	}
+	for name, header := range forbidden {
+		var fe *ForbiddenError
+		if err := v.Verify(header); !errors.As(err, &fe) {
+			t.Errorf("%s: got %v, want ForbiddenError", name, err)
+		}
+	}
+
 	if err := v.Verify(sign(t, key, valid(owner))); err != nil {
 		t.Errorf("owner: %v", err)
+	}
+	if err := v.Verify(sign(t, key, valid("Owner@Gmail.com"))); err != nil {
+		t.Errorf("owner with different case: %v", err)
 	}
 }
 
@@ -98,20 +117,11 @@ func TestVerifyHS256Rejected(t *testing.T) {
 	}
 }
 
-func TestNoAllowedUserRejectsEveryone(t *testing.T) {
-	pub, priv, _ := ed25519.GenerateKey(rand.Reader)
-	v, err := NewWithKeyfunc(func(*jwt.Token) (any, error) { return pub, nil }, baseURL, "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var forbidden *ForbiddenError
-	if err := v.Verify(sign(t, priv, valid(owner))); !errors.As(err, &forbidden) {
-		t.Errorf("got %v, want ForbiddenError", err)
-	}
-}
-
-func TestNewWithKeyfuncRejectsRelativeURL(t *testing.T) {
+func TestNewWithKeyfuncValidates(t *testing.T) {
 	if _, err := NewWithKeyfunc(nil, "/neondb/auth", owner); err == nil {
 		t.Error("want error for a relative base URL")
+	}
+	if _, err := NewWithKeyfunc(nil, baseURL, " "); err == nil {
+		t.Error("want error for an empty allowed email")
 	}
 }

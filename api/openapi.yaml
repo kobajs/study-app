@@ -8,8 +8,8 @@ info:
     removing one or changing its meaning requires /api/v2.
 
     Every route except /health needs a Neon Auth JWT
-    (`Authorization: Bearer <token>`) for the one allowed account: 401 when
-    the token is missing or invalid, 403 for any other account. A server
+    (`Authorization: Bearer <token>`) for the one allowed Google account:
+    401 when the token is missing or invalid, 403 for any other account. A server
     started with AUTH_DISABLED=true (local development) skips the check.
 servers:
   - url: /api/v1

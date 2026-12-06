@@ -2,16 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { authErrorMessage } from './messages'
 
 describe('authErrorMessage', () => {
-  it('maps Better Auth codes', () => {
-    expect(authErrorMessage({ code: 'INVALID_EMAIL_OR_PASSWORD', message: 'Invalid email or password', status: 401 })).toBe(
-      'Wrong email or password.',
-    )
-    expect(authErrorMessage({ code: 'USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL' })).toMatch(/already exists/)
-    expect(authErrorMessage({ code: 'PASSWORD_TOO_SHORT' })).toMatch(/too short/)
-  })
-
-  it('reports rate limiting', () => {
+  it('reports rate limiting and a missing provider', () => {
     expect(authErrorMessage({ status: 429, message: 'Too many requests' })).toMatch(/Too many attempts/)
+    expect(authErrorMessage({ code: 'PROVIDER_NOT_FOUND', message: 'Provider not found' })).toMatch(/not enabled/)
   })
 
   it('falls back to the message, then to a generic text', () => {

@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { authClient } from './client'
 import { authErrorMessage } from './messages'
 
@@ -19,69 +19,39 @@ function SessionGate({ client, children }: { client: Client; children: ReactNode
 }
 
 function SignIn({ client }: { client: Client }) {
-  const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
   const [error, setError] = useState<string>()
   const [pending, setPending] = useState(false)
 
-  async function submit(e: FormEvent) {
-    e.preventDefault()
+  async function signIn() {
     setPending(true)
     setError(undefined)
     try {
-      const res =
-        mode === 'sign-in'
-          ? await client.signIn.email({ email, password })
-          : await client.signUp.email({ email, password, name: email.split('@')[0] || email })
-      if (res.error) setError(authErrorMessage(res.error))
+      // Redirects to Google and back here; the session is restored on return.
+      const res = await client.signIn.social({ provider: 'google', callbackURL: window.location.href })
+      if (res.error) {
+        setError(authErrorMessage(res.error))
+        setPending(false)
+      }
     } catch (err) {
       setError(authErrorMessage(err))
-    } finally {
       setPending(false)
     }
   }
 
-  const signUp = mode === 'sign-up'
   return (
     <div className="app auth">
-      <form className="card stack auth-card" onSubmit={submit}>
+      <div className="card stack auth-card">
         <h1>Study</h1>
-        <p className="muted">{signUp ? 'Create your account.' : 'Sign in to continue.'}</p>
-        <label className="stack-label">
-          Email
-          <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        </label>
-        <label className="stack-label">
-          Password
-          <input
-            type="password"
-            autoComplete={signUp ? 'new-password' : 'current-password'}
-            minLength={8}
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </label>
+        <p className="muted">Sign in to continue.</p>
         {error && (
           <p className="error" role="alert">
             {error}
           </p>
         )}
-        <button type="submit" disabled={pending}>
-          {pending ? '…' : signUp ? 'Create account' : 'Sign in'}
+        <button onClick={signIn} disabled={pending}>
+          {pending ? '…' : 'Continue with Google'}
         </button>
-        <button
-          type="button"
-          className="link"
-          onClick={() => {
-            setMode(signUp ? 'sign-in' : 'sign-up')
-            setError(undefined)
-          }}
-        >
-          {signUp ? 'I already have an account' : 'Create an account'}
-        </button>
-      </form>
+      </div>
     </div>
   )
 }
