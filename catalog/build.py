@@ -10,6 +10,7 @@ StaffEng, plus official docs.
 import json
 import pathlib
 import random
+import re
 
 from questions import QUESTIONS
 
@@ -837,6 +838,97 @@ c(P, "Model Context Protocol", "Servers, tools, resources and how clients connec
 c(P, "Evaluating LLM systems", "Eval sets, LLM-as-judge and regression testing prompts.", [
     book("AI Engineering (Chip Huyen)", "ch. 3-4"),
 ], [soft("Structured outputs and tool use")])
+
+
+# ---------- estimated durations ----------
+# Minutes for resources without an explicit duration. Measured times (the minutes argument
+# of video()) always win; everything else is a guess so the Learn card can show a duration.
+# A resource with a segment gets segment_minutes (it is shared across concepts); one
+# without gets minutes for the whole resource.
+MINUTES_BY_TITLE = {
+    "Beyond Cracking the Coding Interview (free chapters)": 120,
+    "Grind 75": 60,
+    "interviewing.io mock interviews": 60,
+    "Drill: a medium task in an unfamiliar open-source repo": 90,
+    "Hello Interview: Story Builder": 45,
+    "Jepsen: Consistency Models": 30,
+    "The Raft Consensus Algorithm": 30,
+    "Google SRE book: Addressing Cascading Failures": 40,
+    "Google SRE book: Monitoring Distributed Systems": 30,
+    "Use The Index, Luke": 60,
+    "PostgreSQL docs: Concurrency Control": 40,
+    "OWASP Top 10": 40,
+    "The Twelve-Factor App": 30,
+    "The Practical Test Pyramid": 45,
+    "web.dev: Learn Accessibility": 90,
+    "TkDodo: Practical React Query": 15,
+    "GreatFrontEnd: Front End System Design Playbook": 30,
+    "GreatFrontEnd: JavaScript coding questions": 45,
+    "StaffEng: Writing engineering strategy": 30,
+    "Anthropic: Building effective agents": 25,
+    "Jake Archibald: In The Loop": 35,
+    "Andrej Karpathy: Intro to Large Language Models": 60,
+    "Staff Engineer (Will Larson)": 120,
+}
+
+
+def count_parts(segment):
+    """Counts the lessons in a segment such as "A + B Parte 1-3": 1 + 3 = 4.
+    A "module: a, b, c" part lists one lesson per item."""
+    total = 0
+    for part in segment.split(" + "):
+        m = re.search(r"(\d+)-(\d+)\s*$", part)
+        if m:
+            total += int(m[2]) - int(m[1]) + 1
+        elif "module:" in part:
+            total += len(part.split(","))
+        else:
+            total += 1
+    return total
+
+
+def estimate_minutes(r):
+    title, kind, seg = r["title"], r["kind"], r.get("segment", "")
+    if title in MINUTES_BY_TITLE:
+        return MINUTES_BY_TITLE[title]
+    if title == "NeetCode 150":
+        return 25 * len(seg.split(":", 1)[1].split(","))  # ~25 min per problem
+    if title.startswith("hub.la: Os 10 LeetCodes"):
+        return 10
+    if title.startswith("hub.la: Estruturas de Dados"):
+        return 15 * count_parts(seg)
+    if title.startswith("hub.la: System Design"):
+        per = 45 if re.search(r"Entrevistas na Prática|Mock", seg) else 20
+        return per * count_parts(seg)
+    if title.startswith("Distributed Systems lecture series"):
+        return 60 * count_parts(seg.split(":")[0].replace("Lectures", "").replace("Lecture", ""))
+    if title == "Designing Data-Intensive Applications":
+        return 40 if "," in seg else 120  # one section vs a whole chapter
+    if title.startswith("System Design Interview Vol."):
+        return 50
+    if seg.startswith("ch. "):  # other books: ~60 min per chapter
+        return 60 * count_parts(seg[4:])
+    if title.startswith("Hello Interview:"):
+        if kind == "practice":
+            # System design: 45 min attempt + reading; AI coding: ~60 min build + review.
+            return 75 if "/system-design/" in r["url"] else 60
+        return 25
+    if title.startswith("GreatFrontEnd:") and kind == "practice":
+        return 60
+    if title.startswith("Azure cloud design patterns:"):
+        return 15
+    if title.startswith(("Cloudflare:", "MDN:", "react.dev:")):
+        return 15
+    if kind == "reading":
+        return 20
+    raise AssertionError(f"no duration estimate for {kind} {title!r}")
+
+
+for item in concepts:
+    for r in item["resources"]:
+        field = "segment_minutes" if r.get("segment") else "minutes"
+        if field not in r:
+            r[field] = estimate_minutes(r)
 
 
 # ---------- one primary resource per kind ----------

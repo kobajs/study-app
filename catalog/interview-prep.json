@@ -53,7 +53,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Arrays & Hashing: Contains Duplicate, Valid Anagram"
+          "segment": "Arrays & Hashing: Contains Duplicate, Valid Anagram",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -122,7 +123,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Arrays & Hashing: Product of Array Except Self, Valid Sudoku, Longest Consecutive Sequence"
+          "segment": "Arrays & Hashing: Product of Array Except Self, Valid Sudoku, Longest Consecutive Sequence",
+          "segment_minutes": 75
         }
       ],
       "questions": [
@@ -184,7 +186,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Arrays & Hashing: Two Sum, Group Anagrams, Top K Frequent Elements, Encode and Decode Strings"
+          "segment": "Arrays & Hashing: Two Sum, Group Anagrams, Top K Frequent Elements, Encode and Decode Strings",
+          "segment_minutes": 100
         }
       ],
       "questions": [
@@ -250,12 +253,14 @@
         {
           "title": "hub.la: Estruturas de Dados e Algoritmos",
           "kind": "video",
-          "segment": "Module 5: Strings"
+          "segment": "Module 5: Strings",
+          "segment_minutes": 15
         },
         {
           "title": "Hello Interview: String Matching & Parsing",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/string-matching"
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/string-matching",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -303,18 +308,21 @@
         {
           "title": "Hello Interview: Two Pointers",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/two-pointers/overview"
+          "url": "https://www.hellointerview.com/learn/code/two-pointers/overview",
+          "minutes": 25
         },
         {
           "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
-          "segment": "Two Pointer (125. Valid Palindrome)"
+          "segment": "Two Pointer (125. Valid Palindrome)",
+          "segment_minutes": 10
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Two Pointers: Valid Palindrome, Two Sum II, 3Sum, Container With Most Water, Trapping Rain Water"
+          "segment": "Two Pointers: Valid Palindrome, Two Sum II, 3Sum, Container With Most Water, Trapping Rain Water",
+          "segment_minutes": 125
         }
       ],
       "questions": [
@@ -366,18 +374,21 @@
         {
           "title": "Hello Interview: Variable Length Sliding Window",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/sliding-window/variable-length"
+          "url": "https://www.hellointerview.com/learn/code/sliding-window/variable-length",
+          "minutes": 25
         },
         {
           "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
-          "segment": "Sliding Window (3. Longest Substring Without Repeating Characters)"
+          "segment": "Sliding Window (3. Longest Substring Without Repeating Characters)",
+          "segment_minutes": 10
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Sliding Window: Best Time to Buy And Sell Stock, Longest Substring Without Repeating Characters, Longest Repeating Character Replacement, Permutation In String, Minimum Window Substring, Sliding Window Maximum"
+          "segment": "Sliding Window: Best Time to Buy And Sell Stock, Longest Substring Without Repeating Characters, Longest Repeating Character Replacement, Permutation In String, Minimum Window Substring, Sliding Window Maximum",
+          "segment_minutes": 150
         }
       ],
       "questions": [
@@ -425,13 +436,15 @@
         {
           "title": "Hello Interview: Binary Search",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/binary-search/overview"
+          "url": "https://www.hellointerview.com/learn/code/binary-search/overview",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Binary Search: Binary Search, Search a 2D Matrix, Koko Eating Bananas, Find Minimum In Rotated Sorted Array, Search In Rotated Sorted Array, Time Based Key Value Store, Median of Two Sorted Arrays"
+          "segment": "Binary Search: Binary Search, Search a 2D Matrix, Koko Eating Bananas, Find Minimum In Rotated Sorted Array, Search In Rotated Sorted Array, Time Based Key Value Store, Median of Two Sorted Arrays",
+          "segment_minutes": 175
         }
       ],
       "questions": [
@@ -485,19 +498,22 @@
         {
           "title": "Hello Interview: Linked List",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/linked-list/overview"
+          "url": "https://www.hellointerview.com/learn/code/linked-list/overview",
+          "minutes": 25
         },
         {
           "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
           "segment": "Linked Lists (21. Merge Two Sorted Lists)",
+          "segment_minutes": 10,
           "is_primary": false
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Linked List: Reverse Linked List, Merge Two Sorted Lists, Reorder List, Remove Nth Node From End of List, Copy List With Random Pointer, Add Two Numbers, Merge K Sorted Lists, Reverse Nodes In K Group"
+          "segment": "Linked List: Reverse Linked List, Merge Two Sorted Lists, Reorder List, Remove Nth Node From End of List, Copy List With Random Pointer, Add Two Numbers, Merge K Sorted Lists, Reverse Nodes In K Group",
+          "segment_minutes": 200
         }
       ],
       "questions": [
@@ -549,13 +565,15 @@
         {
           "title": "Hello Interview: Linked List Cycle",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/linked-list/linked-list-cycle"
+          "url": "https://www.hellointerview.com/learn/code/linked-list/linked-list-cycle",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Linked List: Linked List Cycle, Find The Duplicate Number"
+          "segment": "Linked List: Linked List Cycle, Find The Duplicate Number",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -609,19 +627,22 @@
         {
           "title": "Hello Interview: Stack",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/stack/overview"
+          "url": "https://www.hellointerview.com/learn/code/stack/overview",
+          "minutes": 25
         },
         {
           "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
           "segment": "Stack (155. Min stack)",
+          "segment_minutes": 10,
           "is_primary": false
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Stack: Valid Parentheses, Min Stack, Evaluate Reverse Polish Notation, Generate Parentheses"
+          "segment": "Stack: Valid Parentheses, Min Stack, Evaluate Reverse Polish Notation, Generate Parentheses",
+          "segment_minutes": 100
         }
       ],
       "questions": [
@@ -675,13 +696,15 @@
         {
           "title": "Hello Interview: Monotonic Stack",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/stack/monotonic-stack"
+          "url": "https://www.hellointerview.com/learn/code/stack/monotonic-stack",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Stack: Daily Temperatures, Car Fleet, Largest Rectangle In Histogram"
+          "segment": "Stack: Daily Temperatures, Car Fleet, Largest Rectangle In Histogram",
+          "segment_minutes": 75
         }
       ],
       "questions": [
@@ -736,7 +759,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Sliding Window: Sliding Window Maximum"
+          "segment": "Sliding Window: Sliding Window Maximum",
+          "segment_minutes": 25
         }
       ],
       "questions": [
@@ -784,13 +808,15 @@
         {
           "title": "hub.la: Estruturas de Dados e Algoritmos",
           "kind": "video",
-          "segment": "Module 7: Sorting"
+          "segment": "Module 7: Sorting",
+          "segment_minutes": 15
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Heap / Priority Queue: Kth Largest Element In An Array"
+          "segment": "Heap / Priority Queue: Kth Largest Element In An Array",
+          "segment_minutes": 25
         }
       ],
       "questions": [
@@ -852,24 +878,28 @@
         {
           "title": "hub.la: Estruturas de Dados e Algoritmos",
           "kind": "video",
-          "segment": "Binary Trees | Árvores Binárias + module 9: Binary Trees"
+          "segment": "Binary Trees | Árvores Binárias + module 9: Binary Trees",
+          "segment_minutes": 30
         },
         {
           "title": "Hello Interview: Depth-First Search",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/depth-first-search/introduction"
+          "url": "https://www.hellointerview.com/learn/code/depth-first-search/introduction",
+          "minutes": 25
         },
         {
           "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
           "segment": "Árvores Binárias (104. Maximum Depth of Binary Tree)",
+          "segment_minutes": 10,
           "is_primary": false
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Trees: Invert Binary Tree, Maximum Depth of Binary Tree, Diameter of Binary Tree, Balanced Binary Tree, Same Tree, Subtree of Another Tree, Count Good Nodes In Binary Tree, Binary Tree Maximum Path Sum, Construct Binary Tree From Preorder And Inorder Traversal, Serialize And Deserialize Binary Tree"
+          "segment": "Trees: Invert Binary Tree, Maximum Depth of Binary Tree, Diameter of Binary Tree, Balanced Binary Tree, Same Tree, Subtree of Another Tree, Count Good Nodes In Binary Tree, Binary Tree Maximum Path Sum, Construct Binary Tree From Preorder And Inorder Traversal, Serialize And Deserialize Binary Tree",
+          "segment_minutes": 250
         }
       ],
       "questions": [
@@ -917,13 +947,15 @@
         {
           "title": "Hello Interview: Validate Binary Search Tree",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/depth-first-search/validate-binary-search-tree"
+          "url": "https://www.hellointerview.com/learn/code/depth-first-search/validate-binary-search-tree",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Trees: Lowest Common Ancestor of a Binary Search Tree, Validate Binary Search Tree, Kth Smallest Element In a Bst"
+          "segment": "Trees: Lowest Common Ancestor of a Binary Search Tree, Validate Binary Search Tree, Kth Smallest Element In a Bst",
+          "segment_minutes": 75
         }
       ],
       "questions": [
@@ -975,13 +1007,15 @@
         {
           "title": "Hello Interview: Breadth-First Search",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/breadth-first-search/fundamentals"
+          "url": "https://www.hellointerview.com/learn/code/breadth-first-search/fundamentals",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Trees: Binary Tree Level Order Traversal, Binary Tree Right Side View"
+          "segment": "Trees: Binary Tree Level Order Traversal, Binary Tree Right Side View",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -1035,13 +1069,15 @@
         {
           "title": "Hello Interview: Heap",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/heap/overview"
+          "url": "https://www.hellointerview.com/learn/code/heap/overview",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Heap / Priority Queue: Kth Largest Element In a Stream, Last Stone Weight, K Closest Points to Origin, Task Scheduler, Design Twitter, Find Median From Data Stream"
+          "segment": "Heap / Priority Queue: Kth Largest Element In a Stream, Last Stone Weight, K Closest Points to Origin, Task Scheduler, Design Twitter, Find Median From Data Stream",
+          "segment_minutes": 150
         }
       ],
       "questions": [
@@ -1103,13 +1139,15 @@
         {
           "title": "Hello Interview: Intervals",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/intervals/overview"
+          "url": "https://www.hellointerview.com/learn/code/intervals/overview",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Intervals: Insert Interval, Merge Intervals, Non Overlapping Intervals, Meeting Rooms, Meeting Rooms II, Minimum Interval to Include Each Query"
+          "segment": "Intervals: Insert Interval, Merge Intervals, Non Overlapping Intervals, Meeting Rooms, Meeting Rooms II, Minimum Interval to Include Each Query",
+          "segment_minutes": 150
         }
       ],
       "questions": [
@@ -1162,7 +1200,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Tries: Implement Trie Prefix Tree, Design Add And Search Words Data Structure, Word Search II"
+          "segment": "Tries: Implement Trie Prefix Tree, Design Add And Search Words Data Structure, Word Search II",
+          "segment_minutes": 75
         }
       ],
       "questions": [
@@ -1214,24 +1253,28 @@
         {
           "title": "hub.la: Estruturas de Dados e Algoritmos",
           "kind": "video",
-          "segment": "Grafos + module 10: Grafos"
+          "segment": "Grafos + module 10: Grafos",
+          "segment_minutes": 30
         },
         {
           "title": "Hello Interview: Graphs Overview",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/depth-first-search/graphs-overview"
+          "url": "https://www.hellointerview.com/learn/code/depth-first-search/graphs-overview",
+          "minutes": 25
         },
         {
           "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
           "segment": "Grafos (200. Number of Islands)",
+          "segment_minutes": 10,
           "is_primary": false
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Graphs: Number of Islands, Clone Graph, Max Area of Island, Pacific Atlantic Water Flow, Surrounded Regions"
+          "segment": "Graphs: Number of Islands, Clone Graph, Max Area of Island, Pacific Atlantic Water Flow, Surrounded Regions",
+          "segment_minutes": 125
         }
       ],
       "questions": [
@@ -1283,13 +1326,15 @@
         {
           "title": "Hello Interview: BFS on Graphs",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/breadth-first-search/graphs-overview"
+          "url": "https://www.hellointerview.com/learn/code/breadth-first-search/graphs-overview",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Graphs: Rotting Oranges, Walls And Gates, Word Ladder"
+          "segment": "Graphs: Rotting Oranges, Walls And Gates, Word Ladder",
+          "segment_minutes": 75
         }
       ],
       "questions": [
@@ -1337,13 +1382,15 @@
         {
           "title": "Hello Interview: Topological Sort",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/topological-sort"
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/topological-sort",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Graphs: Course Schedule, Course Schedule II, Alien Dictionary"
+          "segment": "Graphs: Course Schedule, Course Schedule II, Alien Dictionary",
+          "segment_minutes": 75
         }
       ],
       "questions": [
@@ -1392,7 +1439,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Graphs: Redundant Connection, Number of Connected Components In An Undirected Graph, Graph Valid Tree"
+          "segment": "Graphs: Redundant Connection, Number of Connected Components In An Undirected Graph, Graph Valid Tree",
+          "segment_minutes": 75
         }
       ],
       "questions": [
@@ -1444,13 +1492,15 @@
         {
           "title": "Hello Interview: Graph Search & Pathfinding",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/graph-search"
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/graph-search",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Advanced Graphs: Network Delay Time, Swim In Rising Water, Cheapest Flights Within K Stops, Reconstruct Itinerary"
+          "segment": "Advanced Graphs: Network Delay Time, Swim In Rising Water, Cheapest Flights Within K Stops, Reconstruct Itinerary",
+          "segment_minutes": 100
         }
       ],
       "questions": [
@@ -1503,7 +1553,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Advanced Graphs: Min Cost to Connect All Points"
+          "segment": "Advanced Graphs: Min Cost to Connect All Points",
+          "segment_minutes": 25
         }
       ],
       "questions": [
@@ -1551,7 +1602,8 @@
         {
           "title": "Hello Interview: Backtracking",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/code/backtracking/overview"
+          "url": "https://www.hellointerview.com/learn/code/backtracking/overview",
+          "minutes": 25
         },
         {
           "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
@@ -1563,7 +1615,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Backtracking: Subsets, Combination Sum, Permutations, Subsets II, Combination Sum II, Word Search, Palindrome Partitioning, Letter Combinations of a Phone Number, N Queens"
+          "segment": "Backtracking: Subsets, Combination Sum, Permutations, Subsets II, Combination Sum II, Word Search, Palindrome Partitioning, Letter Combinations of a Phone Number, N Queens",
+          "segment_minutes": 225
         }
       ],
       "questions": [
@@ -1611,13 +1664,15 @@
         {
           "title": "Hello Interview: Greedy & Bin Packing",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/greedy-algorithms"
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/greedy-algorithms",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Greedy: Maximum Subarray, Jump Game, Jump Game II, Gas Station, Hand of Straights, Merge Triplets to Form Target Triplet, Partition Labels, Valid Parenthesis String"
+          "segment": "Greedy: Maximum Subarray, Jump Game, Jump Game II, Gas Station, Hand of Straights, Merge Triplets to Form Target Triplet, Partition Labels, Valid Parenthesis String",
+          "segment_minutes": 200
         }
       ],
       "questions": [
@@ -1671,19 +1726,22 @@
         {
           "title": "Hello Interview: Dynamic Programming",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/dynamic-programming"
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/dynamic-programming",
+          "minutes": 25
         },
         {
           "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
           "segment": "Dynamic Programming (198. House robber)",
+          "segment_minutes": 10,
           "is_primary": false
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "1-D Dynamic Programming: Climbing Stairs, Min Cost Climbing Stairs, House Robber, House Robber II, Longest Palindromic Substring, Palindromic Substrings, Decode Ways, Coin Change, Maximum Product Subarray, Word Break, Longest Increasing Subsequence, Partition Equal Subset Sum"
+          "segment": "1-D Dynamic Programming: Climbing Stairs, Min Cost Climbing Stairs, House Robber, House Robber II, Longest Palindromic Substring, Palindromic Substrings, Decode Ways, Coin Change, Maximum Product Subarray, Word Break, Longest Increasing Subsequence, Partition Equal Subset Sum",
+          "segment_minutes": 300
         }
       ],
       "questions": [
@@ -1752,7 +1810,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "2-D Dynamic Programming: Unique Paths, Longest Common Subsequence, Best Time to Buy And Sell Stock With Cooldown, Coin Change II, Target Sum, Interleaving String, Longest Increasing Path In a Matrix, Distinct Subsequences, Edit Distance, Burst Balloons, Regular Expression Matching"
+          "segment": "2-D Dynamic Programming: Unique Paths, Longest Common Subsequence, Best Time to Buy And Sell Stock With Cooldown, Coin Change II, Target Sum, Interleaving String, Longest Increasing Path In a Matrix, Distinct Subsequences, Edit Distance, Burst Balloons, Regular Expression Matching",
+          "segment_minutes": 275
         }
       ],
       "questions": [
@@ -1800,7 +1859,8 @@
         {
           "title": "hub.la: Estruturas de Dados e Algoritmos",
           "kind": "video",
-          "segment": "Module 8: Binários"
+          "segment": "Module 8: Binários",
+          "segment_minutes": 15
         },
         {
           "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
@@ -1813,7 +1873,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Bit Manipulation: Single Number, Number of 1 Bits, Counting Bits, Reverse Bits, Missing Number, Sum of Two Integers, Reverse Integer"
+          "segment": "Bit Manipulation: Single Number, Number of 1 Bits, Counting Bits, Reverse Bits, Missing Number, Sum of Two Integers, Reverse Integer",
+          "segment_minutes": 175
         }
       ],
       "questions": [
@@ -1862,7 +1923,8 @@
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Math & Geometry: Rotate Image, Spiral Matrix, Set Matrix Zeroes, Happy Number, Plus One, Pow(x, n), Multiply Strings, Detect Squares"
+          "segment": "Math & Geometry: Rotate Image, Spiral Matrix, Set Matrix Zeroes, Happy Number, Plus One, Pow(x, n), Multiply Strings, Detect Squares",
+          "segment_minutes": 225
         }
       ],
       "questions": [
@@ -1920,13 +1982,15 @@
         {
           "title": "Hello Interview: Data Structure Design",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/data-structure-design"
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/data-structure-design",
+          "minutes": 25
         },
         {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
-          "segment": "Linked List: LRU Cache"
+          "segment": "Linked List: LRU Cache",
+          "segment_minutes": 25
         }
       ],
       "questions": [
@@ -1980,7 +2044,8 @@
         {
           "title": "Hello Interview: Data Structures for Big Data",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/data-structures-for-big-data"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/data-structures-for-big-data",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -2028,23 +2093,27 @@
         {
           "title": "hub.la: Estruturas de Dados e Algoritmos",
           "kind": "video",
-          "segment": "Module 3: Preparo Para Entrevistas"
+          "segment": "Module 3: Preparo Para Entrevistas",
+          "segment_minutes": 15
         },
         {
           "title": "Beyond Cracking the Coding Interview (free chapters)",
           "kind": "reading",
-          "url": "https://interviewing.io/blog/nine-free-chapters-of-beyond-cracking-the-coding-interview"
+          "url": "https://interviewing.io/blog/nine-free-chapters-of-beyond-cracking-the-coding-interview",
+          "minutes": 120
         },
         {
           "title": "Tech Interview Handbook: Coding interview techniques",
           "kind": "reading",
           "url": "https://www.techinterviewhandbook.org/coding-interview-techniques/",
+          "minutes": 20,
           "is_primary": false
         },
         {
           "title": "Grind 75",
           "kind": "practice",
-          "url": "https://www.techinterviewhandbook.org/grind75"
+          "url": "https://www.techinterviewhandbook.org/grind75",
+          "minutes": 60
         }
       ],
       "questions": [
@@ -2086,18 +2155,21 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 6"
+          "segment": "ch. 6",
+          "segment_minutes": 120
         },
         {
           "title": "Hello Interview: Sharding",
           "kind": "reading",
           "url": "https://www.hellointerview.com/learn/system-design/core-concepts/sharding",
+          "minutes": 25,
           "is_primary": false
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Sharding + Particoes logicas"
+          "segment": "Sharding + Particoes logicas",
+          "segment_minutes": 40
         }
       ],
       "questions": [
@@ -2159,12 +2231,14 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 5"
+          "segment": "ch. 5",
+          "segment_minutes": 120
         },
         {
           "title": "Distributed Systems lecture series (Martin Kleppmann, Cambridge)",
           "kind": "video",
-          "segment": "Lecture 5: Replication"
+          "segment": "Lecture 5: Replication",
+          "segment_minutes": 60
         }
       ],
       "questions": [
@@ -2229,12 +2303,14 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 5, Leaderless Replication"
+          "segment": "ch. 5, Leaderless Replication",
+          "segment_minutes": 40
         },
         {
           "title": "Hello Interview: Cassandra",
           "kind": "reading",
           "url": "https://www.hellointerview.com/learn/system-design/deep-dives/cassandra",
+          "minutes": 25,
           "is_primary": false
         }
       ],
@@ -2283,12 +2359,14 @@
         {
           "title": "Hello Interview: CAP Theorem",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/cap-theorem"
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/cap-theorem",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "teorema de CAP"
+          "segment": "teorema de CAP",
+          "segment_minutes": 20
         }
       ],
       "questions": [
@@ -2344,17 +2422,20 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 7"
+          "segment": "ch. 7",
+          "segment_minutes": 120
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "ACID + BASE"
+          "segment": "ACID + BASE",
+          "segment_minutes": 40
         },
         {
           "title": "PostgreSQL docs: Transaction Isolation",
           "kind": "reading",
           "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+          "minutes": 20,
           "is_primary": false
         }
       ],
@@ -2417,12 +2498,14 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 8"
+          "segment": "ch. 8",
+          "segment_minutes": 120
         },
         {
           "title": "Distributed Systems lecture series (Martin Kleppmann, Cambridge)",
           "kind": "video",
-          "segment": "Lectures 2-3: Models of distributed systems; Time"
+          "segment": "Lectures 2-3: Models of distributed systems; Time",
+          "segment_minutes": 120
         }
       ],
       "questions": [
@@ -2470,17 +2553,20 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 9, Consistency Guarantees + Linearizability"
+          "segment": "ch. 9, Consistency Guarantees + Linearizability",
+          "segment_minutes": 40
         },
         {
           "title": "Distributed Systems lecture series (Martin Kleppmann, Cambridge)",
           "kind": "video",
-          "segment": "Lecture 7: Replica consistency"
+          "segment": "Lecture 7: Replica consistency",
+          "segment_minutes": 60
         },
         {
           "title": "Jepsen: Consistency Models",
           "kind": "reading",
           "url": "https://jepsen.io/consistency",
+          "minutes": 30,
           "is_primary": false
         }
       ],
@@ -2533,23 +2619,27 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 9, Distributed Transactions and Consensus"
+          "segment": "ch. 9, Distributed Transactions and Consensus",
+          "segment_minutes": 40
         },
         {
           "title": "Distributed Systems lecture series (Martin Kleppmann, Cambridge)",
           "kind": "video",
-          "segment": "Lecture 6: Consensus"
+          "segment": "Lecture 6: Consensus",
+          "segment_minutes": 60
         },
         {
           "title": "The Raft Consensus Algorithm",
           "kind": "reading",
           "url": "https://raft.github.io/",
+          "minutes": 30,
           "is_primary": false
         },
         {
           "title": "Hello Interview: ZooKeeper",
           "kind": "reading",
           "url": "https://www.hellointerview.com/learn/system-design/deep-dives/zookeeper",
+          "minutes": 25,
           "is_primary": false
         }
       ],
@@ -2616,7 +2706,8 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 9, Atomic Commit and Two-Phase Commit"
+          "segment": "ch. 9, Atomic Commit and Two-Phase Commit",
+          "segment_minutes": 40
         }
       ],
       "questions": [
@@ -2658,7 +2749,8 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 4"
+          "segment": "ch. 4",
+          "segment_minutes": 120
         }
       ],
       "questions": [
@@ -2700,7 +2792,8 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 3"
+          "segment": "ch. 3",
+          "segment_minutes": 120
         }
       ],
       "questions": [
@@ -2762,12 +2855,14 @@
         {
           "title": "Stripe: Designing robust and predictable APIs with idempotency",
           "kind": "reading",
-          "url": "https://stripe.com/blog/idempotency"
+          "url": "https://stripe.com/blog/idempotency",
+          "minutes": 20
         },
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
           "segment": "ch. 11, Fault Tolerance",
+          "segment_minutes": 40,
           "is_primary": false
         }
       ],
@@ -2816,7 +2911,8 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 10"
+          "segment": "ch. 10",
+          "segment_minutes": 120
         }
       ],
       "questions": [
@@ -2869,12 +2965,14 @@
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
-          "segment": "ch. 11"
+          "segment": "ch. 11",
+          "segment_minutes": 120
         },
         {
           "title": "Hello Interview: Flink",
           "kind": "reading",
           "url": "https://www.hellointerview.com/learn/system-design/deep-dives/flink",
+          "minutes": 25,
           "is_primary": false
         }
       ],
@@ -2917,17 +3015,20 @@
         {
           "title": "Hello Interview: Delivery Framework",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery"
+          "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Preparação Para Entrevistas: Framework de Design + Técnicas de System Design"
+          "segment": "Preparação Para Entrevistas: Framework de Design + Técnicas de System Design",
+          "segment_minutes": 40
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
           "segment": "ch. 3",
+          "segment_minutes": 50,
           "is_primary": false
         }
       ],
@@ -2976,17 +3077,20 @@
         {
           "title": "Hello Interview: Numbers to Know",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/numbers-to-know"
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/numbers-to-know",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Requisitos e Estimativas: requirements, SLA, littles law, estimativas back of envelope"
+          "segment": "Requisitos e Estimativas: requirements, SLA, littles law, estimativas back of envelope",
+          "segment_minutes": 20
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
           "segment": "ch. 2",
+          "segment_minutes": 50,
           "is_primary": false
         }
       ],
@@ -3043,12 +3147,14 @@
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 1"
+          "segment": "ch. 1",
+          "segment_minutes": 50
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Intro: O que é System Design + Client Server; Escalando pra Milhões"
+          "segment": "Intro: O que é System Design + Client Server; Escalando pra Milhões",
+          "segment_minutes": 40
         }
       ],
       "questions": [
@@ -3097,12 +3203,14 @@
         {
           "title": "Hello Interview: API Design",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/api-design"
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/api-design",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Networking: protocolo e APIS + Rest e Restful"
+          "segment": "Networking: protocolo e APIS + Rest e Restful",
+          "segment_minutes": 40
         }
       ],
       "questions": [
@@ -3144,12 +3252,14 @@
         {
           "title": "Hello Interview: Data Modeling",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/data-modeling"
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/data-modeling",
+          "minutes": 25
         },
         {
           "title": "Designing Data-Intensive Applications",
           "kind": "reading",
           "segment": "ch. 2",
+          "segment_minutes": 120,
           "is_primary": false
         }
       ],
@@ -3203,12 +3313,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Introdução a Bancos de Dados + DBs + NoSQL Intro"
+          "segment": "Introdução a Bancos de Dados + DBs + NoSQL Intro",
+          "segment_minutes": 60
         },
         {
           "title": "Hello Interview: PostgreSQL",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/postgres"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/postgres",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -3256,12 +3368,14 @@
         {
           "title": "Hello Interview: Caching",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/caching"
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/caching",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Cache + Estimativas com Cache + Tópicos adicionais sobre Cache"
+          "segment": "Cache + Estimativas com Cache + Tópicos adicionais sobre Cache",
+          "segment_minutes": 60
         }
       ],
       "questions": [
@@ -3323,7 +3437,8 @@
         {
           "title": "Hello Interview: Redis",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/redis"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/redis",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -3386,12 +3501,14 @@
         {
           "title": "Hello Interview: Consistent Hashing",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/consistent-hashing"
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/consistent-hashing",
+          "minutes": 25
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
           "segment": "ch. 5",
+          "segment_minutes": 50,
           "is_primary": false
         }
       ],
@@ -3440,12 +3557,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "load balancer + Load Balancer - Aula avançada"
+          "segment": "load balancer + Load Balancer - Aula avançada",
+          "segment_minutes": 40
         },
         {
           "title": "System Design Primer: Load balancer",
           "kind": "reading",
-          "url": "https://github.com/donnemartin/system-design-primer#load-balancer"
+          "url": "https://github.com/donnemartin/system-design-primer#load-balancer",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -3493,12 +3612,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "API gateway"
+          "segment": "API gateway",
+          "segment_minutes": 20
         },
         {
           "title": "Hello Interview: API Gateway",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/api-gateway"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/api-gateway",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -3550,17 +3671,20 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "rate limit"
+          "segment": "rate limit",
+          "segment_minutes": 20
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 4"
+          "segment": "ch. 4",
+          "segment_minutes": 50
         },
         {
           "title": "Hello Interview: Rate Limiter",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter",
+          "minutes": 75
         }
       ],
       "questions": [
@@ -3608,12 +3732,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "CDN-1 + Mais sobre CDN"
+          "segment": "CDN-1 + Mais sobre CDN",
+          "segment_minutes": 40
         },
         {
           "title": "System Design Primer: Content delivery network",
           "kind": "reading",
-          "url": "https://github.com/donnemartin/system-design-primer#content-delivery-network"
+          "url": "https://github.com/donnemartin/system-design-primer#content-delivery-network",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -3655,17 +3781,20 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Queues module: message queue, Filas e DBs, Tipos de Entregas de Mensagens, Particionamento, Consumidores, Escalando Filas, Limites de Escala, Dead Letter Queue"
+          "segment": "Queues module: message queue, Filas e DBs, Tipos de Entregas de Mensagens, Particionamento, Consumidores, Escalando Filas, Limites de Escala, Dead Letter Queue",
+          "segment_minutes": 160
         },
         {
           "title": "Azure cloud design patterns: Competing Consumers",
           "kind": "reading",
-          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers",
+          "minutes": 15
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
           "kind": "reading",
           "segment": "ch. 4",
+          "segment_minutes": 50,
           "is_primary": false
         }
       ],
@@ -3733,7 +3862,8 @@
         {
           "title": "Hello Interview: Kafka",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/kafka"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/kafka",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -3795,12 +3925,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Event Driven"
+          "segment": "Event Driven",
+          "segment_minutes": 20
         },
         {
           "title": "Azure cloud design patterns: Publisher-Subscriber",
           "kind": "reading",
-          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -3863,12 +3995,14 @@
         {
           "title": "Hello Interview: Real-time Updates",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/patterns/realtime-updates"
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/realtime-updates",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Protocolos Real Time + Gerenciar Estado na Web"
+          "segment": "Protocolos Real Time + Gerenciar Estado na Web",
+          "segment_minutes": 40
         }
       ],
       "questions": [
@@ -3931,12 +4065,14 @@
         {
           "title": "Hello Interview: Dealing with Contention",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention"
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Locks Otimistas e Pessimistas + Locks"
+          "segment": "Locks Otimistas e Pessimistas + Locks",
+          "segment_minutes": 40
         }
       ],
       "questions": [
@@ -4003,17 +4139,20 @@
         {
           "title": "Hello Interview: Multi-step Processes",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/patterns/multi-step-processes"
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/multi-step-processes",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "SAGA"
+          "segment": "SAGA",
+          "segment_minutes": 20
         },
         {
           "title": "Azure cloud design patterns: Saga",
           "kind": "reading",
           "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga",
+          "minutes": 15,
           "is_primary": false
         }
       ],
@@ -4067,12 +4206,14 @@
         {
           "title": "Hello Interview: Scaling Reads",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/patterns/scaling-reads"
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/scaling-reads",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Reads, Writes e Gargalos + Otimizações de Bancos de Dados + Federations"
+          "segment": "Reads, Writes e Gargalos + Otimizações de Bancos de Dados + Federations",
+          "segment_minutes": 60
         }
       ],
       "questions": [
@@ -4121,7 +4262,8 @@
         {
           "title": "Hello Interview: Scaling Writes",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/patterns/scaling-writes"
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/scaling-writes",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -4163,17 +4305,20 @@
         {
           "title": "Hello Interview: Handling Large Blobs",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/patterns/large-blobs"
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/large-blobs",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Blob Store Parte 1-3"
+          "segment": "Blob Store Parte 1-3",
+          "segment_minutes": 60
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
           "kind": "reading",
           "segment": "ch. 9",
+          "segment_minutes": 50,
           "is_primary": false
         }
       ],
@@ -4222,7 +4367,8 @@
         {
           "title": "Hello Interview: Managing Long Running Tasks",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/patterns/long-running-tasks"
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/long-running-tasks",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -4264,12 +4410,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Sequencer"
+          "segment": "Sequencer",
+          "segment_minutes": 20
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 7"
+          "segment": "ch. 7",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -4318,12 +4466,14 @@
         {
           "title": "Hello Interview: Elasticsearch",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/elasticsearch"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/elasticsearch",
+          "minutes": 25
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Elastic Search"
+          "segment": "Elastic Search",
+          "segment_minutes": 20
         }
       ],
       "questions": [
@@ -4365,12 +4515,14 @@
         {
           "title": "Hello Interview: Proximity Search",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/proximity-search"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/proximity-search",
+          "minutes": 25
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
           "kind": "reading",
           "segment": "ch. 1",
+          "segment_minutes": 50,
           "is_primary": false
         }
       ],
@@ -4419,7 +4571,8 @@
         {
           "title": "Hello Interview: Change Data Capture",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/change-data-capture"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/change-data-capture",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -4472,7 +4625,8 @@
         {
           "title": "Hello Interview: DynamoDB",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/dynamodb"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/dynamodb",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -4520,12 +4674,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Event Sourcing + CQRS"
+          "segment": "Event Sourcing + CQRS",
+          "segment_minutes": 40
         },
         {
           "title": "Azure cloud design patterns: CQRS",
           "kind": "reading",
-          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs"
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -4567,7 +4723,8 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Microsserviços e Monolitos - Parte 1-3 + Arquitetura Multi-Tier"
+          "segment": "Microsserviços e Monolitos - Parte 1-3 + Arquitetura Multi-Tier",
+          "segment_minutes": 80
         }
       ],
       "questions": [
@@ -4619,12 +4776,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "BFF + Service Mesh"
+          "segment": "BFF + Service Mesh",
+          "segment_minutes": 40
         },
         {
           "title": "Azure cloud design patterns: Backends for Frontends",
           "kind": "reading",
-          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends"
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -4672,17 +4831,20 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Padrões de Resiliência"
+          "segment": "Padrões de Resiliência",
+          "segment_minutes": 20
         },
         {
           "title": "Azure cloud design patterns: Circuit Breaker",
           "kind": "reading",
-          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker",
+          "minutes": 15
         },
         {
           "title": "Google SRE book: Addressing Cascading Failures",
           "kind": "reading",
           "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+          "minutes": 40,
           "is_primary": false
         }
       ],
@@ -4745,7 +4907,8 @@
         {
           "title": "Azure cloud design patterns: Strangler Fig",
           "kind": "reading",
-          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -4787,7 +4950,8 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Deploys + Deploys - Parte 2"
+          "segment": "Deploys + Deploys - Parte 2",
+          "segment_minutes": 40
         }
       ],
       "questions": [
@@ -4843,12 +5007,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "design anti-patterns + design alto nivel"
+          "segment": "design anti-patterns + design alto nivel",
+          "segment_minutes": 40
         },
         {
           "title": "Azure: Performance antipatterns for cloud applications",
           "kind": "reading",
-          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/"
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -4904,12 +5070,14 @@
         {
           "title": "Hello Interview: Bitly",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 8"
+          "segment": "ch. 8",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -4975,12 +5143,14 @@
         {
           "title": "Hello Interview: Dropbox",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 15"
+          "segment": "ch. 15",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5032,12 +5202,14 @@
         {
           "title": "Hello Interview: Ticketmaster",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 7"
+          "segment": "ch. 7",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5093,12 +5265,14 @@
         {
           "title": "Hello Interview: FB News Feed",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 11"
+          "segment": "ch. 11",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5150,17 +5324,20 @@
         {
           "title": "Hello Interview: WhatsApp",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 12"
+          "segment": "ch. 12",
+          "segment_minutes": 50
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Entrevistas na Prática: Whatsapp Aula 1-4"
+          "segment": "Entrevistas na Prática: Whatsapp Aula 1-4",
+          "segment_minutes": 180
         }
       ],
       "questions": [
@@ -5216,12 +5393,14 @@
         {
           "title": "Hello Interview: YouTube",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 14"
+          "segment": "ch. 14",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5277,12 +5456,14 @@
         {
           "title": "Hello Interview: Uber",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 2"
+          "segment": "ch. 2",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5334,12 +5515,14 @@
         {
           "title": "Hello Interview: Web Crawler",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/web-crawler"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/web-crawler",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 9"
+          "segment": "ch. 9",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5391,12 +5574,14 @@
         {
           "title": "Hello Interview: Ad Click Aggregator",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ad-click-aggregator"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ad-click-aggregator",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 6"
+          "segment": "ch. 6",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5452,12 +5637,14 @@
         {
           "title": "Hello Interview: YouTube Top K",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/top-k"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/top-k",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 10"
+          "segment": "ch. 10",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5509,12 +5696,14 @@
         {
           "title": "Hello Interview: Notification System",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/notification-system"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/notification-system",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 10"
+          "segment": "ch. 10",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5566,12 +5755,14 @@
         {
           "title": "Hello Interview: Payment System",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/payment-system"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/payment-system",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 11"
+          "segment": "ch. 11",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5623,12 +5814,14 @@
         {
           "title": "Hello Interview: Metrics Monitoring",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/metrics-monitoring"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/metrics-monitoring",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 5"
+          "segment": "ch. 5",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5680,12 +5873,14 @@
         {
           "title": "Hello Interview: Distributed Cache",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-cache"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-cache",
+          "minutes": 75
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
           "kind": "reading",
-          "segment": "ch. 6"
+          "segment": "ch. 6",
+          "segment_minutes": 50
         }
       ],
       "questions": [
@@ -5737,7 +5932,8 @@
         {
           "title": "Hello Interview: Job Scheduler",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler",
+          "minutes": 75
         }
       ],
       "questions": [
@@ -5789,7 +5985,8 @@
         {
           "title": "Hello Interview: Google Docs",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/google-docs"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/google-docs",
+          "minutes": 75
         }
       ],
       "questions": [
@@ -5845,7 +6042,8 @@
         {
           "title": "Hello Interview: Flash Sale",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/flash-sale"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/flash-sale",
+          "minutes": 75
         }
       ],
       "questions": [
@@ -5897,7 +6095,8 @@
         {
           "title": "Hello Interview: ChatGPT",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/chatgpt"
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/chatgpt",
+          "minutes": 75
         }
       ],
       "questions": [
@@ -5953,12 +6152,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Bônus: Mock Interviews 1-2 + Entrevistas na Prática: Google Aula 1-3"
+          "segment": "Bônus: Mock Interviews 1-2 + Entrevistas na Prática: Google Aula 1-3",
+          "segment_minutes": 225
         },
         {
           "title": "interviewing.io mock interviews",
           "kind": "practice",
-          "url": "https://interviewing.io/"
+          "url": "https://interviewing.io/",
+          "minutes": 60
         }
       ],
       "questions": [
@@ -6000,12 +6201,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Networking: Introdução de Network + Servers"
+          "segment": "Networking: Introdução de Network + Servers",
+          "segment_minutes": 40
         },
         {
           "title": "Hello Interview: Networking Essentials",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials"
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -6053,12 +6256,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "DNS + Endereço de IP + DNS Routing"
+          "segment": "DNS + Endereço de IP + DNS Routing",
+          "segment_minutes": 60
         },
         {
           "title": "Cloudflare: What is DNS?",
           "kind": "reading",
-          "url": "https://www.cloudflare.com/learning/dns/what-is-dns/"
+          "url": "https://www.cloudflare.com/learning/dns/what-is-dns/",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -6106,12 +6311,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "TCP, UDP e RPC"
+          "segment": "TCP, UDP e RPC",
+          "segment_minutes": 20
         },
         {
           "title": "Hello Interview: Networking Essentials",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials"
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -6159,7 +6366,8 @@
         {
           "title": "Cloudflare: What happens in a TLS handshake?",
           "kind": "reading",
-          "url": "https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/"
+          "url": "https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -6207,12 +6415,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "HTTP"
+          "segment": "HTTP",
+          "segment_minutes": 20
         },
         {
           "title": "MDN: Overview of HTTP",
           "kind": "reading",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -6267,7 +6477,8 @@
         {
           "title": "Cloudflare: What is HTTP/3?",
           "kind": "reading",
-          "url": "https://www.cloudflare.com/learning/performance/what-is-http3/"
+          "url": "https://www.cloudflare.com/learning/performance/what-is-http3/",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -6316,12 +6527,14 @@
         {
           "title": "Use The Index, Luke",
           "kind": "reading",
-          "url": "https://use-the-index-luke.com/"
+          "url": "https://use-the-index-luke.com/",
+          "minutes": 60
         },
         {
           "title": "Hello Interview: Database Indexing",
           "kind": "reading",
           "url": "https://www.hellointerview.com/learn/system-design/core-concepts/db-indexing",
+          "minutes": 25,
           "is_primary": false
         }
       ],
@@ -6384,7 +6597,8 @@
         {
           "title": "PostgreSQL docs: Using EXPLAIN",
           "kind": "reading",
-          "url": "https://www.postgresql.org/docs/current/using-explain.html"
+          "url": "https://www.postgresql.org/docs/current/using-explain.html",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -6433,7 +6647,8 @@
         {
           "title": "PostgreSQL docs: Concurrency Control",
           "kind": "reading",
-          "url": "https://www.postgresql.org/docs/current/mvcc.html"
+          "url": "https://www.postgresql.org/docs/current/mvcc.html",
+          "minutes": 40
         }
       ],
       "questions": [
@@ -6481,7 +6696,8 @@
         {
           "title": "strong_migrations: dangerous operations",
           "kind": "reading",
-          "url": "https://github.com/ankane/strong_migrations"
+          "url": "https://github.com/ankane/strong_migrations",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -6523,7 +6739,8 @@
         {
           "title": "PgBouncer: Features",
           "kind": "reading",
-          "url": "https://www.pgbouncer.org/features.html"
+          "url": "https://www.pgbouncer.org/features.html",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -6572,12 +6789,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Auth: Autenticação e Autorização + Proteção de Dados"
+          "segment": "Auth: Autenticação e Autorização + Proteção de Dados",
+          "segment_minutes": 40
         },
         {
           "title": "OWASP: Session Management Cheat Sheet",
           "kind": "reading",
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -6625,12 +6844,14 @@
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Keycloak, Cognito e Auth0"
+          "segment": "Keycloak, Cognito e Auth0",
+          "segment_minutes": 20
         },
         {
           "title": "OAuth 2.0",
           "kind": "reading",
-          "url": "https://oauth.net/2/"
+          "url": "https://oauth.net/2/",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -6672,7 +6893,8 @@
         {
           "title": "OWASP: Password Storage Cheat Sheet",
           "kind": "reading",
-          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -6721,12 +6943,14 @@
         {
           "title": "OWASP Top 10",
           "kind": "reading",
-          "url": "https://owasp.org/Top10/"
+          "url": "https://owasp.org/Top10/",
+          "minutes": 40
         },
         {
           "title": "hub.la: System Design",
           "kind": "video",
-          "segment": "Redes e Infrasec + WAF"
+          "segment": "Redes e Infrasec + WAF",
+          "segment_minutes": 40
         }
       ],
       "questions": [
@@ -6794,7 +7018,8 @@
         {
           "title": "gRPC: Introduction",
           "kind": "reading",
-          "url": "https://grpc.io/docs/what-is-grpc/introduction/"
+          "url": "https://grpc.io/docs/what-is-grpc/introduction/",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -6836,12 +7061,14 @@
         {
           "title": "Go blog: Pipelines and cancellation",
           "kind": "reading",
-          "url": "https://go.dev/blog/pipelines"
+          "url": "https://go.dev/blog/pipelines",
+          "minutes": 20
         },
         {
           "title": "Concurrency in Go (Katherine Cox-Buday)",
           "kind": "reading",
           "segment": "ch. 3-4",
+          "segment_minutes": 120,
           "is_primary": false
         }
       ],
@@ -6904,7 +7131,8 @@
         {
           "title": "Go blog: Context",
           "kind": "reading",
-          "url": "https://go.dev/blog/context"
+          "url": "https://go.dev/blog/context",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -6946,7 +7174,8 @@
         {
           "title": "The Practical Test Pyramid",
           "kind": "reading",
-          "url": "https://martinfowler.com/articles/practical-test-pyramid.html"
+          "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+          "minutes": 45
         }
       ],
       "questions": [
@@ -6988,12 +7217,14 @@
         {
           "title": "OpenTelemetry: Observability primer",
           "kind": "reading",
-          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/",
+          "minutes": 20
         },
         {
           "title": "Google SRE book: Monitoring Distributed Systems",
           "kind": "reading",
           "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "minutes": 30,
           "is_primary": false
         }
       ],
@@ -7036,7 +7267,8 @@
         {
           "title": "The Twelve-Factor App",
           "kind": "reading",
-          "url": "https://12factor.net/"
+          "url": "https://12factor.net/",
+          "minutes": 30
         }
       ],
       "questions": [
@@ -7086,7 +7318,8 @@
           "title": "Inside look at modern web browser",
           "kind": "reading",
           "url": "https://developer.chrome.com/blog/inside-browser-part3",
-          "segment": "part 3: inner workings of a renderer process"
+          "segment": "part 3: inner workings of a renderer process",
+          "segment_minutes": 20
         }
       ],
       "questions": [
@@ -7128,12 +7361,14 @@
         {
           "title": "MDN: JavaScript execution model",
           "kind": "reading",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model",
+          "minutes": 15
         },
         {
           "title": "Jake Archibald: In The Loop",
           "kind": "video",
-          "url": "https://www.youtube.com/watch?v=cCOL7MC4Pl0"
+          "url": "https://www.youtube.com/watch?v=cCOL7MC4Pl0",
+          "minutes": 35
         }
       ],
       "questions": [
@@ -7175,12 +7410,14 @@
         {
           "title": "MDN: Closures",
           "kind": "reading",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures",
+          "minutes": 15
         },
         {
           "title": "GreatFrontEnd: JavaScript coding questions",
           "kind": "practice",
-          "url": "https://www.greatfrontend.com/questions/javascript"
+          "url": "https://www.greatfrontend.com/questions/javascript",
+          "minutes": 45
         }
       ],
       "questions": [
@@ -7228,7 +7465,8 @@
         {
           "title": "MDN: Using promises",
           "kind": "reading",
-          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7270,7 +7508,8 @@
         {
           "title": "TypeScript Handbook: Narrowing",
           "kind": "reading",
-          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -7312,7 +7551,8 @@
         {
           "title": "Josh Comeau: An Interactive Guide to Flexbox",
           "kind": "reading",
-          "url": "https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/"
+          "url": "https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -7360,7 +7600,8 @@
         {
           "title": "web.dev: Web Vitals",
           "kind": "reading",
-          "url": "https://web.dev/articles/vitals"
+          "url": "https://web.dev/articles/vitals",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -7402,7 +7643,8 @@
         {
           "title": "web.dev: Learn Accessibility",
           "kind": "reading",
-          "url": "https://web.dev/learn/accessibility"
+          "url": "https://web.dev/learn/accessibility",
+          "minutes": 90
         }
       ],
       "questions": [
@@ -7451,7 +7693,8 @@
         {
           "title": "web.dev: Prevent unnecessary network requests with the HTTP Cache",
           "kind": "reading",
-          "url": "https://web.dev/articles/http-cache"
+          "url": "https://web.dev/articles/http-cache",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -7493,7 +7736,8 @@
         {
           "title": "react.dev: Render and Commit",
           "kind": "reading",
-          "url": "https://react.dev/learn/render-and-commit"
+          "url": "https://react.dev/learn/render-and-commit",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7541,7 +7785,8 @@
         {
           "title": "react.dev: Managing State",
           "kind": "reading",
-          "url": "https://react.dev/learn/managing-state"
+          "url": "https://react.dev/learn/managing-state",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7589,7 +7834,8 @@
         {
           "title": "react.dev: You Might Not Need an Effect",
           "kind": "reading",
-          "url": "https://react.dev/learn/you-might-not-need-an-effect"
+          "url": "https://react.dev/learn/you-might-not-need-an-effect",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7637,7 +7883,8 @@
         {
           "title": "react.dev: useMemo",
           "kind": "reading",
-          "url": "https://react.dev/reference/react/useMemo"
+          "url": "https://react.dev/reference/react/useMemo",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7685,7 +7932,8 @@
         {
           "title": "react.dev: Reusing Logic with Custom Hooks",
           "kind": "reading",
-          "url": "https://react.dev/learn/reusing-logic-with-custom-hooks"
+          "url": "https://react.dev/learn/reusing-logic-with-custom-hooks",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7733,7 +7981,8 @@
         {
           "title": "react.dev: Scaling Up with Reducer and Context",
           "kind": "reading",
-          "url": "https://react.dev/learn/scaling-up-with-reducer-and-context"
+          "url": "https://react.dev/learn/scaling-up-with-reducer-and-context",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7781,7 +8030,8 @@
         {
           "title": "TkDodo: Practical React Query",
           "kind": "reading",
-          "url": "https://tkdodo.eu/blog/practical-react-query"
+          "url": "https://tkdodo.eu/blog/practical-react-query",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7829,7 +8079,8 @@
         {
           "title": "react.dev: Suspense",
           "kind": "reading",
-          "url": "https://react.dev/reference/react/Suspense"
+          "url": "https://react.dev/reference/react/Suspense",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7877,7 +8128,8 @@
         {
           "title": "react.dev: Server Components",
           "kind": "reading",
-          "url": "https://react.dev/reference/rsc/server-components"
+          "url": "https://react.dev/reference/rsc/server-components",
+          "minutes": 15
         }
       ],
       "questions": [
@@ -7926,7 +8178,8 @@
         {
           "title": "Testing Library: Guiding Principles",
           "kind": "reading",
-          "url": "https://testing-library.com/docs/guiding-principles"
+          "url": "https://testing-library.com/docs/guiding-principles",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -7978,7 +8231,8 @@
         {
           "title": "GreatFrontEnd: Front End System Design Playbook",
           "kind": "reading",
-          "url": "https://www.greatfrontend.com/front-end-system-design-playbook/framework"
+          "url": "https://www.greatfrontend.com/front-end-system-design-playbook/framework",
+          "minutes": 30
         }
       ],
       "questions": [
@@ -8026,7 +8280,8 @@
         {
           "title": "GreatFrontEnd: News Feed",
           "kind": "practice",
-          "url": "https://www.greatfrontend.com/questions/system-design/news-feed-facebook"
+          "url": "https://www.greatfrontend.com/questions/system-design/news-feed-facebook",
+          "minutes": 60
         }
       ],
       "questions": [
@@ -8074,7 +8329,8 @@
         {
           "title": "GreatFrontEnd: Autocomplete",
           "kind": "practice",
-          "url": "https://www.greatfrontend.com/questions/system-design/autocomplete"
+          "url": "https://www.greatfrontend.com/questions/system-design/autocomplete",
+          "minutes": 60
         }
       ],
       "questions": [
@@ -8122,7 +8378,8 @@
         {
           "title": "GreatFrontEnd: Chat App",
           "kind": "practice",
-          "url": "https://www.greatfrontend.com/questions/system-design/chat-application-messenger"
+          "url": "https://www.greatfrontend.com/questions/system-design/chat-application-messenger",
+          "minutes": 60
         }
       ],
       "questions": [
@@ -8170,7 +8427,8 @@
         {
           "title": "GreatFrontEnd: Google Docs",
           "kind": "practice",
-          "url": "https://www.greatfrontend.com/questions/system-design/collaborative-editor-google-docs"
+          "url": "https://www.greatfrontend.com/questions/system-design/collaborative-editor-google-docs",
+          "minutes": 60
         }
       ],
       "questions": [
@@ -8212,12 +8470,14 @@
         {
           "title": "Hello Interview: AI Coding Interview Formats",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/overview/interview-formats"
+          "url": "https://www.hellointerview.com/learn/ai-coding/overview/interview-formats",
+          "minutes": 25
         },
         {
           "title": "Exponent: Google's AI coding interview",
           "kind": "reading",
           "url": "https://www.tryexponent.com/blog/google-ai-coding-interview",
+          "minutes": 20,
           "is_primary": false
         }
       ],
@@ -8266,12 +8526,14 @@
         {
           "title": "Hello Interview: Codebase Orientation",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/codebase-orientation"
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/codebase-orientation",
+          "minutes": 25
         },
         {
           "title": "Drill: a medium task in an unfamiliar open-source repo",
           "kind": "practice",
-          "segment": "Pick an issue, read the code for 15 minutes before prompting, narrate, write tests"
+          "segment": "Pick an issue, read the code for 15 minutes before prompting, narrate, write tests",
+          "segment_minutes": 90
         }
       ],
       "questions": [
@@ -8319,7 +8581,8 @@
         {
           "title": "Hello Interview: Planning Your Approach",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/planning-your-approach"
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/planning-your-approach",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -8367,12 +8630,14 @@
         {
           "title": "Hello Interview: Driving the AI",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/driving-the-ai"
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/driving-the-ai",
+          "minutes": 25
         },
         {
           "title": "Claude Code docs: Best practices",
           "kind": "reading",
           "url": "https://code.claude.com/docs/en/best-practices",
+          "minutes": 20,
           "is_primary": false
         }
       ],
@@ -8421,7 +8686,8 @@
         {
           "title": "Hello Interview: Verification & Testing",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/verification-and-testing"
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/verification-and-testing",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -8469,7 +8735,8 @@
         {
           "title": "Hello Interview: Communication",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/communication"
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/communication",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -8517,24 +8784,28 @@
         {
           "title": "Hello Interview: Battleship",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/battleship"
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/battleship",
+          "minutes": 60
         },
         {
           "title": "Hello Interview: Connect Four",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/connect-four",
+          "minutes": 60,
           "is_primary": false
         },
         {
           "title": "Hello Interview: Card Game",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/card-game",
+          "minutes": 60,
           "is_primary": false
         },
         {
           "title": "Hello Interview: Nonogram Solver",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/nonogram-solver",
+          "minutes": 60,
           "is_primary": false
         }
       ],
@@ -8583,24 +8854,28 @@
         {
           "title": "Hello Interview: Route Planner",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/route-planner"
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/route-planner",
+          "minutes": 60
         },
         {
           "title": "Hello Interview: Maze Solver",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/maze-solver",
+          "minutes": 60,
           "is_primary": false
         },
         {
           "title": "Hello Interview: Task Scheduler",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/task-scheduler",
+          "minutes": 60,
           "is_primary": false
         },
         {
           "title": "Hello Interview: Friend Recommender",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/friend-recommender",
+          "minutes": 60,
           "is_primary": false
         }
       ],
@@ -8649,30 +8924,35 @@
         {
           "title": "Hello Interview: Spell Checker",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/spell-checker"
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/spell-checker",
+          "minutes": 60
         },
         {
           "title": "Hello Interview: Word Container",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/word-container",
+          "minutes": 60,
           "is_primary": false
         },
         {
           "title": "Hello Interview: Kitchen Orders",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/kitchen-orders",
+          "minutes": 60,
           "is_primary": false
         },
         {
           "title": "Hello Interview: Inventory Packer",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/inventory-packer",
+          "minutes": 60,
           "is_primary": false
         },
         {
           "title": "Hello Interview: Maximize Unique Characters",
           "kind": "practice",
           "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/maximize-unique-chars",
+          "minutes": 60,
           "is_primary": false
         }
       ],
@@ -8715,12 +8995,14 @@
         {
           "title": "Hello Interview: Decode: How Behavioral Interviews Work",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/behavioral/course/decode-how-behavioral-interviews-work"
+          "url": "https://www.hellointerview.com/learn/behavioral/course/decode-how-behavioral-interviews-work",
+          "minutes": 25
         },
         {
           "title": "Tech Interview Handbook: Behavioral interviews",
           "kind": "reading",
           "url": "https://www.techinterviewhandbook.org/behavioral-interview/",
+          "minutes": 20,
           "is_primary": false
         }
       ],
@@ -8769,7 +9051,8 @@
         {
           "title": "Hello Interview: Select: Choosing Responses",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/behavioral/course/select-choosing-responses-strategically"
+          "url": "https://www.hellointerview.com/learn/behavioral/course/select-choosing-responses-strategically",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -8817,7 +9100,8 @@
         {
           "title": "Hello Interview: Deliver: Telling a Good Story",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/behavioral/course/deliver-telling-a-good-story"
+          "url": "https://www.hellointerview.com/learn/behavioral/course/deliver-telling-a-good-story",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -8865,7 +9149,8 @@
         {
           "title": "Hello Interview: Story Builder",
           "kind": "practice",
-          "url": "https://www.hellointerview.com/learn/behavioral/story-builder"
+          "url": "https://www.hellointerview.com/learn/behavioral/story-builder",
+          "minutes": 45
         }
       ],
       "questions": [
@@ -8913,7 +9198,8 @@
         {
           "title": "Hello Interview: The Big Three Questions",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/behavioral/course/preparing-for-the-big-three-questions"
+          "url": "https://www.hellointerview.com/learn/behavioral/course/preparing-for-the-big-three-questions",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -8961,7 +9247,8 @@
         {
           "title": "Hello Interview: Adapting to Big Tech",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/behavioral/course/adapting-to-big-tech-behaviorals"
+          "url": "https://www.hellointerview.com/learn/behavioral/course/adapting-to-big-tech-behaviorals",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -9003,7 +9290,8 @@
         {
           "title": "Hello Interview: Answering AI Questions",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/behavioral/course/answering-ai-questions"
+          "url": "https://www.hellointerview.com/learn/behavioral/course/answering-ai-questions",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -9045,12 +9333,14 @@
         {
           "title": "StaffEng: Operating at Staff",
           "kind": "reading",
-          "url": "https://staffeng.com/guides/operating-at-staff"
+          "url": "https://staffeng.com/guides/operating-at-staff",
+          "minutes": 20
         },
         {
           "title": "Staff Engineer (Will Larson)",
           "kind": "reading",
           "segment": "Part 1",
+          "segment_minutes": 120,
           "is_primary": false
         }
       ],
@@ -9099,7 +9389,8 @@
         {
           "title": "StaffEng: Writing engineering strategy",
           "kind": "reading",
-          "url": "https://staffeng.com/guides/engineering-strategy/"
+          "url": "https://staffeng.com/guides/engineering-strategy/",
+          "minutes": 30
         }
       ],
       "questions": [
@@ -9141,12 +9432,14 @@
         {
           "title": "Hello Interview: Salary Negotiation",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/salary-negotiation/introduction"
+          "url": "https://www.hellointerview.com/learn/salary-negotiation/introduction",
+          "minutes": 25
         },
         {
           "title": "Tech Interview Handbook: Negotiation",
           "kind": "reading",
           "url": "https://www.techinterviewhandbook.org/negotiation/",
+          "minutes": 20,
           "is_primary": false
         }
       ],
@@ -9189,7 +9482,8 @@
         {
           "title": "Andrej Karpathy: Intro to Large Language Models",
           "kind": "video",
-          "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g"
+          "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g",
+          "minutes": 60
         }
       ],
       "questions": [
@@ -9237,7 +9531,8 @@
         {
           "title": "Claude docs: Tool use",
           "kind": "reading",
-          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -9285,7 +9580,8 @@
         {
           "title": "Hello Interview: Vector Databases",
           "kind": "reading",
-          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/vector-databases"
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/vector-databases",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -9333,7 +9629,8 @@
         {
           "title": "Anthropic: Contextual Retrieval",
           "kind": "reading",
-          "url": "https://www.anthropic.com/research/contextual-retrieval"
+          "url": "https://www.anthropic.com/research/contextual-retrieval",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -9395,7 +9692,8 @@
         {
           "title": "Anthropic: Building effective agents",
           "kind": "reading",
-          "url": "https://www.anthropic.com/engineering/building-effective-agents"
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "minutes": 25
         }
       ],
       "questions": [
@@ -9443,7 +9741,8 @@
         {
           "title": "Model Context Protocol: Introduction",
           "kind": "reading",
-          "url": "https://modelcontextprotocol.io/introduction"
+          "url": "https://modelcontextprotocol.io/introduction",
+          "minutes": 20
         }
       ],
       "questions": [
@@ -9491,7 +9790,8 @@
         {
           "title": "AI Engineering (Chip Huyen)",
           "kind": "reading",
-          "segment": "ch. 3-4"
+          "segment": "ch. 3-4",
+          "segment_minutes": 120
         }
       ],
       "questions": [
