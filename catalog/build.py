@@ -56,7 +56,8 @@ def video(title, segment):
 
 
 # hub.la combo: one resource per course module. Minutes are the sum of the lessons listed
-# in the segment, as shown on hub.la.
+# in the segment, as shown on hub.la. Every hub.la link is primary: a concept split across
+# modules (or with a 10 LeetCodes walkthrough) should offer all of its lessons in Learn.
 HUB = "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/"
 HUB_MODULES = {
     ("Estruturas de Dados e Algoritmos", "Estruturas de dados"): "AxB80ZGlMfz6",
@@ -98,7 +99,7 @@ HUB_MODULES = {
 
 def hub(course, module, lessons, minutes):
     return {"title": f"hub.la {course}: {module}", "kind": "video", "url": HUB + HUB_MODULES[(course, module)],
-            "segment": lessons, "segment_minutes": minutes}
+            "segment": lessons, "segment_minutes": minutes, "is_primary": True}
 
 
 def hub_dsa(module, lessons, minutes):
@@ -959,7 +960,8 @@ def estimate_minutes(r):
     if title.startswith("Distributed Systems lecture series"):
         return 60 * count_parts(seg.split(":")[0].replace("Lectures", "").replace("Lecture", ""))
     if title == "Designing Data-Intensive Applications":
-        return 40 if "," in seg else 120  # one section vs a whole chapter
+        # ~40 min per section ("ch. 9, A + B"), 120 for a whole chapter.
+        return 40 * count_parts(seg.split(",", 1)[1]) if "," in seg else 120
     if title.startswith("System Design Interview Vol."):
         return 50
     if seg.startswith("ch. "):  # other books: ~60 min per chapter
@@ -988,11 +990,12 @@ for item in concepts:
 
 
 # ---------- one primary resource per kind ----------
+# Resources that set is_primary themselves (hub.la links) keep it.
 def mark_primary(items):
     for item in items:
         seen = set()
         for r in item["resources"]:
-            if r["kind"] in seen:
+            if r["kind"] in seen and "is_primary" not in r:
                 r["is_primary"] = False
             seen.add(r["kind"])
 
