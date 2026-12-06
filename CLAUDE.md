@@ -20,7 +20,7 @@ api/openapi.yaml
 backend/{cmd/api, internal/{httpapi,lesson,mastery,settings,ai,store,testdb}, db/{migrations,queries}, sqlc.yaml, Dockerfile}
 frontend/src/{api, features/{lesson,review,catalog}}
 docker-compose.yml   Makefile   scripts/   .github/workflows/ci.yml
-catalog/{build.py, interview-prep.json}   # study catalog for POST /catalog/import; edit build.py, then `python3 catalog/build.py`
+catalog/{build.py, questions.py, interview-prep.json}   # study catalog for POST /catalog/import; edit build.py (concepts) or questions.py (review questions), then `python3 catalog/build.py`
 ```
 
 ## Conventions
