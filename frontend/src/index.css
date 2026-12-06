@@ -193,3 +193,10 @@ ul.plain { list-style: none; padding: 0; margin: 0; }
 .resource-choice:not(:disabled):hover { background: var(--hover); }
 .resource-choice-title { font-weight: 600; }
 button.secondary { background: var(--hover); color: var(--fg); }
+
+/* Sign-in */
+.auth { align-items: center; justify-content: center; padding: 16px; }
+.auth-card { width: 100%; max-width: 360px; box-sizing: border-box; }
+.auth-card h1 { margin: 0; }
+.auth-loading { padding: 16px; }
+.stack-label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }

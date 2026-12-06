@@ -16,6 +16,7 @@ import (
 
 	"github.com/kobajs/study-app/backend/db"
 	"github.com/kobajs/study-app/backend/internal/ai"
+	"github.com/kobajs/study-app/backend/internal/auth"
 	"github.com/kobajs/study-app/backend/internal/httpapi"
 )
 
@@ -50,7 +51,15 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	api := httpapi.NewServer(pool, httpapi.WithGenerator(gen))
+	opts := []httpapi.Option{httpapi.WithGenerator(gen)}
+	authOpt, err := authOption(ctx)
+	if err != nil {
+		return err
+	}
+	if authOpt != nil {
+		opts = append(opts, authOpt)
+	}
+	api := httpapi.NewServer(pool, opts...)
 	apiHandler, err := api.Handler()
 	if err != nil {
 		return err
@@ -97,6 +106,30 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	return db.Migrate(ctx, migratePool)
 }
 
+// authOption turns on Neon Auth when NEON_AUTH_BASE_URL is set: every route
+// but /health then needs a JWT whose subject is AUTH_USER_ID. Running without
+// auth must be explicit (AUTH_DISABLED=true, set by `make dev`), so a missing
+// variable in production fails the start instead of opening the API.
+func authOption(ctx context.Context) (httpapi.Option, error) {
+	base := os.Getenv("NEON_AUTH_BASE_URL")
+	if base == "" {
+		if os.Getenv("AUTH_DISABLED") == "true" {
+			slog.Warn("auth disabled: the API is open to anyone who can reach it")
+			return nil, nil
+		}
+		return nil, errors.New("NEON_AUTH_BASE_URL is required (or AUTH_DISABLED=true for local development)")
+	}
+	userID := os.Getenv("AUTH_USER_ID")
+	if userID == "" {
+		slog.Warn("AUTH_USER_ID is empty: every account is refused, and the 403 names the account's ID")
+	}
+	v, err := auth.New(ctx, base, os.Getenv("NEON_AUTH_JWKS_URL"), userID)
+	if err != nil {
+		return nil, err
+	}
+	return httpapi.WithAuth(v.Verify), nil
+}
+
 // newGenerator picks the AI provider from AI_PROVIDER:
 //   - claude (default): credentials from ANTHROPIC_API_KEY (or an
 //     `ant auth login` profile), model from AI_MODEL.
@@ -130,7 +163,7 @@ func withCORS(origins string, next http.Handler) http.Handler {
 			h.Set("Access-Control-Allow-Origin", origin)
 			h.Set("Vary", "Origin")
 			h.Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-			h.Set("Access-Control-Allow-Headers", "Content-Type")
+			h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
 			if r.Method == http.MethodOptions {
 				w.WriteHeader(http.StatusNoContent)
 				return

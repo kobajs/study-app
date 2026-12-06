@@ -81,8 +81,16 @@ Set in `.env` (see [`.env.example`](.env.example)):
 | `AI_PROVIDER` | `claude` (default) or `ollama` |
 | `ANTHROPIC_API_KEY`, `AI_MODEL` | Claude credentials and model (defaults to `claude-opus-5-5`) |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | Local Ollama server and an already-pulled model |
+| `NEON_AUTH_BASE_URL` | Neon Auth URL of the branch. When set, every route but `/health` needs a Neon Auth JWT |
+| `NEON_AUTH_JWKS_URL` | Optional; defaults to `NEON_AUTH_BASE_URL` + `/.well-known/jwks.json` |
+| `AUTH_USER_ID` | The one Neon Auth user allowed to use the API. Other accounts get `403`, whose message names their ID: sign up, read your ID there, then set it |
+| `AUTH_DISABLED` | `true` runs the API without auth. The Makefile defaults it to `true` for local runs; without it and without `NEON_AUTH_BASE_URL` the API refuses to start |
 
-The frontend reads `VITE_API_BASE_URL` at build time when the API is on another origin.
+The frontend reads, at build time, `VITE_API_BASE_URL` when the API is on another origin and `VITE_NEON_AUTH_URL` (the same value as `NEON_AUTH_BASE_URL`) to require sign-in; leave it empty when the API runs with `AUTH_DISABLED=true`. See [`frontend/.env.example`](frontend/.env.example).
+
+### Neon Auth
+
+Sign-in uses Neon Auth (Managed Better Auth) through `@neon/auth`. The browser signs in against the Neon Auth URL and sends the JWT it gets as `Authorization: Bearer` to the API, which verifies it against the branch's JWKS (EdDSA; `iss` and `aud` are the origin of the Auth URL) and checks the subject against `AUTH_USER_ID`. Localhost origins are trusted by default; add the production frontend origin with `neon neon-auth domain add https://<frontend-origin>`.
 
 ## Development
 

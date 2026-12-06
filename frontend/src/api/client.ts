@@ -1,5 +1,6 @@
 import createFetchClient from 'openapi-fetch'
 import createClient from 'openapi-react-query'
+import { getToken } from '../auth/client'
 import type { components, paths } from './schema'
 
 // In production VITE_API_BASE_URL points to https://api.<domain>; in dev Vite proxies /api.
@@ -7,6 +8,15 @@ const baseUrl = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api/v1`
 
 /** Fetch client typed from the OpenAPI spec (for use outside components). */
 export const fetchClient = createFetchClient<paths>({ baseUrl })
+
+// Every request carries the Neon Auth JWT when signed in (the API answers 401 without it).
+fetchClient.use({
+  async onRequest({ request }) {
+    const token = await getToken()
+    if (token) request.headers.set('Authorization', `Bearer ${token}`)
+    return request
+  },
+})
 
 /**
  * TanStack Query hooks typed from the OpenAPI spec:

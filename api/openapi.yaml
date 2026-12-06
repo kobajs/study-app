@@ -6,8 +6,16 @@ info:
     Study app contract. Source of truth for the backend (oapi-codegen) and
     the frontend (openapi-typescript). Adding a field is non-breaking;
     removing one or changing its meaning requires /api/v2.
+
+    Every route except /health needs a Neon Auth JWT
+    (`Authorization: Bearer <token>`) for the one allowed account: 401 when
+    the token is missing or invalid, 403 for any other account. A server
+    started with AUTH_DISABLED=true (local development) skips the check.
 servers:
   - url: /api/v1
+
+security:
+  - bearerAuth: []
 
 tags:
   - name: catalog
@@ -29,6 +37,7 @@ paths:
       tags: [system]
       operationId: getHealth
       summary: Check API and database
+      security: []
       responses:
         "200":
           description: OK
@@ -634,6 +643,13 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
 
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Neon Auth (Managed Better Auth) JWT, EdDSA-signed, 15-minute expiry.
+
   parameters:
     Id:
       name: id

@@ -1,5 +1,7 @@
 SHELL := /bin/bash
 -include .env
+# Local runs skip Neon Auth unless .env sets NEON_AUTH_BASE_URL; production has no default.
+AUTH_DISABLED ?= true
 export
 
 GOTOOL := go tool -modfile=$(CURDIR)/backend/tools/go.mod
