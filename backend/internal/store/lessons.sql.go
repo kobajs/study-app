@@ -197,62 +197,6 @@ func (q *Queries) GetSession(ctx context.Context, id int64) (StudySession, error
 	return i, err
 }
 
-const lessonCandidates = `-- name: LessonCandidates :many
-SELECT cr.concept_id, cr.resource_id, r.kind AS category,
-       cr.minutes AS segment_minutes, r.minutes AS resource_minutes,
-       cr.progress, c.area_id, c.provisional, a.weight AS area_weight
-FROM concept_resources cr
-JOIN resources r ON r.id = cr.resource_id
-JOIN concepts c ON c.id = cr.concept_id
-JOIN areas a ON a.id = c.area_id
-JOIN concept_status s ON s.concept_id = c.id
-WHERE s.stage = 'available' AND cr.is_primary AND cr.progress <> 'done'
-`
-
-type LessonCandidatesRow struct {
-	ConceptID       int64
-	ResourceID      int64
-	Category        string
-	SegmentMinutes  *int32
-	ResourceMinutes *int32
-	Progress        string
-	AreaID          int64
-	Provisional     bool
-	AreaWeight      float64
-}
-
-// LessonCandidates returns every primary, unfinished resource of every
-// available concept, in all categories; filtering and scoring happen in Go.
-func (q *Queries) LessonCandidates(ctx context.Context) ([]LessonCandidatesRow, error) {
-	rows, err := q.db.Query(ctx, lessonCandidates)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []LessonCandidatesRow{}
-	for rows.Next() {
-		var i LessonCandidatesRow
-		if err := rows.Scan(
-			&i.ConceptID,
-			&i.ResourceID,
-			&i.Category,
-			&i.SegmentMinutes,
-			&i.ResourceMinutes,
-			&i.Progress,
-			&i.AreaID,
-			&i.Provisional,
-			&i.AreaWeight,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const lockSession = `-- name: LockSession :one
 SELECT id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at FROM study_sessions WHERE id = $1 FOR UPDATE
 `
@@ -273,6 +217,26 @@ func (q *Queries) LockSession(ctx context.Context, id int64) (StudySession, erro
 		&i.CompletedAt,
 	)
 	return i, err
+}
+
+const nextReviewAt = `-- name: NextReviewAt :one
+SELECT m.due FROM concept_mastery m
+WHERE m.stage <> 'done' AND m.due > $1::timestamptz
+  AND EXISTS (
+    SELECT 1 FROM questions q
+    WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')
+  )
+ORDER BY m.due
+LIMIT 1
+`
+
+// NextReviewAt: when the next reviewable concept (see ReviewQueueSize)
+// becomes due; no rows when none is scheduled.
+func (q *Queries) NextReviewAt(ctx context.Context, now time.Time) (time.Time, error) {
+	row := q.db.QueryRow(ctx, nextReviewAt, now)
+	var due time.Time
+	err := row.Scan(&due)
+	return due, err
 }
 
 const otherOpenLessons = `-- name: OtherOpenLessons :one
@@ -408,4 +372,64 @@ type SetResourceProgressParams struct {
 func (q *Queries) SetResourceProgress(ctx context.Context, arg SetResourceProgressParams) error {
 	_, err := q.db.Exec(ctx, setResourceProgress, arg.ConceptID, arg.ResourceID, arg.Progress)
 	return err
+}
+
+const studyCandidates = `-- name: StudyCandidates :many
+SELECT cr.concept_id, cr.resource_id, r.kind AS category,
+       cr.minutes AS segment_minutes, r.minutes AS resource_minutes,
+       cr.progress, c.area_id, c.provisional, a.weight AS area_weight, s.stage
+FROM concept_resources cr
+JOIN resources r ON r.id = cr.resource_id
+JOIN concepts c ON c.id = cr.concept_id
+JOIN areas a ON a.id = c.area_id
+JOIN concept_status s ON s.concept_id = c.id
+WHERE s.stage NOT IN ('locked', 'done') AND cr.is_primary AND cr.progress <> 'done'
+`
+
+type StudyCandidatesRow struct {
+	ConceptID       int64
+	ResourceID      int64
+	Category        string
+	SegmentMinutes  *int32
+	ResourceMinutes *int32
+	Progress        string
+	AreaID          int64
+	Provisional     bool
+	AreaWeight      float64
+	Stage           string
+}
+
+// StudyCandidates returns every primary, unfinished resource of every
+// concept that is available or already learned (not done), with its stage.
+// The Study screen filters them in Go: Learn takes available concepts, and
+// Practice also takes learned ones.
+func (q *Queries) StudyCandidates(ctx context.Context) ([]StudyCandidatesRow, error) {
+	rows, err := q.db.Query(ctx, studyCandidates)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []StudyCandidatesRow{}
+	for rows.Next() {
+		var i StudyCandidatesRow
+		if err := rows.Scan(
+			&i.ConceptID,
+			&i.ResourceID,
+			&i.Category,
+			&i.SegmentMinutes,
+			&i.ResourceMinutes,
+			&i.Progress,
+			&i.AreaID,
+			&i.Provisional,
+			&i.AreaWeight,
+			&i.Stage,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }

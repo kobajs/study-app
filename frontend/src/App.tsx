@@ -1,19 +1,17 @@
 import { useState } from 'react'
 import { $api } from './api/client'
 import { CatalogScreen } from './features/catalog/CatalogScreen'
-import { LessonScreen } from './features/lesson/LessonScreen'
-import { ReviewScreen } from './features/review/ReviewScreen'
+import { StudyScreen } from './features/study/StudyScreen'
 
-type Tab = 'lesson' | 'review' | 'catalog'
+type Tab = 'study' | 'catalog'
 
 const tabs: { id: Tab; label: string }[] = [
-  { id: 'lesson', label: 'Lesson' },
-  { id: 'review', label: 'Review' },
+  { id: 'study', label: 'Study' },
   { id: 'catalog', label: 'Catalog' },
 ]
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>('lesson')
+  const [tab, setTab] = useState<Tab>('study')
   const health = $api.useQuery('get', '/health')
 
   return (
@@ -25,13 +23,7 @@ export default function App() {
         </span>
       </header>
       <main className="app-main">
-        {tab === 'catalog' ? (
-          <CatalogScreen />
-        ) : tab === 'lesson' ? (
-          <LessonScreen onGoReview={() => setTab('review')} />
-        ) : (
-          <ReviewScreen />
-        )}
+        {tab === 'catalog' ? <CatalogScreen /> : <StudyScreen />}
       </main>
       <nav className="tabbar">
         {tabs.map((t) => (

@@ -63,6 +63,27 @@ func (e Category) Valid() bool {
 	}
 }
 
+// Defines values for ConceptPickResultOutcome.
+const (
+	ConceptPickResultOutcomeConcept     ConceptPickResultOutcome = "concept"
+	ConceptPickResultOutcomeNothing     ConceptPickResultOutcome = "nothing"
+	ConceptPickResultOutcomeReviewFirst ConceptPickResultOutcome = "review_first"
+)
+
+// Valid indicates whether the value is a known member of the ConceptPickResultOutcome enum.
+func (e ConceptPickResultOutcome) Valid() bool {
+	switch e {
+	case ConceptPickResultOutcomeConcept:
+		return true
+	case ConceptPickResultOutcomeNothing:
+		return true
+	case ConceptPickResultOutcomeReviewFirst:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EdgeKind.
 const (
 	EdgeKindHard EdgeKind = "hard"
@@ -327,6 +348,24 @@ func (e Stage) Valid() bool {
 	}
 }
 
+// Defines values for StudyMode.
+const (
+	StudyModeLearn    StudyMode = "learn"
+	StudyModePractice StudyMode = "practice"
+)
+
+// Valid indicates whether the value is a known member of the StudyMode enum.
+func (e StudyMode) Valid() bool {
+	switch e {
+	case StudyModeLearn:
+		return true
+	case StudyModePractice:
+		return true
+	default:
+		return false
+	}
+}
+
 // Area defines model for Area.
 type Area struct {
 	CreatedAt time.Time `json:"created_at"`
@@ -431,6 +470,28 @@ type ConceptPatch struct {
 	Description *string `json:"description,omitempty"`
 	Name        *string `json:"name,omitempty"`
 }
+
+// ConceptPickRequest defines model for ConceptPickRequest.
+type ConceptPickRequest struct {
+	// Exclude Concepts already offered in this sitting ("Something else").
+	Exclude *[]int64  `json:"exclude,omitempty"`
+	Mode    StudyMode `json:"mode"`
+}
+
+// ConceptPickResult outcome=concept → concept and resources are set.
+// outcome=review_first → review_queue_size is set.
+// outcome=nothing → nothing to study in this mode right now.
+type ConceptPickResult struct {
+	Concept *Concept                 `json:"concept,omitempty"`
+	Outcome ConceptPickResultOutcome `json:"outcome"`
+
+	// Resources Unfinished primary resources to choose from: in progress first, then video, reading, practice. In practice mode, only practices.
+	Resources       *[]ConceptResource `json:"resources,omitempty"`
+	ReviewQueueSize *int               `json:"review_queue_size,omitempty"`
+}
+
+// ConceptPickResultOutcome defines model for ConceptPickResult.Outcome.
+type ConceptPickResultOutcome string
 
 // ConceptResource defines model for ConceptResource.
 type ConceptResource struct {
@@ -586,6 +647,8 @@ type Lesson struct {
 
 // LessonCompleteResult defines model for LessonCompleteResult.
 type LessonCompleteResult struct {
+	// FollowUp The concept was already learned before this lesson (e.g. a practice after the video): it is not rescheduled and has no quick questions.
+	FollowUp  *bool            `json:"follow_up,omitempty"`
 	Questions []QuestionPublic `json:"questions"`
 	SessionId int64            `json:"session_id"`
 }
@@ -614,6 +677,12 @@ type LessonPickResult struct {
 
 // LessonPickResultOutcome defines model for LessonPickResult.Outcome.
 type LessonPickResultOutcome string
+
+// LessonStartRequest defines model for LessonStartRequest.
+type LessonStartRequest struct {
+	ConceptId  int64 `json:"concept_id"`
+	ResourceId int64 `json:"resource_id"`
+}
 
 // Origin defines model for Origin.
 type Origin string
@@ -738,6 +807,27 @@ type ReviewQueue struct {
 // Stage defines model for Stage.
 type Stage string
 
+// StudyMode defines model for StudyMode.
+type StudyMode string
+
+// StudySummary defines model for StudySummary.
+type StudySummary struct {
+	// Learn Available concepts with an unfinished primary resource of any category.
+	Learn int `json:"learn"`
+
+	// NextReviewAt When the next reviewable concept becomes due, if none is due now.
+	NextReviewAt nullable.Nullable[time.Time] `json:"next_review_at,omitempty"`
+
+	// Practice Concepts with an unfinished primary practice resource, available or already learned (not done). Overlaps with learn.
+	Practice int `json:"practice"`
+
+	// Review Due concepts with an active select question.
+	Review int `json:"review"`
+
+	// ReviewQueueLimit Learn and Practice are blocked while review is over this.
+	ReviewQueueLimit int `json:"review_queue_limit"`
+}
+
 // Id defines model for Id.
 type Id = int64
 
@@ -810,6 +900,12 @@ type GenerateConceptQuestionsJSONRequestBody = GenerateQuestionsRequest
 
 // LinkConceptResourceJSONRequestBody defines body for LinkConceptResource for application/json ContentType.
 type LinkConceptResourceJSONRequestBody = ConceptResourceInput
+
+// PickConceptJSONRequestBody defines body for PickConcept for application/json ContentType.
+type PickConceptJSONRequestBody = ConceptPickRequest
+
+// StartLessonJSONRequestBody defines body for StartLesson for application/json ContentType.
+type StartLessonJSONRequestBody = LessonStartRequest
 
 // PickLessonJSONRequestBody defines body for PickLesson for application/json ContentType.
 type PickLessonJSONRequestBody = LessonPickRequest
@@ -885,9 +981,15 @@ type ServerInterface interface {
 	// UnlinkConceptResource Unlink resource from concept
 	// (DELETE /concepts/{id}/resources/{resourceId})
 	UnlinkConceptResource(w http.ResponseWriter, r *http.Request, id Id, resourceId int64)
+	// PickConcept Pick the next concept to study
+	// (POST /concepts:pick)
+	PickConcept(w http.ResponseWriter, r *http.Request)
 	// GetHealth Check API and database
 	// (GET /health)
 	GetHealth(w http.ResponseWriter, r *http.Request)
+	// StartLesson Start a lesson on a chosen resource
+	// (POST /lessons)
+	StartLesson(w http.ResponseWriter, r *http.Request)
 	// PickLesson Pick the next lesson
 	// (POST /lessons/pick)
 	PickLesson(w http.ResponseWriter, r *http.Request)
@@ -924,6 +1026,9 @@ type ServerInterface interface {
 	// GetReviewQueue Due review queue
 	// (GET /reviews/queue)
 	GetReviewQueue(w http.ResponseWriter, r *http.Request)
+	// GetStudySummary Counts for the Study screen cards
+	// (GET /study/summary)
+	GetStudySummary(w http.ResponseWriter, r *http.Request)
 }
 
 // ServerInterfaceWrapper converts contexts to parameters.
@@ -1443,11 +1548,39 @@ func (siw *ServerInterfaceWrapper) UnlinkConceptResource(w http.ResponseWriter, 
 	handler.ServeHTTP(w, r)
 }
 
+// PickConcept operation middleware
+func (siw *ServerInterfaceWrapper) PickConcept(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.PickConcept(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 // GetHealth operation middleware
 func (siw *ServerInterfaceWrapper) GetHealth(w http.ResponseWriter, r *http.Request) {
 
 	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		siw.Handler.GetHealth(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
+// StartLesson operation middleware
+func (siw *ServerInterfaceWrapper) StartLesson(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.StartLesson(w, r)
 	}))
 
 	for _, middleware := range siw.HandlerMiddlewares {
@@ -1747,6 +1880,20 @@ func (siw *ServerInterfaceWrapper) GetReviewQueue(w http.ResponseWriter, r *http
 	handler.ServeHTTP(w, r)
 }
 
+// GetStudySummary operation middleware
+func (siw *ServerInterfaceWrapper) GetStudySummary(w http.ResponseWriter, r *http.Request) {
+
+	handler := http.Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		siw.Handler.GetStudySummary(w, r)
+	}))
+
+	for _, middleware := range siw.HandlerMiddlewares {
+		handler = middleware(handler)
+	}
+
+	handler.ServeHTTP(w, r)
+}
+
 type UnescapedCookieParamError struct {
 	ParamName string
 	Err       error
@@ -1889,6 +2036,9 @@ func HandlerWithOptions(si ServerInterface, options StdHTTPServerOptions) http.H
 	m.HandleFunc(http.MethodPatch+" "+options.BaseURL+"/resources/{id}", wrapper.UpdateResource)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/catalog/import", wrapper.ImportCatalog)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/catalog/import:parse", wrapper.ParseCatalogImport)
+	m.HandleFunc(http.MethodGet+" "+options.BaseURL+"/study/summary", wrapper.GetStudySummary)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/concepts:pick", wrapper.PickConcept)
+	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/lessons", wrapper.StartLesson)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/lessons/pick", wrapper.PickLesson)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/lessons/{id}/complete", wrapper.CompleteLesson)
 	m.HandleFunc(http.MethodPost+" "+options.BaseURL+"/lessons/{id}/skip", wrapper.SkipLesson)
@@ -2701,6 +2851,42 @@ func (response UnlinkConceptResource404JSONResponse) VisitUnlinkConceptResourceR
 	return err
 }
 
+type PickConceptRequestObject struct {
+	Body *PickConceptJSONRequestBody
+}
+
+type PickConceptResponseObject interface {
+	VisitPickConceptResponse(w http.ResponseWriter) error
+}
+
+type PickConcept200JSONResponse ConceptPickResult
+
+func (response PickConcept200JSONResponse) VisitPickConceptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type PickConcept400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response PickConcept400JSONResponse) VisitPickConceptResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 type GetHealthRequestObject struct {
 }
 
@@ -2721,6 +2907,70 @@ func (response GetHealth200JSONResponse) VisitGetHealthResponse(w http.ResponseW
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartLessonRequestObject struct {
+	Body *StartLessonJSONRequestBody
+}
+
+type StartLessonResponseObject interface {
+	VisitStartLessonResponse(w http.ResponseWriter) error
+}
+
+type StartLesson201JSONResponse Lesson
+
+func (response StartLesson201JSONResponse) VisitStartLessonResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(201)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartLesson400JSONResponse struct{ BadRequestJSONResponse }
+
+func (response StartLesson400JSONResponse) VisitStartLessonResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.BadRequestJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(400)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartLesson404JSONResponse struct{ NotFoundJSONResponse }
+
+func (response StartLesson404JSONResponse) VisitStartLessonResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.NotFoundJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(404)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
+type StartLesson409JSONResponse struct{ ConflictJSONResponse }
+
+func (response StartLesson409JSONResponse) VisitStartLessonResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response.ConflictJSONResponse); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(409)
 	_, err := buf.WriteTo(w)
 	return err
 }
@@ -3168,6 +3418,27 @@ func (response GetReviewQueue200JSONResponse) VisitGetReviewQueueResponse(w http
 	return err
 }
 
+type GetStudySummaryRequestObject struct {
+}
+
+type GetStudySummaryResponseObject interface {
+	VisitGetStudySummaryResponse(w http.ResponseWriter) error
+}
+
+type GetStudySummary200JSONResponse StudySummary
+
+func (response GetStudySummary200JSONResponse) VisitGetStudySummaryResponse(w http.ResponseWriter) error {
+
+	var buf bytes.Buffer
+	if err := runtime.JSONMarshalWrite(&buf, response); err != nil {
+		return err
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(200)
+	_, err := buf.WriteTo(w)
+	return err
+}
+
 // StrictServerInterface represents all server handlers.
 type StrictServerInterface interface {
 	// ListAreas List areas
@@ -3230,9 +3501,15 @@ type StrictServerInterface interface {
 	// UnlinkConceptResource Unlink resource from concept
 	// (DELETE /concepts/{id}/resources/{resourceId})
 	UnlinkConceptResource(ctx context.Context, request UnlinkConceptResourceRequestObject) (UnlinkConceptResourceResponseObject, error)
+	// PickConcept Pick the next concept to study
+	// (POST /concepts:pick)
+	PickConcept(ctx context.Context, request PickConceptRequestObject) (PickConceptResponseObject, error)
 	// GetHealth Check API and database
 	// (GET /health)
 	GetHealth(ctx context.Context, request GetHealthRequestObject) (GetHealthResponseObject, error)
+	// StartLesson Start a lesson on a chosen resource
+	// (POST /lessons)
+	StartLesson(ctx context.Context, request StartLessonRequestObject) (StartLessonResponseObject, error)
 	// PickLesson Pick the next lesson
 	// (POST /lessons/pick)
 	PickLesson(ctx context.Context, request PickLessonRequestObject) (PickLessonResponseObject, error)
@@ -3269,6 +3546,9 @@ type StrictServerInterface interface {
 	// GetReviewQueue Due review queue
 	// (GET /reviews/queue)
 	GetReviewQueue(ctx context.Context, request GetReviewQueueRequestObject) (GetReviewQueueResponseObject, error)
+	// GetStudySummary Counts for the Study screen cards
+	// (GET /study/summary)
+	GetStudySummary(ctx context.Context, request GetStudySummaryRequestObject) (GetStudySummaryResponseObject, error)
 }
 
 // StrictHandlerFunc and StrictMiddlewareFunc are type aliases rather than
@@ -3906,6 +4186,37 @@ func (sh *strictHandler) UnlinkConceptResource(w http.ResponseWriter, r *http.Re
 	}
 }
 
+// PickConcept operation middleware
+func (sh *strictHandler) PickConcept(w http.ResponseWriter, r *http.Request) {
+	var request PickConceptRequestObject
+
+	var body PickConceptJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.PickConcept(ctx, request.(PickConceptRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "PickConcept")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(PickConceptResponseObject); ok {
+		if err := validResponse.VisitPickConceptResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // GetHealth operation middleware
 func (sh *strictHandler) GetHealth(w http.ResponseWriter, r *http.Request) {
 	var request GetHealthRequestObject
@@ -3923,6 +4234,37 @@ func (sh *strictHandler) GetHealth(w http.ResponseWriter, r *http.Request) {
 		sh.options.ResponseErrorHandlerFunc(w, r, err)
 	} else if validResponse, ok := response.(GetHealthResponseObject); ok {
 		if err := validResponse.VisitGetHealthResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
+// StartLesson operation middleware
+func (sh *strictHandler) StartLesson(w http.ResponseWriter, r *http.Request) {
+	var request StartLessonRequestObject
+
+	var body StartLessonJSONRequestBody
+	if err := runtime.BindJSONBody(r, &body); err != nil {
+		sh.options.RequestErrorHandlerFunc(w, r, fmt.Errorf("can't decode JSON body: %w", err))
+		return
+	}
+	request.Body = &body
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.StartLesson(ctx, request.(StartLessonRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "StartLesson")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(StartLessonResponseObject); ok {
+		if err := validResponse.VisitStartLessonResponse(w); err != nil {
 			sh.options.ResponseErrorHandlerFunc(w, r, err)
 		}
 	} else if response != nil {
@@ -4264,92 +4606,129 @@ func (sh *strictHandler) GetReviewQueue(w http.ResponseWriter, r *http.Request) 
 	}
 }
 
+// GetStudySummary operation middleware
+func (sh *strictHandler) GetStudySummary(w http.ResponseWriter, r *http.Request) {
+	var request GetStudySummaryRequestObject
+
+	handler := func(ctx context.Context, w http.ResponseWriter, r *http.Request, request any) (any, error) {
+		return sh.ssi.GetStudySummary(ctx, request.(GetStudySummaryRequestObject))
+	}
+	for _, middleware := range sh.middlewares {
+		handler = middleware(handler, "GetStudySummary")
+	}
+
+	response, err := handler(r.Context(), w, r, request)
+
+	if err != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, err)
+	} else if validResponse, ok := response.(GetStudySummaryResponseObject); ok {
+		if err := validResponse.VisitGetStudySummaryResponse(w); err != nil {
+			sh.options.ResponseErrorHandlerFunc(w, r, err)
+		}
+	} else if response != nil {
+		sh.options.ResponseErrorHandlerFunc(w, r, fmt.Errorf("unexpected response type: %T", response))
+	}
+}
+
 // Base64 encoded, compressed with deflate, json marshaled OpenAPI spec.
 // Stored as a slice of fixed-width chunks rather than one concatenated
 // const string: with thousands of chunks the chained `+` fold is several
 // times slower for the Go compiler than parsing a slice literal.
 var swaggerSpec = []string{
-	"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",
-	"4fpm/b8DAA==",
+	"5D1rbxy3dn+FmBaoBIxXspNboDLyQdfJTYXrJLblNEBjQaBmzu4ymiHHJEeyagjop/6A9h/eX1IcPmY4",
+	"O5zHSqvVLfrFsHb5ODwvnif3a5KJshIcuFbJydekopKWoEGav85y/Jfx5CSpqF4nacJpCclJwvIkTSR8",
+	"rpmEPDnRsoY0UdkaSoozlkKWVOM4rv/52yRN9F0F9k9YgUzu7+9xuqoEV2B2+jPNP8DnGpTGvzLBNXDz",
+	"X1pVBcuoZoIf/aEEx8/ajf5RwjI5Sf7hqD3Fkf1WHb2T4qqA0m6Wg8okq3CZ5CQ54ze0YDlhvKp1cp8m",
+	"bwRfFizby+bnmmogmd/xPk1+Fvovoub5Pnb/WWiyNJvdp8mvldISaPmDlELuY/fTM1JJccNykGRJWVFL",
+	"SHCUm4orn0owO1RSVCA1s/yRSaAa8kuqO/yVUw0vNCuh5TGlJeMrPB3LZ/GiZ+qv/RVuga3WZseNY0ig",
+	"xH5JbtfAScWya8ZXpAClBFfk4OXimHxHOO5dHC6SNABZ1FdFAC+vyysjEqFA/W4lzADWgJGGWLhoFhBX",
+	"f4DlIwTrzLB0D3/+iCXjb4Gv9Do5eZmOHbgPb8k4K+syOTmegt1sNgTgO6qz9TMA2AdGaygr/UZwDV/M",
+	"ksBx9u9JJZS+tKQ0au6GwW1yEYHGLTGA86xdeUxcNuC4TxOjB5ngl7M5WEEBmYa8z6pnPIcvoIhYEr0G",
+	"4gcSYQYoZE2moVQO95sIDPZwn1Ap6Z3dU6ktgNzgkfCMnbXSBm/BsS6G6fcBVF1EsE/t1/NxmAmeQWV1",
+	"X1H8skxOfh8n3Bs34f5iU825b4gyqp4uNUiDfQcTOVCariAlHL5oktdAUI8dLiwUUoK9iByIV0IUQHnw",
+	"5aUjHg5qiDdNMPhSFZRTC+PXhNdFQVFy3PXd426VCQl9jjpeLF4+QKEF9GhP6TfpH62lR4z2b6imhVid",
+	"lZWQMdpLoKoP+S/mP7R4TQQv7ggHyCEnWhAF2qlztSCopBRBfZSTqzviwFCESiBOARPK727pXUd4xjjF",
+	"wokLx+jid+iQc3q5hv02V9xAfLP8ACJhJeRdqP7wehZG8dEcWSFNKkkzzTKIKkG/xBtR85gWDHYYlSY/",
+	"zmDELTWhRJq1/ZToEVu57nPJFurhARZIh/0i9kVew+Bik+L5ePPGmGLKiERc3xg1NUW4czMoar94DDeW",
+	"TIgQv3wXjkkjx5Hze9CUFQ9Q1ukmG1QSDOCKaZgvgz/kK3AwRERaghK1zLZYz8H3wU2clOou1OGOfaRd",
+	"tGgbMFW2E4Uptp5ly21eD11WGaH8gAH5PEcYBJJl14FD2wUVvmRFnUeu1jfNXVOg8r0jYrkECeioEr1m",
+	"iiimNfoZB5+Sc1GCXuMfUCj4lBx2bqMZKCjplzM7/OXx8XGfh0uRz5D9Or/7CQdu0tPMvphCkDfdumgQ",
+	"tc5ECd+5m4v87b/+21/DhPKcNLxu7mQFevGJ+znWWr9cMqnsRPfB5xpquFTsP4AwtTGHC4tIHO7/rwVR",
+	"eLgG9XggIo3Lx8Xt4hNP0g2yBgbkPE3kDxpevn6RNAlPkqSJAyx6BXfUTReXv/Il40ytISeVZCWVdwH6",
+	"tCDZWggFZClFeYJnraRYSVCKmH1TNFs5MRZBSpxBkBJvDyzIGW/+MBhKrWnlP1OzTaRJ/ZcmPUrOsBA8",
+	"hkc4sdky5sDhgPlahalLh+T4fVoyXusYlb6vpbHLWzdtVQLXr210AU0BQ4mGdP+kSO6nMEVqBfli2GYI",
+	"IPTknRHDseMC7pqaE9LOHaB/0ndUan9KvzDRa6pJJm5AKvOFF/YDWKwW5FOSrRfkT5+SlHxKXr46+eb4",
+	"b//5P6/+dHJ87LTehKkUt4cvXQzTwdwhXoCnGYwzcKd2mSGHJTXKrgNinDcaP/xljIQe5G2iAw0xxlET",
+	"Lh07OBo9/YNeM55P8QbO/CuzUUdrujwwbtBOTu3GQ3BuayCasw1Zh5cjNrT5/hGWcrjDxnpxU67BZXBt",
+	"rKlEjCix1NEb4kfgIKmG9y7sogaNk8b3ajj2G2MrOI48TifYs4AbKKYw4cF4awZHDanAZ/47jWZ23fCo",
+	"QToQOsYlF0k6Bf9OjNQ2nBi5dz6YK5U0Iwi9ErUOdfCWMQ5P2Pj9bZC6bZzjnZGI3XhZdsXZTpYhYTrF",
+	"AWhFR8ifebo1pp1xbJM0qavc/Ydna8pXnQBnSzfgmulOZMbBE9qIzfVVMH6dpAnkxqX2FI0uXNArKKZv",
+	"A7d/6o/iJw5jwpFqG1FwpkDozr72kTljShoLCIcgFQh8YUorNFQV3ICkBcG11Qxh8rfU/NvA3lcXaasJ",
+	"rZoNJG8jt4YQRg4UytI2PvEE3zWyFtHhvThxF9J/ByleXFFlXEubIGBciwdkBUrGvRc5GXHeID8nUFb6",
+	"jtjTk6wA6uy/YB7ik3JLdxzlGXsRi7d5Nb+51W/IQwUsNRG1TolifFUAYYZS0jiEggNxWHNISElZF5oR",
+	"gWNumTIK2wuiXQHJiWPiQubvwXkMt3Ej9lIKEjJaFGQpJKGEBzr7dQc9eI5rgEoRphUxMJDb8PQmyRDL",
+	"H0yIT0vnV306V1KUVQTvP2GoBnKSUQUvGFfAFdPsBlCsGbqzmzfNBBBKU12rjnFilNMNJLEse23SXl10",
+	"LUhjAtk8OMb4EQpMTVOpEJwSCFVE1asVKA15in7yFRBaYaDSR2OAZDYJsSCnEf4MqGChDtmngbnZI7mY",
+	"UgYOxy3x+jmTYVXxAQYSJZjkj6UNP8oaWtVrbylFbkECuZVMa+DkgAtNKMkxolBzE5jhgoCUQqrDRRLz",
+	"ceyXEafQVgwo6wheFSK7NvsyA7z3goW2CiNtgjRMeWg6GqvHN5v82ozcwmgwt/ykweDw6bdojjxGmqHw",
+	"w5YO5Bw3LEyyzA5G3K5F0Trri2TKA3gS3/9wjnqwG19uG2aZPpJmuphjatey2DbwbZcecWbf2kKEoejU",
+	"FuFGFhF0E+S8dPl3cvZ9p1ZlOKQwNyYUCespTeV2ibRYailqAwdLD2PyjSirAjQMFQ4sRVGI28u6imjF",
+	"gD9vaRumR8uFY7oYlkKCjRfb+hHHxrSNkrbVACaqenhCmEZFhupNAuItrwuTYs7JmuLn5HPNsuvWSYvr",
+	"1o6XN0uv+YvwXX1VsGz3JR7B7BC8YcqMJk0ekkcuqaR6LXhHfy5poSDtOcIKJN7taGDdvIyjeFCvnN5Q",
+	"ZiKQBBmYHAhXaHA4pVmG8tlTOBrPmzjWw3SG+28v5eEMj0u3IwNlhtNCg0TD+wZUf1Int3LkDaRL+/FO",
+	"ki2j+ZUQuPl51U51QoTHi0a9ji3jlHA8Z9OUivWx2s/jdLE2mdjZbcrDHuMc1eRIAHDLrMe2Aek58fih",
+	"CPQvkq1YJ6pSK5BJmtC4F/aOSgXe0Bo4sC/SK+mX5tY+PjY50a0uclwmBrOvh+1tXIJSLmw8vrQfOLB6",
+	"k9HxOOFCX7q7MEkTxi+bdEaa5ILH63jCcMJ2PmtzgcyIQ2xRr/aQiptta9xEw09jB3Vc1/FA5yDGOqER",
+	"jt+sdXNgNOtPVMFcBOT6y0DM4+bYxs9qBcpHPNCmMBGLkVhGusnIfQ4ZrHcdpvbugkgjQZ85JHHoemCi",
+	"Ih46eWiwZBvtYqFtTps+NB7QPVCgM2yACckvaQ5iuTTFmcCpZGKUGwbqcfbDDZMC/ndO5UdolEHSOnXc",
+	"t1Lb4BRG3zDRw7QilKtbkOQa7lIbXjR/M75aDFW4zDcNHiqbszd4QvIOU3S+e2qNmmnZHZPU84ZBGo3d",
+	"RA3TNpQo4Y/NWvn2LCM1Lk/ZWLOzkNQPSrMS4ST5RginH5yaLoJpojlD8ZvtCkoMjTthnMki1onSkUfg",
+	"badxrEdGrvwpB26IHZ1yC3rPO/U09SMnRT8tngjePk73ObDEt7G/445VPBu8Cft7dDH7wG8XKQ/QMBlN",
+	"ihYidKORogLuQjImpGbc4FkByrFIlD1JDBPnvoincexFdm21rA/wGG1OJbd9EUsmyyRNSqo0SMjHvKu2",
+	"UjZcH5ea6q8wM8/r0icCugSyS4xEpJr+FbzzMVdYD1eE2mTrHfFxqEW8nwC++PDF5WC21WTssb3JDgxB",
+	"IVeQiRKwhBFSzMJywU2gCDuhMPaTpPGLaNLYa/A4XFk9ggU/u0FHShq6EyF70V6TAEOCHy7ILzcgC1q5",
+	"9c2IxUCwBNERS01ESGUvd9e0F0t99xZ2oaKClSxCmbcIl/EC3/mzUgk24QY5uV0zc5caUWSKYFLGSN5i",
+	"WsR6rNwcNQpaX/xwQcaXog+1EQDMviKCNK6/IOcNv2pZ67XTEUCuaHYNPCcHglbsRSZyWAE/xCN/4vj9",
+	"Ugqu7YAKOI5BMOxuhwtymmOBM6FkyaDIbViev7iSQLG99/UnLqEUNz7RLqTNjOLfaEmXQFExEIcXRY5o",
+	"xY5uXtlgpruF3HFOq4qcvjtL0gQzX76z7uXi2NqnBrbkJPlmcbz4BtFK9drI+1HT27YCQ2FRgbWIsFk/",
+	"ecuUqZlTyUaD/avj460avGfp+3hHW6Tt20CEnyuvxwyktngHcUNXygXAMaWeYICjEipywDfGsDq1hVDS",
+	"hvT+LPK7nXWvt03U910eR51z38Pqy51uHEOePbEpO/r2+HholQaso+AphS7G7ULEFZH1UX6fOu46+sry",
+	"eyuHBWjoE+F783lDhA5Cvo3oNjPcneDb6RM07yF04bfLGPjJASoxlDmvMw8HuCgqJT+CjgN//OTU9CLz",
+	"GET8CHqYimnnDY+BCG475OjM1rhV3kbvYupXU6r4xOJm/YNZ4vb0BLInfjSz2mUmhM22RJujjWo7O+6p",
+	"KBA+YrBvndfp4Y9Q40dpWo6INCOM6WIty9vGmjRN9g/Sjo+j8KmNm9HGLgvobC0e5ejsqH7E2nZ1R+2Y",
+	"pldoV9gSYWUvyLTRcmnbvGUagpgkWPer0k69qXJdct3a7pSUrhzv6s4W0x403wWN7mauDVAdLsjPgDag",
+	"vQdw2TuTq1yQ39BCzeXdpaz5d8glkZqshlrSVJ8RtRa3itxivc+tqAssb6gq4AvSOAxuIJY92LqpWKkX",
+	"AabXIBdJuiEsrh7fiVhPDzJE8ecaTH+Pe8fInSAJHy/aLBTYrANAbfkUcth902DP2rBTJhiRw98M1agi",
+	"B0I66l3BoX8PIXX8miPrmkrTtrL90WaLBY2UzjFFHBFjnRKqCfLsoH7tyt2JKe8clr6PtggUfTxFlhKA",
+	"YCKMHFDf90gKpnRKKNHWI1wSh3qFH745/zc8/c8Cl8MKZiH1oRNEXUuuCNOEKhwZEppo4SR1QX5ueV1p",
+	"ISHv87jJZ3cWeKJbIZI43zNLRuShTzDPELaU1xXm+nd0HnAh/On41fSU7rNZXW79WEsecI+pqm9LWYmN",
+	"a1gH//RsmHODJ0EG/Twf05in6toG+23eabvYhxs5/JLJ/cDLOurxasX4n1mLwm1d0DdBAeITXAbhcw17",
+	"Nsoacjy9L9qGqMflYKZHGtJkv07p2EGGndBBeI93TUz/VMmgRFmVlEMFPAeescaI9C12O/BZx5G0e7d1",
+	"LyL6LM7riIju1n/dSkCPIF9B7xnR+bSMmmWnea4I7fg3xN2pvnGIfDC5b0Wyu6ywb0502eE0zx3GfrDt",
+	"kU/BD2bpPavqds/d6emt+QYn/Mv0hOaN1Q03Os87xN2G1Y6+2plnW1wODQfs6YL4gBkDmD7iQxRgGn2c",
+	"1+PkkU/0XvSR3ukxmLJLmz67efZpU/k4j/N7BVF7sVSH29uHL9YWaTu1WYN1W3ZqP3v4jRrXwkHtmAvD",
+	"uL7JWoE0D1pKrVzC8rCvgTs28/s2YPYUirhbprpnjdxyyDNr5Wjqp6Xi1R1ZU54P8M6I6J+s3FMiO77n",
+	"XfjF1baplr0Nc+k6aMg9tHWKph2XFn1m84+dRBTRU/Db4Nsq9/f3j2W1nWulc4/ETb205ZX/6ECJx1pA",
+	"6H5UZJwnO+9/7JAV32JIndCgR1V0W1N9fYbv8/KNpCmJNK1uXpD8erMp8kn9k26p4fOEEpqTRhgSEfIs",
+	"OhE37pB4O1/Hz1RHX/1/J8zQX3kxQPw9maIWgPbMSynKnTvlcZu0RdEurdITfHd/OKJ/ngkJbYmALdhq",
+	"6GaD87mkt/b5D4MNU0MESuMnakE+egPHPINo30rEFBbL1m0ju65NOVjnWUVjD1mF9u6X84/kyP0yQCfI",
+	"798uIE11GuPEPQ5qCrP8ox2v/VMMVGNtGTZnurxY6t5LyYpauccA2YoL6RqI8Us8IXH2GVZ0RZIKLLve",
+	"T6wkaPB9nohJ0D47kFFAloK8kw1lWoV5V8yAre/at2O44PB42x4ha6sm/fa+MzYQT/u3VUlroIVeD3pj",
+	"P4L+VzvikZjt1py2LSvwhWIzfXKSiOvJvn03LV76t/FS+183Ddg1ZNdYMGeFlmp6RVXoSKs7paF0aHHC",
+	"NqIZnLvSdOl3Co8PieCE+rrQNKwVDStlQ5MAoSqpvDZZvuAZVatC/KiyVtq8JOPLStPxutL2BZZmX6aC",
+	"xwT6omwO9rb96Yrdi3KkhXjPRoU73oD8ur5XR9n/CxEwg8uWFw3vZWuhgJPgbQvP6J63O5x+tHkR9hX8",
+	"HpjiGdV773GEce1u0Walz/uVrqnI1KdoQXKxa53ePBMwTkpjXWbukZIdezY/GRWFEA0oPqqI3zrvFC+8",
+	"xDd3iXuFrPMUyUagx80O2O1JSb7xmkuE7O+7r6f0n7jcu8B7mANCzOMKdc2qHXPE90xlVNoUSygbRPuK",
+	"H7yNnFJdkLPAFCIrAcpU3HsHuXk8nGERV/AejhW8lChB8AyVrZgnubCWLCnpNeAHJQ4v2DW+EGcfXXNA",
+	"0RVlPHLdXbNqiNO+jfU/mKMZECDfO90R2jk0j4XZN8oiC3FFC1eQVCtoXrHzQTGiMgnAfezsuzZ2FgtJ",
+	"qP/3wfr3Ow7STwXnO2SeWd3QCZvvt7whUuK6i1SDT95v5BoMD0PDuy6pkBLb4oyXNuRMB9HsPk/b9PWe",
+	"Eg3PUgIwlmjo1ADstyja0m6EViMC0YnnDqYXPzSjZqkq15A9u+bQtRvvR0WNvER9H3miLCzFebSKkgEe",
+	"ty1+e+LQ9bPGrMeC1buuf4v4d92YcxBlnnVHPEdY2d0Ro2cZroEbhvh4LyQNRfCxBW4TKNh9hdue5PBZ",
+	"Lrgxou22yG2GFJp2nqPP/pGEYWZu31J4UtS020SwE/aSpya30aT9K5D+q5Sodb1cFtCT5xqC5qEaBvua",
+	"TOzgqJk44KucFgUxPypif67L/sqGcu0TBsZYBl93nj14Qlx29ompfCpzB3/PjTeH8q3nZiHvdxmfOha0",
+	"xxVA3ngdYJ4cSWyf+Esj725G7McSOo1gw6W6i9b48Wx8n26u93ET4gPzOEAavAzAc2IZzZ7mcBH6f3ic",
+	"/qrv3O9g41wXR+r8LDb27ZVUg2S0CNdzAyIrfggY0Sxrn6dS5KAC+cIH1v9y/uE8XM/zaX+99xtxoBah",
+	"QV0TVsag6dp4zfjh6VmwQVg80SPVuzNiEzMhxmx+4v7i/n8HAA==",
 }
 
 // decodeSpec returns the embedded OpenAPI spec as raw JSON bytes,

@@ -8,18 +8,32 @@ WHERE m.stage <> 'done' AND m.due <= sqlc.arg(now)::timestamptz
     WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')
   );
 
--- LessonCandidates returns every primary, unfinished resource of every
--- available concept, in all categories; filtering and scoring happen in Go.
--- name: LessonCandidates :many
+-- StudyCandidates returns every primary, unfinished resource of every
+-- concept that is available or already learned (not done), with its stage.
+-- The Study screen filters them in Go: Learn takes available concepts, and
+-- Practice also takes learned ones.
+-- name: StudyCandidates :many
 SELECT cr.concept_id, cr.resource_id, r.kind AS category,
        cr.minutes AS segment_minutes, r.minutes AS resource_minutes,
-       cr.progress, c.area_id, c.provisional, a.weight AS area_weight
+       cr.progress, c.area_id, c.provisional, a.weight AS area_weight, s.stage
 FROM concept_resources cr
 JOIN resources r ON r.id = cr.resource_id
 JOIN concepts c ON c.id = cr.concept_id
 JOIN areas a ON a.id = c.area_id
 JOIN concept_status s ON s.concept_id = c.id
-WHERE s.stage = 'available' AND cr.is_primary AND cr.progress <> 'done';
+WHERE s.stage NOT IN ('locked', 'done') AND cr.is_primary AND cr.progress <> 'done';
+
+-- NextReviewAt: when the next reviewable concept (see ReviewQueueSize)
+-- becomes due; no rows when none is scheduled.
+-- name: NextReviewAt :one
+SELECT m.due FROM concept_mastery m
+WHERE m.stage <> 'done' AND m.due > sqlc.arg(now)::timestamptz
+  AND EXISTS (
+    SELECT 1 FROM questions q
+    WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')
+  )
+ORDER BY m.due
+LIMIT 1;
 
 -- DescendantCounts: how many concepts transitively depend on each concept.
 -- name: DescendantCounts :many

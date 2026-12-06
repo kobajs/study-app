@@ -20,6 +20,8 @@ type Candidate struct {
 	// Unlock is the number of concepts that transitively depend on this one,
 	// normalized to 0..1 by the graph maximum.
 	Unlock float64
+	// Stage is the concept's stage (available, learning, firm, mastered).
+	Stage string
 
 	Score float64
 }

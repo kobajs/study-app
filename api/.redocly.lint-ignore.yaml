@@ -4,3 +4,4 @@ openapi.yaml:
     - '#/paths/~1health/get/responses' # no input; only 200 or 5xx
     - '#/paths/~1areas/get/responses' # no parameters
     - '#/paths/~1reviews~1queue/get/responses' # no input; an empty queue is a 200
+    - '#/paths/~1study~1summary/get/responses' # no input; empty counts are a 200

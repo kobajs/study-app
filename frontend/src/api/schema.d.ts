@@ -262,6 +262,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/study/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Counts for the Study screen cards
+         * @description All counts are numbers of concepts.
+         */
+        get: operations["getStudySummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/concepts:pick": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pick the next concept to study
+         * @description Scores concepts (not resources) and draws one from the best ones. The user then chooses which of the returned resources to start with POST /lessons. Nothing is written. Concepts in exclude are left out; when that leaves nothing, the exclusion is ignored and the draw starts over.
+         */
+        post: operations["pickConcept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start a lesson on a chosen resource
+         * @description Starts a lesson (study_session) on a primary, unfinished resource of the concept and marks it in progress. The concept must be available, or already learned (not done) when the resource is a practice.
+         */
+        post: operations["startLesson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/lessons/pick": {
         parameters: {
             query?: never;
@@ -656,6 +716,47 @@ export interface components {
         ParseImportRequest: {
             text: string;
         };
+        /** @enum {string} */
+        StudyMode: "learn" | "practice";
+        StudySummary: {
+            /** @description Available concepts with an unfinished primary resource of any category. */
+            learn: number;
+            /** @description Concepts with an unfinished primary practice resource, available or already learned (not done). Overlaps with learn. */
+            practice: number;
+            /** @description Due concepts with an active select question. */
+            review: number;
+            /** @description Learn and Practice are blocked while review is over this. */
+            review_queue_limit: number;
+            /**
+             * Format: date-time
+             * @description When the next reviewable concept becomes due, if none is due now.
+             */
+            next_review_at?: string | null;
+        };
+        ConceptPickRequest: {
+            mode: components["schemas"]["StudyMode"];
+            /** @description Concepts already offered in this sitting ("Something else"). */
+            exclude?: number[];
+        };
+        /**
+         * @description outcome=concept → concept and resources are set.
+         *     outcome=review_first → review_queue_size is set.
+         *     outcome=nothing → nothing to study in this mode right now.
+         */
+        ConceptPickResult: {
+            /** @enum {string} */
+            outcome: "concept" | "review_first" | "nothing";
+            concept?: components["schemas"]["Concept"];
+            /** @description Unfinished primary resources to choose from: in progress first, then video, reading, practice. In practice mode, only practices. */
+            resources?: components["schemas"]["ConceptResource"][];
+            review_queue_size?: number;
+        };
+        LessonStartRequest: {
+            /** Format: int64 */
+            concept_id: number;
+            /** Format: int64 */
+            resource_id: number;
+        };
         LessonPickRequest: {
             category: components["schemas"]["Category"];
             /** @description Available time (optional). */
@@ -697,6 +798,8 @@ export interface components {
         LessonCompleteResult: {
             /** Format: int64 */
             session_id: number;
+            /** @description The concept was already learned before this lesson (e.g. a practice after the video): it is not rescheduled and has no quick questions. */
+            follow_up?: boolean;
             questions: components["schemas"]["QuestionPublic"][];
         };
         ReviewQueue: {
@@ -1351,6 +1454,78 @@ export interface operations {
             };
             400: components["responses"]["BadRequest"];
             502: components["responses"]["UpstreamError"];
+        };
+    };
+    getStudySummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Card counts */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudySummary"];
+                };
+            };
+        };
+    };
+    pickConcept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConceptPickRequest"];
+            };
+        };
+        responses: {
+            /** @description The picked concept and its resources, or why there is none */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConceptPickResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+        };
+    };
+    startLesson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonStartRequest"];
+            };
+        };
+        responses: {
+            /** @description The started lesson */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lesson"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
         };
     };
     pickLesson: {
