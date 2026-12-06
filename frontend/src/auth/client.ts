@@ -21,3 +21,22 @@ export async function getToken(): Promise<string | undefined> {
     return undefined
   }
 }
+
+let ending: Promise<void> | undefined
+
+/**
+ * Ends the Neon Auth session after the API rejected our token (401), so the
+ * gate shows the sign-in screen instead of an error on every screen.
+ * Concurrent 401s share one sign-out.
+ */
+export function endSession(): Promise<void> {
+  if (!authClient) return Promise.resolve()
+  const client = authClient
+  ending ??= client
+    .signOut()
+    .then(() => undefined, () => undefined)
+    .finally(() => {
+      ending = undefined
+    })
+  return ending
+}

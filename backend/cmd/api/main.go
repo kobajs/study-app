@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kobajs/study-app/backend/db"
@@ -94,7 +95,10 @@ func run() error {
 // writes it next to the pooled DATABASE_URL), migrations run over that direct
 // connection: a transaction-mode pooler drops session state between statements.
 func migrate(ctx context.Context, pool *pgxpool.Pool) error {
-	direct := os.Getenv("DATABASE_URL_UNPOOLED")
+	direct, err := directURL(os.Getenv("DATABASE_URL"), os.Getenv("DATABASE_URL_UNPOOLED"))
+	if err != nil {
+		return err
+	}
 	if direct == "" {
 		return db.Migrate(ctx, pool)
 	}
@@ -104,6 +108,33 @@ func migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	}
 	defer migratePool.Close()
 	return db.Migrate(ctx, migratePool)
+}
+
+// directURL returns direct when it is set and reaches the same database as
+// pooled: same user, database and host once Neon's "-pooler" suffix is
+// removed from the endpoint name. A mismatch is an error, so a stale variable
+// cannot migrate a database the app does not use.
+func directURL(pooled, direct string) (string, error) {
+	if direct == "" {
+		return "", nil
+	}
+	p, err := pgconn.ParseConfig(pooled)
+	if err != nil {
+		return "", fmt.Errorf("DATABASE_URL: %w", err)
+	}
+	d, err := pgconn.ParseConfig(direct)
+	if err != nil {
+		return "", fmt.Errorf("DATABASE_URL_UNPOOLED: %w", err)
+	}
+	endpoint, rest, _ := strings.Cut(p.Host, ".")
+	host := strings.TrimSuffix(endpoint, "-pooler")
+	if rest != "" {
+		host += "." + rest
+	}
+	if d.Host != host || d.Database != p.Database || d.User != p.User {
+		return "", errors.New("DATABASE_URL_UNPOOLED does not point at the database in DATABASE_URL")
+	}
+	return direct, nil
 }
 
 // authOption turns on Neon Auth when NEON_AUTH_BASE_URL is set: every route

@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { authClient } from './client'
+import { gateView } from './gate'
 import { authErrorMessage } from './messages'
 
 type Client = NonNullable<typeof authClient>
@@ -13,9 +14,21 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
 function SessionGate({ client, children }: { client: Client; children: ReactNode }) {
   const session = client.useSession()
-  if (session.isPending) return <p className="placeholder auth-loading">Loading…</p>
-  if (!session.data?.user) return <SignIn client={client} />
-  return <>{children}</>
+  const view = gateView({ isPending: session.isPending, hasUser: !!session.data?.user, failed: !!session.error })
+  if (view === 'app') return <>{children}</>
+  if (view === 'loading') return <p className="placeholder auth-loading">Loading…</p>
+  if (view === 'sign-in') return <SignIn client={client} />
+  return (
+    <div className="app auth">
+      <div className="card stack auth-card">
+        <h1>Study</h1>
+        <p className="error" role="alert">
+          Could not check your sign-in. {authErrorMessage(session.error)}
+        </p>
+        <button onClick={() => void session.refetch()}>Try again</button>
+      </div>
+    </div>
+  )
 }
 
 function SignIn({ client }: { client: Client }) {
@@ -59,17 +72,25 @@ function SignIn({ client }: { client: Client }) {
 /** Sign-out link for the header; nothing when sign-in is off. */
 export function SignOutButton() {
   const queryClient = useQueryClient()
+  const [failed, setFailed] = useState(false)
   if (!authClient) return null
   const client = authClient
   return (
     <button
-      className="link small"
+      className={`link small${failed ? ' danger' : ''}`}
+      title={failed ? 'Sign-out failed. Check your connection and try again.' : undefined}
       onClick={async () => {
-        await client.signOut()
-        queryClient.clear()
+        setFailed(false)
+        try {
+          const res = await client.signOut()
+          if (res?.error) throw res.error
+          queryClient.clear()
+        } catch {
+          setFailed(true)
+        }
       }}
     >
-      Sign out
+      {failed ? 'Sign out failed, retry' : 'Sign out'}
     </button>
   )
 }

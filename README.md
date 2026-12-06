@@ -74,7 +74,7 @@ Set in `.env` (see [`.env.example`](.env.example)):
 | Variable | Purpose |
 |---|---|
 | `DATABASE_URL` | Postgres connection string (on Neon, the pooled one) |
-| `DATABASE_URL_UNPOOLED` | Optional direct (non-pooled) connection string, used for migrations when set. `neon env pull` writes both to `.env.local`, which the Makefile does not read |
+| `DATABASE_URL_UNPOOLED` | Optional (production): direct, non-pooled connection string for `MIGRATE_ON_START`. It must reach the same database as `DATABASE_URL`, or the API refuses to start. `make migrate` always uses `DATABASE_URL` |
 | `PORT` | API port (default `8080`) |
 | `CORS_ORIGINS` | Allowed origins in production, comma-separated |
 | `MIGRATE_ON_START` | `true` to run the embedded migrations when the API starts (used in production) |
@@ -87,6 +87,16 @@ Set in `.env` (see [`.env.example`](.env.example)):
 | `AUTH_DISABLED` | `true` runs the API without auth. The Makefile defaults it to `true` for local runs; without it and without `NEON_AUTH_BASE_URL` the API refuses to start |
 
 The frontend reads, at build time, `VITE_API_BASE_URL` when the API is on another origin and `VITE_NEON_AUTH_URL` (the same value as `NEON_AUTH_BASE_URL`) to require sign-in; leave it empty when the API runs with `AUTH_DISABLED=true`. See [`frontend/.env.example`](frontend/.env.example).
+
+### Neon
+
+The Neon project config (`neon.ts`, the gitignored `.neon` link and the `@neon/config` dependencies) lives in [`neon/`](neon/). Run `neon` commands from there:
+
+```bash
+cd neon && npm ci && neon config plan
+```
+
+`neon env pull`, `neon deploy`, `neon link` and `neon checkout` write the branch's variables into an existing `.env` next to `.neon`, else `.env.local`. Run from `neon/`, they land in the gitignored `neon/.env.local` and never touch the root `.env`, whose `DATABASE_URL` `make check` (throwaway test databases) and `make migrate` use. Never point the root `.env` at a Neon production branch.
 
 ### Neon Auth
 

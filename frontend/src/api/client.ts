@@ -1,6 +1,6 @@
 import createFetchClient from 'openapi-fetch'
 import createClient from 'openapi-react-query'
-import { getToken } from '../auth/client'
+import { endSession, getToken } from '../auth/client'
 import type { components, paths } from './schema'
 
 // In production VITE_API_BASE_URL points to https://api.<domain>; in dev Vite proxies /api.
@@ -15,6 +15,11 @@ fetchClient.use({
     const token = await getToken()
     if (token) request.headers.set('Authorization', `Bearer ${token}`)
     return request
+  },
+  async onResponse({ response }) {
+    // The API rejected the token: drop the session so the sign-in screen shows.
+    if (response.status === 401) await endSession()
+    return response
   },
 })
 
