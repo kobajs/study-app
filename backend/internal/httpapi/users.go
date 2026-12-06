@@ -9,7 +9,12 @@ import (
 )
 
 func (s *Server) GetMe(ctx context.Context, _ GetMeRequestObject) (GetMeResponseObject, error) {
-	return GetMe200JSONResponse(toUser(currentUser(ctx))), nil
+	// The stored row, so local runs (a fixed user in the context) show it too.
+	u, err := s.q.GetUser(ctx, uid(ctx))
+	if err != nil {
+		return nil, err
+	}
+	return GetMe200JSONResponse(toUser(u)), nil
 }
 
 func (s *Server) ListUsers(ctx context.Context, _ ListUsersRequestObject) (ListUsersResponseObject, error) {

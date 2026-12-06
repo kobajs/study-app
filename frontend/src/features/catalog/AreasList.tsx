@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { $api, type Schema } from '../../api/client'
 import { DueText, ErrorText, StageBadge } from '../../ui'
+import { StarterOffer } from './StarterOffer'
 
 export function AreasList({ onOpenConcept, onImport }: { onOpenConcept: (id: number) => void; onImport: () => void }) {
   const areas = $api.useQuery('get', '/areas')
@@ -25,8 +26,11 @@ export function AreasList({ onOpenConcept, onImport }: { onOpenConcept: (id: num
         <span className="muted small">{concepts.data.length} concepts</span>
         <button className="link" onClick={onImport}>Import many…</button>
       </div>
-      {areas.data.length === 0 && (
-        <p className="muted">No areas yet. Create one below, or import a whole list of concepts at once.</p>
+      {areas.data.length === 0 && concepts.data.length === 0 && (
+        <>
+          <StarterOffer />
+          <p className="muted">Or create an area below, or import a whole list of concepts at once.</p>
+        </>
       )}
       {areas.data.map((a) => (
         <AreaCard key={a.id} area={a} concepts={byArea.get(a.id) ?? []} onOpenConcept={onOpenConcept} />
