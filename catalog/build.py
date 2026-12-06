@@ -51,23 +51,66 @@ def xu2(segment):
     return book("System Design Interview Vol. 2 (Alex Xu)", segment)
 
 
-def video(title, segment, minutes=None):
-    r = {"title": title, "kind": "video", "segment": segment}
-    if minutes:
-        r["segment_minutes"] = minutes
-    return r
+def video(title, segment):
+    return {"title": title, "kind": "video", "segment": segment}
 
 
-def hub_dsa(segment, minutes=None):
-    return video("hub.la: Estruturas de Dados e Algoritmos", segment, minutes)
+# hub.la combo: one resource per course module. Minutes are the sum of the lessons listed
+# in the segment, as shown on hub.la.
+HUB = "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/"
+HUB_MODULES = {
+    ("Estruturas de Dados e Algoritmos", "Estruturas de dados"): "AxB80ZGlMfz6",
+    ("Estruturas de Dados e Algoritmos", "Preparo Para Entrevistas"): "PwkUDG4TrKiU",
+    ("Estruturas de Dados e Algoritmos", "Arrays"): "sn3B150ZoJsF",
+    ("Estruturas de Dados e Algoritmos", "Strings"): "6EHITXdhzqTU",
+    ("Estruturas de Dados e Algoritmos", "Linked Lists"): "12uRcdoc6G09",
+    ("Estruturas de Dados e Algoritmos", "Sorting"): "YIpExt0nCGFs",
+    ("Estruturas de Dados e Algoritmos", "Binários"): "gnGm6x94dQOu",
+    ("Estruturas de Dados e Algoritmos", "Binary Trees"): "WgXxQjSUaVMZ",
+    ("Estruturas de Dados e Algoritmos", "Grafos"): "FryZrxaEWlWG",
+    ("Estruturas de Dados e Algoritmos", "Stack"): "rZeXgLb5lSdf",
+    ("Estruturas de Dados e Algoritmos", "Heap"): "ijRVhPeEklXN",
+    ("Estruturas de Dados e Algoritmos", "LeetCode"): "relYwgN6ZG9J",
+    ("Estruturas de Dados e Algoritmos", "Módulo Bônus"): "0UCVpji7EaiM",
+    ("Os 10 LeetCodes", "Os 10 LeetCodes que mais caem em entrevistas"): "PNyYNiGOwHYE",
+    ("System Design", "Intro"): "YC5irrjpqkgV",
+    ("System Design", "Bancos de Dados (SQL)"): "HrnOmRsXe4kJ",
+    ("System Design", "NoSQL"): "gziyWxEasXOr",
+    ("System Design", "Queues (Filas)"): "CIdraiUbgNs5",
+    ("System Design", "Load Balancers"): "jwfLGhLYOceQ",
+    ("System Design", "API Gateway"): "X33lC4c9TnVn",
+    ("System Design", "Networking"): "HCPwrJCetjck",
+    ("System Design", "Auth"): "fSSrbnJdqGYo",
+    ("System Design", "DNS"): "uvZM3TSTQQke",
+    ("System Design", "Sequencer"): "crvSAUrx28oB",
+    ("System Design", "Blob Store"): "rius0R5HkcoL",
+    ("System Design", "Cache"): "ZKnZjpEmcKHH",
+    ("System Design", "CDN"): "xzGTYHrf7CG2",
+    ("System Design", "Conceitos Adicionais e Padrões de Arquitetura"): "vlPwKTIFKuwz",
+    ("System Design", "Microsserviços e Monolitos"): "FtyPYNsrDLjJ",
+    ("System Design", "Requisitos e Estimativas"): "fCesouELBp2z",
+    ("System Design", "Deploys e Escalabilidade"): "ZVQyLIszGYJB",
+    ("System Design", "Preparação Para Entrevistas"): "W9czcnPr8GVx",
+    ("System Design", "Entrevistas na Prática"): "V3aj1VAVfUzA",
+    ("System Design", "Bônus: Mock Interviews"): "c7xNYxQqUUR8",
+}
 
 
-def hub_top10(segment, minutes=None):
-    return video("hub.la: Os 10 LeetCodes que mais caem em entrevistas", segment, minutes)
+def hub(course, module, lessons, minutes):
+    return {"title": f"hub.la {course}: {module}", "kind": "video", "url": HUB + HUB_MODULES[(course, module)],
+            "segment": lessons, "segment_minutes": minutes}
 
 
-def hub_sd(segment, minutes=None):
-    return video("hub.la: System Design", segment, minutes)
+def hub_dsa(module, lessons, minutes):
+    return hub("Estruturas de Dados e Algoritmos", module, lessons, minutes)
+
+
+def hub_top10(lessons, minutes):
+    return hub("Os 10 LeetCodes", "Os 10 LeetCodes que mais caem em entrevistas", lessons, minutes)
+
+
+def hub_sd(module, lessons, minutes):
+    return hub("System Design", module, lessons, minutes)
 
 
 def kleppmann(segment):
@@ -135,75 +178,88 @@ def hard(name, area=None):
 # ===== Data structures and algorithms =====
 A = "Data structures and algorithms"
 c(A, "Big O", "Time and space complexity, common runtimes, amortized analysis.", [
-    hub_dsa("Big O Notation", 17),
+    hub_dsa("Estruturas de dados", "Big O Notation", 17),
     neetcode("Arrays & Hashing", ["Contains Duplicate", "Valid Anagram"]),
 ])
 c(A, "Arrays", "Dynamic arrays, in-place updates, prefix sums and matrix traversal.", [
-    hub_dsa("Arrays [Aula também disponível no Youtube] + module 4: Arrays", 16),
+    hub_dsa("Arrays", "Arrays estáticos vs dinâmicos + Cache e Arrays + Intersecção Entre Arrays + "
+            "Problema complexo de subarrays", 39),
+    hub_dsa("Estruturas de dados", "Arrays [Aula também disponível no Youtube]", 16),
     neetcode("Arrays & Hashing", ["Product of Array Except Self", "Valid Sudoku", "Longest Consecutive Sequence"]),
 ], [hard("Big O")])
 c(A, "Hash maps and sets", "Hashing, collisions, load factor; counting and lookup patterns.", [
-    hub_dsa("Hashmap + Módulo Bônus: Implementando um HashMap", 28),
+    hub_dsa("Estruturas de dados", "Hashmap", 12),
+    hub_dsa("Módulo Bônus", "Implementando um HashMap", 16),
+    hub_dsa("Arrays", "Mapas de Frequência + Hash / Elementos Duplicados + Problema com HashMap", 15),
     hub_top10("Hashmap (1. Two Sum)", 9),
     neetcode("Arrays & Hashing", ["Two Sum", "Group Anagrams", "Top K Frequent Elements", "Encode and Decode Strings"]),
 ], [hard("Arrays")])
 c(A, "Strings", "String building, character counting, palindromes and parsing.", [
-    hub_dsa("Module 5: Strings"),
+    hub_dsa("Strings", "Imutabilidade e Strings + Inverter Strings", 19),
     hi("ai-coding/patterns/string-matching", "String Matching & Parsing"),
 ], [soft("Arrays"), soft("Hash maps and sets")])
 c(A, "Two pointers", "Converging and same-direction pointers over sorted arrays and strings.", [
     hi("code/two-pointers/overview", "Two Pointers"),
-    hub_top10("Two Pointer (125. Valid Palindrome)"),
+    hub_dsa("Arrays", "Two Pointer", 6),
+    hub_top10("Two Pointer (125. Valid Palindrome)", 7),
     neetcode("Two Pointers", ["Valid Palindrome", "Two Sum II", "3Sum", "Container With Most Water", "Trapping Rain Water"]),
 ], [hard("Arrays")])
 c(A, "Sliding window", "Fixed and variable-length windows with a hash map or counter.", [
     hi("code/sliding-window/variable-length", "Variable Length Sliding Window"),
-    hub_top10("Sliding Window (3. Longest Substring Without Repeating Characters)"),
+    hub_dsa("Arrays", "Sliding Window", 8),
+    hub_top10("Sliding Window (3. Longest Substring Without Repeating Characters)", 8),
     neetcode("Sliding Window", ["Best Time to Buy And Sell Stock", "Longest Substring Without Repeating Characters",
                                 "Longest Repeating Character Replacement", "Permutation In String",
                                 "Minimum Window Substring", "Sliding Window Maximum"]),
 ], [hard("Two pointers"), soft("Hash maps and sets")])
 c(A, "Binary search", "Search in sorted data, rotated arrays and binary search on the answer.", [
+    hub_dsa("Arrays", "Binary Search + Exponential Search", 13),
     hi("code/binary-search/overview", "Binary Search"),
     neetcode("Binary Search", ["Binary Search", "Search a 2D Matrix", "Koko Eating Bananas",
                                "Find Minimum In Rotated Sorted Array", "Search In Rotated Sorted Array",
                                "Time Based Key Value Store", "Median of Two Sorted Arrays"]),
 ], [hard("Arrays")])
 c(A, "Linked lists", "Pointer manipulation, dummy heads, reversal and merging.", [
-    hub_dsa("Linked Lists + module 6: Linked Lists", 6),
+    hub_dsa("Linked Lists", "Implementação Linked Lists + Inverter uma linked list + "
+            "Palíndromo em Linked Lists", 22),
+    hub_dsa("Estruturas de dados", "Linked Lists", 6),
     hi("code/linked-list/overview", "Linked List"),
-    hub_top10("Linked Lists (21. Merge Two Sorted Lists)"),
+    hub_top10("Linked Lists (21. Merge Two Sorted Lists)", 9),
     neetcode("Linked List", ["Reverse Linked List", "Merge Two Sorted Lists", "Reorder List",
                              "Remove Nth Node From End of List", "Copy List With Random Pointer",
                              "Add Two Numbers", "Merge K Sorted Lists", "Reverse Nodes In K Group"]),
 ], [hard("Big O")])
 c(A, "Fast and slow pointers", "Cycle detection and finding the middle with two speeds.", [
+    hub_dsa("Linked Lists", "Encontrar o meio de uma linked list + Encontrar ciclos na linked list", 9),
     hi("code/linked-list/linked-list-cycle", "Linked List Cycle"),
     neetcode("Linked List", ["Linked List Cycle", "Find The Duplicate Number"]),
 ], [hard("Linked lists"), soft("Two pointers")])
 c(A, "Stack", "LIFO processing, matching brackets, expression evaluation, min stack.", [
-    hub_dsa("Stack | Pilha + Resolvendo exercício de parênteses balanceados + Implementando min stack", 18),
+    hub_dsa("Stack", "Primeira implementação de stack + Implementando stack com linked list + "
+            "Implementando min stack + Resolvendo exercício de parênteses balanceados", 27),
     hi("code/stack/overview", "Stack"),
-    hub_top10("Stack (155. Min stack)"),
+    hub_top10("Stack (155. Min stack)", 7),
     neetcode("Stack", ["Valid Parentheses", "Min Stack", "Evaluate Reverse Polish Notation", "Generate Parentheses"]),
 ], [hard("Arrays")])
 c(A, "Monotonic stack", "Next greater/smaller element and histogram problems.", [
-    hub_dsa("Monotonic Stack [AULA NOVA] + 739. Daily Temperatures", 21),
+    hub_dsa("Stack", "Resolvendo exercício de Stack (739. Daily Temperatures) + Monotonic Stack", 21),
     hi("code/stack/monotonic-stack", "Monotonic Stack"),
     neetcode("Stack", ["Daily Temperatures", "Car Fleet", "Largest Rectangle In Histogram"]),
 ], [hard("Stack")])
 c(A, "Queues and deques", "FIFO queues, circular buffers and monotonic deques.", [
-    hub_dsa("Queues | Filas + Fila Circular [AULA NOVA]", 18),
+    hub_dsa("Estruturas de dados", "Queues | Filas", 5),
+    hub_dsa("LeetCode", "Fila Circular", 13),
     neetcode("Sliding Window", ["Sliding Window Maximum"]),
 ], [hard("Arrays")])
 c(A, "Sorting", "Merge sort, quicksort, heap sort, stability and quickselect.", [
-    hub_dsa("Module 7: Sorting"),
+    hub_dsa("Sorting", "BubbleSort + QuickSort + MergeSort", 41),
     neetcode("Heap / Priority Queue", ["Kth Largest Element In An Array"]),
 ], [hard("Big O")])
 c(A, "Binary trees", "Tree DFS with recursion: return values, passing state down, path problems.", [
-    hub_dsa("Binary Trees | Árvores Binárias + module 9: Binary Trees"),
+    hub_dsa("Binary Trees", "Implementação Binary Tree + Binary Tree Traversals + DFS + LeetCode com DFS", 29),
+    hub_dsa("Estruturas de dados", "Binary Trees | Árvores Binárias", 2),
     hi("code/depth-first-search/introduction", "Depth-First Search"),
-    hub_top10("Árvores Binárias (104. Maximum Depth of Binary Tree)"),
+    hub_top10("Árvores Binárias (104. Maximum Depth of Binary Tree)", 8),
     neetcode("Trees", ["Invert Binary Tree", "Maximum Depth of Binary Tree", "Diameter of Binary Tree",
                        "Balanced Binary Tree", "Same Tree", "Subtree of Another Tree",
                        "Count Good Nodes In Binary Tree", "Binary Tree Maximum Path Sum",
@@ -216,11 +272,13 @@ c(A, "Binary search trees", "BST invariants, validation, in-order traversal and 
                        "Kth Smallest Element In a Bst"]),
 ], [hard("Binary trees")])
 c(A, "Tree BFS", "Level-order traversal with a queue.", [
+    hub_dsa("Binary Trees", "BFS + LeetCode com BFS", 13),
     hi("code/breadth-first-search/fundamentals", "Breadth-First Search"),
     neetcode("Trees", ["Binary Tree Level Order Traversal", "Binary Tree Right Side View"]),
 ], [hard("Binary trees"), soft("Queues and deques")])
 c(A, "Heap", "Binary heaps and priority queues: top-k, two heaps, k-way merge.", [
-    hub_dsa("Heap parte 1 + Heap parte 2 + Implementação de Heap", 22),
+    hub_dsa("Heap", "Heap parte 1 + Heap parte 2 + Implementação de Heap + Exercício 1 de Heap + "
+            "Exercício 2 de Heap", 41),
     hi("code/heap/overview", "Heap"),
     neetcode("Heap / Priority Queue", ["Kth Largest Element In a Stream", "Last Stone Weight",
                                        "K Closest Points to Origin", "Task Scheduler", "Design Twitter",
@@ -232,12 +290,14 @@ c(A, "Intervals", "Sorting by start, merging and sweeping intervals.", [
                            "Meeting Rooms II", "Minimum Interval to Include Each Query"]),
 ], [hard("Sorting")])
 c(A, "Tries", "Prefix trees for word search and autocomplete.", [
+    hub_dsa("Estruturas de dados", "Trie", 4),
     neetcode("Tries", ["Implement Trie Prefix Tree", "Design Add And Search Words Data Structure", "Word Search II"]),
 ], [hard("Binary trees"), soft("Strings")])
 c(A, "Graphs", "Adjacency lists, DFS on graphs and grids, connected components.", [
-    hub_dsa("Grafos + module 10: Grafos"),
+    hub_dsa("Grafos", "Clonar um Grafo + Grafo Direcionado", 15),
+    hub_dsa("Estruturas de dados", "Grafos", 1),
     hi("code/depth-first-search/graphs-overview", "Graphs Overview"),
-    hub_top10("Grafos (200. Number of Islands)"),
+    hub_top10("Grafos (200. Number of Islands)", 13),
     neetcode("Graphs", ["Number of Islands", "Clone Graph", "Max Area of Island", "Pacific Atlantic Water Flow",
                         "Surrounded Regions"]),
 ], [hard("Binary trees"), soft("Hash maps and sets")])
@@ -246,6 +306,7 @@ c(A, "Graph BFS", "Shortest paths in unweighted graphs and multi-source BFS.", [
     neetcode("Graphs", ["Rotting Oranges", "Walls And Gates", "Word Ladder"]),
 ], [hard("Graphs"), soft("Tree BFS")])
 c(A, "Topological sort", "Ordering a DAG with Kahn's algorithm or DFS; cycle detection.", [
+    hub_dsa("Grafos", "Exercício de Grafo no LeetCode (207. Course Schedule)", 9),
     hi("ai-coding/patterns/topological-sort", "Topological Sort"),
     neetcode("Graphs", ["Course Schedule", "Course Schedule II", "Alien Dictionary"]),
 ], [hard("Graphs")])
@@ -254,6 +315,8 @@ c(A, "Union-find", "Disjoint sets with path compression and union by rank.", [
                         "Graph Valid Tree"]),
 ], [hard("Graphs")])
 c(A, "Weighted shortest paths", "Dijkstra, Bellman-Ford and when to use each.", [
+    hub_dsa("Grafos", "Algoritmo de Dijkstra (Explicação) + Implementação do algoritmo de Dijkstra + "
+            "Exercício de Dijkstra no LeetCode", 31),
     hi("ai-coding/patterns/graph-search", "Graph Search & Pathfinding"),
     neetcode("Advanced Graphs", ["Network Delay Time", "Swim In Rising Water", "Cheapest Flights Within K Stops",
                                  "Reconstruct Itinerary"]),
@@ -274,16 +337,16 @@ c(A, "Greedy algorithms", "Local choices with an exchange argument; jump game an
                         "Merge Triplets to Form Target Triplet", "Partition Labels", "Valid Parenthesis String"]),
 ], [soft("Sorting")])
 c(A, "1-D dynamic programming", "Memoization vs tabulation; linear recurrences.", [
-    hub_dsa("Dynamic Programming 1", 8),
+    hub_dsa("LeetCode", "Dynamic Programming 1", 8),
     hi("ai-coding/patterns/dynamic-programming", "Dynamic Programming"),
-    hub_top10("Dynamic Programming (198. House robber)"),
+    hub_top10("Dynamic Programming (198. House robber)", 12),
     neetcode("1-D Dynamic Programming", ["Climbing Stairs", "Min Cost Climbing Stairs", "House Robber",
                                          "House Robber II", "Longest Palindromic Substring", "Palindromic Substrings",
                                          "Decode Ways", "Coin Change", "Maximum Product Subarray", "Word Break",
                                          "Longest Increasing Subsequence", "Partition Equal Subset Sum"]),
 ], [soft("Backtracking")])
 c(A, "2-D dynamic programming", "Grid DP, knapsack, LCS and edit distance.", [
-    hub_dsa("Dynamic Programming 2 + Knapsack", 28),
+    hub_dsa("LeetCode", "Dynamic Programming 2 + Knapsack", 28),
     neetcode("2-D Dynamic Programming", ["Unique Paths", "Longest Common Subsequence",
                                          "Best Time to Buy And Sell Stock With Cooldown", "Coin Change II",
                                          "Target Sum", "Interleaving String", "Longest Increasing Path In a Matrix",
@@ -291,7 +354,8 @@ c(A, "2-D dynamic programming", "Grid DP, knapsack, LCS and edit distance.", [
                                          "Regular Expression Matching"]),
 ], [hard("1-D dynamic programming")])
 c(A, "Bit manipulation", "Masks, XOR tricks, counting bits.", [
-    hub_dsa("Module 8: Binários"),
+    hub_dsa("Binários", "Introdução + Left e right shift + AND, OR, NOT, XOR + "
+            "Problema de LeetCode com XOR + Problema de LeetCode com >> e &", 17),
     hub_top10("Operações com Binários (191. Number of 1 bits)", 6),
     neetcode("Bit Manipulation", ["Single Number", "Number of 1 Bits", "Counting Bits", "Reverse Bits",
                                   "Missing Number", "Sum of Two Integers", "Reverse Integer"]),
@@ -301,16 +365,17 @@ c(A, "Math and matrix problems", "Matrix rotation, spiral order, fast exponentia
                                  "Pow(x, n)", "Multiply Strings", "Detect Squares"]),
 ], [soft("Arrays")])
 c(A, "Data structure design", "Composing structures for an API: LRU cache, time-based store.", [
-    hub_dsa("LRU Cache", 19),
+    hub_dsa("LeetCode", "LRU Cache", 19),
     hi("ai-coding/patterns/data-structure-design", "Data Structure Design"),
     neetcode("Linked List", ["LRU Cache"]),
 ], [hard("Hash maps and sets"), hard("Linked lists")])
 c(A, "Bloom filters", "Probabilistic membership with false positives; sizing and hash count.", [
-    hub_dsa("Módulo Bônus: Bloom Filter", 12),
+    hub_dsa("Módulo Bônus", "Bloom Filter", 12),
     hi("system-design/deep-dives/data-structures-for-big-data", "Data Structures for Big Data"),
 ], [hard("Hash maps and sets")])
 c(A, "Coding interview approach", "Clarify, find the pattern, talk through trade-offs, test by hand.", [
-    hub_dsa("Module 3: Preparo Para Entrevistas"),
+    hub_dsa("Preparo Para Entrevistas", "O que os entrevistadores buscam + "
+            "Lidando com Multiplas Resoluções em uma Entrevista + Preparo Para Entrevista e Modelos", 17),
     web("Beyond Cracking the Coding Interview (free chapters)",
         "https://interviewing.io/blog/nine-free-chapters-of-beyond-cracking-the-coding-interview"),
     web("Tech Interview Handbook: Coding interview techniques",
@@ -323,7 +388,7 @@ D = "Distributed systems"
 c(D, "Partitioning", "Splitting data across nodes: key-range vs hash, rebalancing, hot spots.", [
     ddia("ch. 6"),
     hi("system-design/core-concepts/sharding", "Sharding"),
-    hub_sd("Sharding + Particoes logicas"),
+    hub_sd("Bancos de Dados (SQL)", "Sharding + Particoes logicas", 27),
 ])
 c(D, "Replication", "Keeping copies of the same data on several nodes.", [
     ddia("ch. 5"),
@@ -335,11 +400,11 @@ c(D, "Leaderless replication and quorums", "Dynamo-style replication, read/write
 ], [hard("Replication")])
 c(D, "CAP theorem", "Consistency vs availability under partitions; PACELC.", [
     hi("system-design/core-concepts/cap-theorem", "CAP Theorem"),
-    hub_sd("teorema de CAP"),
+    hub_sd("Bancos de Dados (SQL)", "teorema de CAP", 10),
 ], [soft("Replication")])
 c(D, "Transactions and isolation levels", "ACID vs BASE, anomalies, read committed, snapshot isolation, serializable.", [
     ddia("ch. 7"),
-    hub_sd("ACID + BASE"),
+    hub_sd("Bancos de Dados (SQL)", "ACID + BASE", 12),
     web("PostgreSQL docs: Transaction Isolation", "https://www.postgresql.org/docs/current/transaction-iso.html"),
 ])
 c(D, "Faults, clocks and partial failure", "Unreliable networks, clock skew, process pauses, fencing tokens.", [
@@ -382,33 +447,35 @@ c(D, "Stream processing", "Logs, event streams, windowing and stream joins.", [
 S = "System design"
 c(S, "System design delivery framework", "Requirements, core entities, API, high-level design, deep dives.", [
     hi("system-design/in-a-hurry/delivery", "Delivery Framework"),
-    hub_sd("Preparação Para Entrevistas: Framework de Design + Técnicas de System Design"),
+    hub_sd("Preparação Para Entrevistas", "Framework de Design + Técnicas de System Design", 24),
     xu1("ch. 3"),
 ])
 c(S, "Requirements and estimation", "Functional vs non-functional requirements, SLAs, Little's law, numbers to know.", [
     hi("system-design/core-concepts/numbers-to-know", "Numbers to Know"),
-    hub_sd("Requisitos e Estimativas: requirements, SLA, littles law, estimativas back of envelope"),
+    hub_sd("Requisitos e Estimativas", "requirements + SLA + littles law + estimativas back of envelope", 39),
     xu1("ch. 2"),
 ], [soft("System design delivery framework")])
 c(S, "Scaling from zero to millions", "Vertical vs horizontal scaling, stateless tiers, the classic scaling path.", [
     xu1("ch. 1"),
-    hub_sd("Intro: O que é System Design + Client Server; Escalando pra Milhões"),
+    hub_sd("Intro", "O que é System Design? + Client Server", 23),
+    hub_sd("Preparação Para Entrevistas", "Escalando pra Milhões", 13),
 ])
 c(S, "API design", "REST resources, pagination, versioning, RPC vs REST vs GraphQL.", [
     hi("system-design/core-concepts/api-design", "API Design"),
-    hub_sd("Networking: protocolo e APIS + Rest e Restful"),
+    hub_sd("Networking", "protocolo e APIS + Rest e Restful", 22),
 ], [soft("HTTP fundamentals", "Networking")])
 c(S, "Data modeling", "Entities, access patterns, normalization vs denormalization.", [
     hi("system-design/core-concepts/data-modeling", "Data Modeling"),
     ddia("ch. 2"),
 ])
 c(S, "Choosing a database", "Relational vs document, key-value, wide-column and graph stores.", [
-    hub_sd("Introdução a Bancos de Dados + DBs + NoSQL Intro"),
+    hub_sd("Bancos de Dados (SQL)", "Introdução a Bancos de Dados + DBs", 30),
+    hub_sd("NoSQL", "NoSQL Intro", 13),
     hi("system-design/deep-dives/postgres", "PostgreSQL"),
 ], [hard("Data modeling"), soft("CAP theorem", "Distributed systems")])
 c(S, "Caching", "Cache-aside, write-through, write-behind, eviction, invalidation and stampedes.", [
     hi("system-design/core-concepts/caching", "Caching"),
-    hub_sd("Cache + Estimativas com Cache + Tópicos adicionais sobre Cache"),
+    hub_sd("Cache", "Cache + Estimativas com Cache + Tópicos adicionais sobre Cache", 25),
 ], [soft("Scaling from zero to millions")])
 c(S, "Redis", "Data structures, persistence, clustering and common uses (cache, locks, rate limits, leaderboards).", [
     hi("system-design/deep-dives/redis", "Redis"),
@@ -418,26 +485,26 @@ c(S, "Consistent hashing", "Hash rings, virtual nodes and minimal rebalancing.",
     xu1("ch. 5"),
 ], [hard("Partitioning", "Distributed systems")])
 c(S, "Load balancers", "L4 vs L7, algorithms, health checks, reverse proxies.", [
-    hub_sd("load balancer + Load Balancer - Aula avançada"),
+    hub_sd("Load Balancers", "load balancer + Load Balancer - Aula avançada", 26),
     web("System Design Primer: Load balancer", "https://github.com/donnemartin/system-design-primer#load-balancer"),
 ], [soft("Scaling from zero to millions")])
 c(S, "API gateway", "Routing, auth offloading and aggregation at the edge.", [
-    hub_sd("API gateway"),
+    hub_sd("API Gateway", "API gateway", 6),
     hi("system-design/deep-dives/api-gateway", "API Gateway"),
 ], [soft("Load balancers")])
 c(S, "Rate limiting", "Token bucket, leaky bucket, sliding window; distributed counters.", [
-    hub_sd("rate limit"),
+    hub_sd("API Gateway", "rate limit", 13),
     xu1("ch. 4"),
     hi("system-design/problem-breakdowns/distributed-rate-limiter", "Rate Limiter", kind="practice"),
 ], [soft("API gateway"), soft("Redis")])
 c(S, "CDN", "Push vs pull CDNs, edge caching and cache keys.", [
-    hub_sd("CDN-1 + Mais sobre CDN"),
+    hub_sd("CDN", "CDN-1 + Mais sobre CDN", 16),
     web("System Design Primer: Content delivery network",
         "https://github.com/donnemartin/system-design-primer#content-delivery-network"),
 ], [hard("Caching")])
 c(S, "Message queues", "Delivery guarantees, consumers, partitioning, scaling limits and dead-letter queues.", [
-    hub_sd("Queues module: message queue, Filas e DBs, Tipos de Entregas de Mensagens, Particionamento, "
-           "Consumidores, Escalando Filas, Limites de Escala, Dead Letter Queue"),
+    hub_sd("Queues (Filas)", "message queue + Filas e DBs + Tipos de Entregas de Mensagens + "
+           "Particionamento + Consumidores + Escalando Filas + Limites de Escala + Dead Letter Queue", 53),
     az("competing-consumers", "Competing Consumers"),
     xu2("ch. 4"),
 ])
@@ -445,44 +512,44 @@ c(S, "Kafka and event logs", "Partitioned logs, consumer groups, offsets and ret
     hi("system-design/deep-dives/kafka", "Kafka"),
 ], [hard("Message queues"), soft("Partitioning", "Distributed systems")])
 c(S, "Event-driven architecture", "Pub/sub, choreography vs orchestration, eventual consistency between services.", [
-    hub_sd("Event Driven"),
+    hub_sd("Conceitos Adicionais e Padrões de Arquitetura", "Event Driven", 6),
     az("publisher-subscriber", "Publisher-Subscriber"),
 ], [soft("Message queues")])
 c(S, "Real-time updates", "Polling, long polling, SSE, WebSockets and pub/sub fan-out.", [
     hi("system-design/patterns/realtime-updates", "Real-time Updates"),
-    hub_sd("Protocolos Real Time + Gerenciar Estado na Web"),
+    hub_sd("Networking", "Protocolos Real Time + Gerenciar Estado na Web", 16),
 ], [soft("TCP and UDP", "Networking")])
 c(S, "Dealing with contention", "Optimistic vs pessimistic locking, reservations and distributed locks.", [
     hi("system-design/patterns/dealing-with-contention", "Dealing with Contention"),
-    hub_sd("Locks Otimistas e Pessimistas + Locks"),
+    hub_sd("Bancos de Dados (SQL)", "Locks Otimistas e Pessimistas + Locks", 15),
 ], [soft("Transactions and isolation levels", "Distributed systems")])
 c(S, "Multi-step processes and sagas", "Sagas, compensation, workflow engines like Temporal.", [
     hi("system-design/patterns/multi-step-processes", "Multi-step Processes"),
-    hub_sd("SAGA"),
+    hub_sd("Conceitos Adicionais e Padrões de Arquitetura", "SAGA", 10),
     az("saga", "Saga"),
 ], [soft("Event-driven architecture"), soft("Distributed transactions", "Distributed systems")])
 c(S, "Scaling reads", "Read replicas, caching layers and denormalized views.", [
     hi("system-design/patterns/scaling-reads", "Scaling Reads"),
-    hub_sd("Reads, Writes e Gargalos + Otimizações de Bancos de Dados + Federations"),
+    hub_sd("Bancos de Dados (SQL)", "Reads, Writes e Gargalos + Otimizações de Bancos de Dados + Federations", 41),
 ], [soft("Caching"), soft("Replication", "Distributed systems")])
 c(S, "Scaling writes", "Sharding, batching, write queues and hot-key mitigation.", [
     hi("system-design/patterns/scaling-writes", "Scaling Writes"),
 ], [hard("Partitioning", "Distributed systems")])
 c(S, "Handling large blobs", "Object storage, presigned URLs, multipart and chunked uploads.", [
     hi("system-design/patterns/large-blobs", "Handling Large Blobs"),
-    hub_sd("Blob Store Parte 1-3"),
+    hub_sd("Blob Store", "Blob Store Parte 1-3", 18),
     xu2("ch. 9"),
 ])
 c(S, "Long-running tasks", "Async job queues, workers, progress and retries.", [
     hi("system-design/patterns/long-running-tasks", "Managing Long Running Tasks"),
 ], [soft("Message queues")])
 c(S, "Unique ID generation", "Auto-increment, UUIDs, Snowflake IDs and ticket servers.", [
-    hub_sd("Sequencer"),
+    hub_sd("Sequencer", "Sequencer", 17),
     xu1("ch. 7"),
 ])
 c(S, "Search and inverted indexes", "Inverted indexes, ranking basics and Elasticsearch.", [
     hi("system-design/deep-dives/elasticsearch", "Elasticsearch"),
-    hub_sd("Elastic Search"),
+    hub_sd("Conceitos Adicionais e Padrões de Arquitetura", "Elastic Search", 8),
 ], [soft("Storage engines", "Distributed systems")])
 c(S, "Geospatial indexing", "Geohash, quadtrees and proximity search.", [
     hi("system-design/deep-dives/proximity-search", "Proximity Search"),
@@ -495,18 +562,19 @@ c(S, "Wide-column and key-value stores", "Cassandra and DynamoDB data modeling a
     hi("system-design/deep-dives/dynamodb", "DynamoDB"),
 ], [hard("Choosing a database"), soft("Leaderless replication and quorums", "Distributed systems")])
 c(S, "CQRS and event sourcing", "Separate read/write models; the event log as the source of truth.", [
-    hub_sd("Event Sourcing + CQRS"),
+    hub_sd("Conceitos Adicionais e Padrões de Arquitetura", "Event Sourcing + CQRS", 22),
     az("cqrs", "CQRS"),
 ], [soft("Event-driven architecture")])
 c(S, "Microservices vs monolith", "When to split, service boundaries, the modular monolith.", [
-    hub_sd("Microsserviços e Monolitos - Parte 1-3 + Arquitetura Multi-Tier"),
+    hub_sd("Microsserviços e Monolitos", "Microsserviços e Monolitos - Parte 1-3", 23),
+    hub_sd("Conceitos Adicionais e Padrões de Arquitetura", "Arquitetura Multi-Tier", 6),
 ])
 c(S, "Gateways, BFF and service mesh", "Backends for frontends, sidecars and service meshes.", [
-    hub_sd("BFF + Service Mesh"),
+    hub_sd("Conceitos Adicionais e Padrões de Arquitetura", "BFF + Service Mesh", 12),
     az("backends-for-frontends", "Backends for Frontends"),
 ], [soft("API gateway"), soft("Microservices vs monolith")])
 c(S, "Resilience patterns", "Timeouts, retries with backoff and jitter, circuit breakers, bulkheads, load shedding.", [
-    hub_sd("Padrões de Resiliência"),
+    hub_sd("Preparação Para Entrevistas", "Padrões de Resiliência", 9),
     az("circuit-breaker", "Circuit Breaker"),
     web("Google SRE book: Addressing Cascading Failures",
         "https://sre.google/sre-book/addressing-cascading-failures/"),
@@ -515,10 +583,10 @@ c(S, "Migration patterns", "Strangler fig and anti-corruption layers for increme
     az("strangler-fig", "Strangler Fig"),
 ], [soft("Microservices vs monolith")])
 c(S, "Deployment strategies", "Rolling, blue-green and canary deploys; feature flags.", [
-    hub_sd("Deploys + Deploys - Parte 2"),
+    hub_sd("Deploys e Escalabilidade", "Deploys + Deploys - Parte 2", 20),
 ])
 c(S, "Design anti-patterns", "Chatty I/O, busy database, retry storms and other common mistakes.", [
-    hub_sd("design anti-patterns + design alto nivel"),
+    hub_sd("Conceitos Adicionais e Padrões de Arquitetura", "design anti-patterns + design alto nivel", 24),
     web("Azure: Performance antipatterns for cloud applications",
         "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/"),
 ])
@@ -567,26 +635,27 @@ for name, slug, title, chapter, reqs in PROBLEMS:
     if chapter:
         res.append(chapter)
     if slug == "whatsapp":
-        res.append(hub_sd("Entrevistas na Prática: Whatsapp Aula 1-4"))
+        res.append(hub_sd("Entrevistas na Prática", "Whatsapp: Aula 1-4", 63))
     c(S, name, f"Practice problem: design {title} in 45 minutes, then compare with the breakdown.", res,
       [hard("System design delivery framework")] + [soft(r) for r in reqs])
 c(S, "System design mock interviews", "Full mock interviews; do at least 2-3 before a real loop.", [
-    hub_sd("Bônus: Mock Interviews 1-2 + Entrevistas na Prática: Google Aula 1-3"),
+    hub_sd("Bônus: Mock Interviews", "Mock Interview 1-2", 122),
+    hub_sd("Entrevistas na Prática", "Google: Aula 1-3", 41),
     web("interviewing.io mock interviews", "https://interviewing.io/", kind="practice"),
 ], [hard("System design delivery framework"), soft("Design a URL shortener"), soft("Design a chat system")])
 
 # ===== Networking =====
 N = "Networking"
 c(N, "How the internet works", "Packets, IP addressing, routing, clients and servers.", [
-    hub_sd("Networking: Introdução de Network + Servers"),
+    hub_sd("Networking", "Introdução de Network + Servers", 14),
     hi("system-design/core-concepts/networking-essentials", "Networking Essentials"),
 ])
 c(N, "DNS", "Resolution, record types, TTLs and DNS-based routing.", [
-    hub_sd("DNS + Endereço de IP + DNS Routing"),
+    hub_sd("DNS", "DNS + Endereço de IP + DNS Routing", 32),
     web("Cloudflare: What is DNS?", "https://www.cloudflare.com/learning/dns/what-is-dns/"),
 ], [soft("How the internet works")])
 c(N, "TCP and UDP", "Handshakes, reliability, congestion control; when UDP wins.", [
-    hub_sd("TCP, UDP e RPC"),
+    hub_sd("Networking", "TCP, UDP e RPC", 9),
     hi("system-design/core-concepts/networking-essentials", "Networking Essentials"),
 ], [hard("How the internet works")])
 c(N, "TLS and HTTPS", "Certificates, the TLS handshake and what HTTPS protects.", [
@@ -594,7 +663,7 @@ c(N, "TLS and HTTPS", "Certificates, the TLS handshake and what HTTPS protects."
         "https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/"),
 ], [hard("TCP and UDP")])
 c(N, "HTTP fundamentals", "Methods, status codes, headers, caching headers and cookies.", [
-    hub_sd("HTTP"),
+    hub_sd("Networking", "HTTP", 6),
     web("MDN: Overview of HTTP", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"),
 ], [hard("TCP and UDP")])
 c(N, "HTTP/2 and HTTP/3", "Multiplexing, head-of-line blocking and QUIC.", [
@@ -620,12 +689,12 @@ c(B, "Connection pooling", "Pool sizing, PgBouncer modes and pgx pools.", [
     web("PgBouncer: Features", "https://www.pgbouncer.org/features.html"),
 ])
 c(B, "Authentication: sessions and tokens", "Cookie sessions vs JWTs, expiry, refresh and revocation.", [
-    hub_sd("Auth: Autenticação e Autorização + Proteção de Dados"),
+    hub_sd("Auth", "Autenticação e Autorização + Proteção de Dados", 21),
     web("OWASP: Session Management Cheat Sheet",
         "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"),
 ], [soft("HTTP fundamentals", "Networking")])
 c(B, "OAuth 2.0 and OpenID Connect", "Authorization code + PKCE, scopes, ID tokens, identity providers.", [
-    hub_sd("Keycloak, Cognito e Auth0"),
+    hub_sd("Auth", "Keycloak, Cognito e Auth0", 5),
     web("OAuth 2.0", "https://oauth.net/2/"),
 ], [hard("Authentication: sessions and tokens")])
 c(B, "Password storage", "Salting and slow hashes: bcrypt, scrypt, Argon2.", [
@@ -634,7 +703,7 @@ c(B, "Password storage", "Salting and slow hashes: bcrypt, scrypt, Argon2.", [
 ])
 c(B, "Web security essentials", "OWASP Top 10, CORS, CSRF, CSP and WAFs.", [
     web("OWASP Top 10", "https://owasp.org/Top10/"),
-    hub_sd("Redes e Infrasec + WAF"),
+    hub_sd("Networking", "Redes e Infrasec + WAF", 21),
 ], [soft("HTTP fundamentals", "Networking")])
 c(B, "gRPC and Protocol Buffers", "IDL, streaming RPCs, deadlines; gRPC vs REST.", [
     web("gRPC: Introduction", "https://grpc.io/docs/what-is-grpc/introduction/"),
@@ -841,8 +910,8 @@ c(P, "Evaluating LLM systems", "Eval sets, LLM-as-judge and regression testing p
 
 
 # ---------- estimated durations ----------
-# Minutes for resources without an explicit duration. Measured times (the minutes argument
-# of video()) always win; everything else is a guess so the Learn card can show a duration.
+# Minutes for resources without an explicit duration. Measured times (hub.la lessons) always
+# win; everything else is a guess so the Learn card can show a duration.
 # A resource with a segment gets segment_minutes (it is shared across concepts); one
 # without gets minutes for the whole resource.
 MINUTES_BY_TITLE = {
@@ -873,17 +942,11 @@ MINUTES_BY_TITLE = {
 
 
 def count_parts(segment):
-    """Counts the lessons in a segment such as "A + B Parte 1-3": 1 + 3 = 4.
-    A "module: a, b, c" part lists one lesson per item."""
+    """Counts the parts of a segment such as "2-3 + 5": 2 + 1 = 3."""
     total = 0
     for part in segment.split(" + "):
         m = re.search(r"(\d+)-(\d+)\s*$", part)
-        if m:
-            total += int(m[2]) - int(m[1]) + 1
-        elif "module:" in part:
-            total += len(part.split(","))
-        else:
-            total += 1
+        total += int(m[2]) - int(m[1]) + 1 if m else 1
     return total
 
 
@@ -893,13 +956,6 @@ def estimate_minutes(r):
         return MINUTES_BY_TITLE[title]
     if title == "NeetCode 150":
         return 25 * len(seg.split(":", 1)[1].split(","))  # ~25 min per problem
-    if title.startswith("hub.la: Os 10 LeetCodes"):
-        return 10
-    if title.startswith("hub.la: Estruturas de Dados"):
-        return 15 * count_parts(seg)
-    if title.startswith("hub.la: System Design"):
-        per = 45 if re.search(r"Entrevistas na Prática|Mock", seg) else 20
-        return per * count_parts(seg)
     if title.startswith("Distributed Systems lecture series"):
         return 60 * count_parts(seg.split(":")[0].replace("Lectures", "").replace("Lecture", ""))
     if title == "Designing Data-Intensive Applications":

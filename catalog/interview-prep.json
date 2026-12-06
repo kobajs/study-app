@@ -44,8 +44,9 @@
       "description": "Time and space complexity, common runtimes, amortized analysis.",
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Estruturas de dados",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/AxB80ZGlMfz6",
           "segment": "Big O Notation",
           "segment_minutes": 17
         },
@@ -114,10 +115,19 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Arrays",
           "kind": "video",
-          "segment": "Arrays [Aula também disponível no Youtube] + module 4: Arrays",
-          "segment_minutes": 16
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/sn3B150ZoJsF",
+          "segment": "Arrays estáticos vs dinâmicos + Cache e Arrays + Intersecção Entre Arrays + Problema complexo de subarrays",
+          "segment_minutes": 39
+        },
+        {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Estruturas de dados",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/AxB80ZGlMfz6",
+          "segment": "Arrays [Aula também disponível no Youtube]",
+          "segment_minutes": 16,
+          "is_primary": false
         },
         {
           "title": "NeetCode 150",
@@ -170,14 +180,32 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Estruturas de dados",
           "kind": "video",
-          "segment": "Hashmap + Módulo Bônus: Implementando um HashMap",
-          "segment_minutes": 28
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/AxB80ZGlMfz6",
+          "segment": "Hashmap",
+          "segment_minutes": 12
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Módulo Bônus",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/0UCVpji7EaiM",
+          "segment": "Implementando um HashMap",
+          "segment_minutes": 16,
+          "is_primary": false
+        },
+        {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Arrays",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/sn3B150ZoJsF",
+          "segment": "Mapas de Frequência + Hash / Elementos Duplicados + Problema com HashMap",
+          "segment_minutes": 15,
+          "is_primary": false
+        },
+        {
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Hashmap (1. Two Sum)",
           "segment_minutes": 9,
           "is_primary": false
@@ -251,10 +279,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Strings",
           "kind": "video",
-          "segment": "Module 5: Strings",
-          "segment_minutes": 15
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/6EHITXdhzqTU",
+          "segment": "Imutabilidade e Strings + Inverter Strings",
+          "segment_minutes": 19
         },
         {
           "title": "Hello Interview: String Matching & Parsing",
@@ -312,10 +341,19 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Arrays",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/sn3B150ZoJsF",
+          "segment": "Two Pointer",
+          "segment_minutes": 6
+        },
+        {
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Two Pointer (125. Valid Palindrome)",
-          "segment_minutes": 10
+          "segment_minutes": 7,
+          "is_primary": false
         },
         {
           "title": "NeetCode 150",
@@ -378,10 +416,19 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Arrays",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/sn3B150ZoJsF",
+          "segment": "Sliding Window",
+          "segment_minutes": 8
+        },
+        {
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Sliding Window (3. Longest Substring Without Repeating Characters)",
-          "segment_minutes": 10
+          "segment_minutes": 8,
+          "is_primary": false
         },
         {
           "title": "NeetCode 150",
@@ -433,6 +480,13 @@
         }
       ],
       "resources": [
+        {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Arrays",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/sn3B150ZoJsF",
+          "segment": "Binary Search + Exponential Search",
+          "segment_minutes": 13
+        },
         {
           "title": "Hello Interview: Binary Search",
           "kind": "reading",
@@ -490,10 +544,19 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Linked Lists",
           "kind": "video",
-          "segment": "Linked Lists + module 6: Linked Lists",
-          "segment_minutes": 6
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/12uRcdoc6G09",
+          "segment": "Implementação Linked Lists + Inverter uma linked list + Palíndromo em Linked Lists",
+          "segment_minutes": 22
+        },
+        {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Estruturas de dados",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/AxB80ZGlMfz6",
+          "segment": "Linked Lists",
+          "segment_minutes": 6,
+          "is_primary": false
         },
         {
           "title": "Hello Interview: Linked List",
@@ -502,10 +565,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Linked Lists (21. Merge Two Sorted Lists)",
-          "segment_minutes": 10,
+          "segment_minutes": 9,
           "is_primary": false
         },
         {
@@ -563,6 +627,13 @@
       ],
       "resources": [
         {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Linked Lists",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/12uRcdoc6G09",
+          "segment": "Encontrar o meio de uma linked list + Encontrar ciclos na linked list",
+          "segment_minutes": 9
+        },
+        {
           "title": "Hello Interview: Linked List Cycle",
           "kind": "reading",
           "url": "https://www.hellointerview.com/learn/code/linked-list/linked-list-cycle",
@@ -619,10 +690,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Stack",
           "kind": "video",
-          "segment": "Stack | Pilha + Resolvendo exercício de parênteses balanceados + Implementando min stack",
-          "segment_minutes": 18
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/rZeXgLb5lSdf",
+          "segment": "Primeira implementação de stack + Implementando stack com linked list + Implementando min stack + Resolvendo exercício de parênteses balanceados",
+          "segment_minutes": 27
         },
         {
           "title": "Hello Interview: Stack",
@@ -631,10 +703,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Stack (155. Min stack)",
-          "segment_minutes": 10,
+          "segment_minutes": 7,
           "is_primary": false
         },
         {
@@ -688,9 +761,10 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Stack",
           "kind": "video",
-          "segment": "Monotonic Stack [AULA NOVA] + 739. Daily Temperatures",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/rZeXgLb5lSdf",
+          "segment": "Resolvendo exercício de Stack (739. Daily Temperatures) + Monotonic Stack",
           "segment_minutes": 21
         },
         {
@@ -750,10 +824,19 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Estruturas de dados",
           "kind": "video",
-          "segment": "Queues | Filas + Fila Circular [AULA NOVA]",
-          "segment_minutes": 18
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/AxB80ZGlMfz6",
+          "segment": "Queues | Filas",
+          "segment_minutes": 5
+        },
+        {
+          "title": "hub.la Estruturas de Dados e Algoritmos: LeetCode",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/relYwgN6ZG9J",
+          "segment": "Fila Circular",
+          "segment_minutes": 13,
+          "is_primary": false
         },
         {
           "title": "NeetCode 150",
@@ -806,10 +889,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Sorting",
           "kind": "video",
-          "segment": "Module 7: Sorting",
-          "segment_minutes": 15
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/YIpExt0nCGFs",
+          "segment": "BubbleSort + QuickSort + MergeSort",
+          "segment_minutes": 41
         },
         {
           "title": "NeetCode 150",
@@ -876,10 +960,19 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Binary Trees",
           "kind": "video",
-          "segment": "Binary Trees | Árvores Binárias + module 9: Binary Trees",
-          "segment_minutes": 30
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/WgXxQjSUaVMZ",
+          "segment": "Implementação Binary Tree + Binary Tree Traversals + DFS + LeetCode com DFS",
+          "segment_minutes": 29
+        },
+        {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Estruturas de dados",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/AxB80ZGlMfz6",
+          "segment": "Binary Trees | Árvores Binárias",
+          "segment_minutes": 2,
+          "is_primary": false
         },
         {
           "title": "Hello Interview: Depth-First Search",
@@ -888,10 +981,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Árvores Binárias (104. Maximum Depth of Binary Tree)",
-          "segment_minutes": 10,
+          "segment_minutes": 8,
           "is_primary": false
         },
         {
@@ -1005,6 +1099,13 @@
       ],
       "resources": [
         {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Binary Trees",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/WgXxQjSUaVMZ",
+          "segment": "BFS + LeetCode com BFS",
+          "segment_minutes": 13
+        },
+        {
           "title": "Hello Interview: Breadth-First Search",
           "kind": "reading",
           "url": "https://www.hellointerview.com/learn/code/breadth-first-search/fundamentals",
@@ -1061,10 +1162,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Heap",
           "kind": "video",
-          "segment": "Heap parte 1 + Heap parte 2 + Implementação de Heap",
-          "segment_minutes": 22
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/ijRVhPeEklXN",
+          "segment": "Heap parte 1 + Heap parte 2 + Implementação de Heap + Exercício 1 de Heap + Exercício 2 de Heap",
+          "segment_minutes": 41
         },
         {
           "title": "Hello Interview: Heap",
@@ -1197,6 +1299,13 @@
       ],
       "resources": [
         {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Estruturas de dados",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/AxB80ZGlMfz6",
+          "segment": "Trie",
+          "segment_minutes": 4
+        },
+        {
           "title": "NeetCode 150",
           "kind": "practice",
           "url": "https://neetcode.io/roadmap",
@@ -1251,10 +1360,19 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Grafos",
           "kind": "video",
-          "segment": "Grafos + module 10: Grafos",
-          "segment_minutes": 30
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/FryZrxaEWlWG",
+          "segment": "Clonar um Grafo + Grafo Direcionado",
+          "segment_minutes": 15
+        },
+        {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Estruturas de dados",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/AxB80ZGlMfz6",
+          "segment": "Grafos",
+          "segment_minutes": 1,
+          "is_primary": false
         },
         {
           "title": "Hello Interview: Graphs Overview",
@@ -1263,10 +1381,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Grafos (200. Number of Islands)",
-          "segment_minutes": 10,
+          "segment_minutes": 13,
           "is_primary": false
         },
         {
@@ -1380,6 +1499,13 @@
       ],
       "resources": [
         {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Grafos",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/FryZrxaEWlWG",
+          "segment": "Exercício de Grafo no LeetCode (207. Course Schedule)",
+          "segment_minutes": 9
+        },
+        {
           "title": "Hello Interview: Topological Sort",
           "kind": "reading",
           "url": "https://www.hellointerview.com/learn/ai-coding/patterns/topological-sort",
@@ -1489,6 +1615,13 @@
         }
       ],
       "resources": [
+        {
+          "title": "hub.la Estruturas de Dados e Algoritmos: Grafos",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/FryZrxaEWlWG",
+          "segment": "Algoritmo de Dijkstra (Explicação) + Implementação do algoritmo de Dijkstra + Exercício de Dijkstra no LeetCode",
+          "segment_minutes": 31
+        },
         {
           "title": "Hello Interview: Graph Search & Pathfinding",
           "kind": "reading",
@@ -1606,8 +1739,9 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Backtracking (17. Letter Combinations of a Phone Number)",
           "segment_minutes": 8
         },
@@ -1718,8 +1852,9 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: LeetCode",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/relYwgN6ZG9J",
           "segment": "Dynamic Programming 1",
           "segment_minutes": 8
         },
@@ -1730,10 +1865,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Dynamic Programming (198. House robber)",
-          "segment_minutes": 10,
+          "segment_minutes": 12,
           "is_primary": false
         },
         {
@@ -1801,8 +1937,9 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: LeetCode",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/relYwgN6ZG9J",
           "segment": "Dynamic Programming 2 + Knapsack",
           "segment_minutes": 28
         },
@@ -1857,14 +1994,16 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Binários",
           "kind": "video",
-          "segment": "Module 8: Binários",
-          "segment_minutes": 15
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/gnGm6x94dQOu",
+          "segment": "Introdução + Left e right shift + AND, OR, NOT, XOR + Problema de LeetCode com XOR + Problema de LeetCode com >> e &",
+          "segment_minutes": 17
         },
         {
-          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "title": "hub.la Os 10 LeetCodes: Os 10 LeetCodes que mais caem em entrevistas",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PNyYNiGOwHYE",
           "segment": "Operações com Binários (191. Number of 1 bits)",
           "segment_minutes": 6,
           "is_primary": false
@@ -1974,8 +2113,9 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: LeetCode",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/relYwgN6ZG9J",
           "segment": "LRU Cache",
           "segment_minutes": 19
         },
@@ -2036,9 +2176,10 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Módulo Bônus",
           "kind": "video",
-          "segment": "Módulo Bônus: Bloom Filter",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/0UCVpji7EaiM",
+          "segment": "Bloom Filter",
           "segment_minutes": 12
         },
         {
@@ -2091,10 +2232,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "title": "hub.la Estruturas de Dados e Algoritmos: Preparo Para Entrevistas",
           "kind": "video",
-          "segment": "Module 3: Preparo Para Entrevistas",
-          "segment_minutes": 15
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/PwkUDG4TrKiU",
+          "segment": "O que os entrevistadores buscam + Lidando com Multiplas Resoluções em uma Entrevista + Preparo Para Entrevista e Modelos",
+          "segment_minutes": 17
         },
         {
           "title": "Beyond Cracking the Coding Interview (free chapters)",
@@ -2166,10 +2308,11 @@
           "is_primary": false
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Bancos de Dados (SQL)",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HrnOmRsXe4kJ",
           "segment": "Sharding + Particoes logicas",
-          "segment_minutes": 40
+          "segment_minutes": 27
         }
       ],
       "questions": [
@@ -2363,10 +2506,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Bancos de Dados (SQL)",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HrnOmRsXe4kJ",
           "segment": "teorema de CAP",
-          "segment_minutes": 20
+          "segment_minutes": 10
         }
       ],
       "questions": [
@@ -2426,10 +2570,11 @@
           "segment_minutes": 120
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Bancos de Dados (SQL)",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HrnOmRsXe4kJ",
           "segment": "ACID + BASE",
-          "segment_minutes": 40
+          "segment_minutes": 12
         },
         {
           "title": "PostgreSQL docs: Transaction Isolation",
@@ -3019,10 +3164,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Preparação Para Entrevistas",
           "kind": "video",
-          "segment": "Preparação Para Entrevistas: Framework de Design + Técnicas de System Design",
-          "segment_minutes": 40
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/W9czcnPr8GVx",
+          "segment": "Framework de Design + Técnicas de System Design",
+          "segment_minutes": 24
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
@@ -3081,10 +3227,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Requisitos e Estimativas",
           "kind": "video",
-          "segment": "Requisitos e Estimativas: requirements, SLA, littles law, estimativas back of envelope",
-          "segment_minutes": 20
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/fCesouELBp2z",
+          "segment": "requirements + SLA + littles law + estimativas back of envelope",
+          "segment_minutes": 39
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
@@ -3151,10 +3298,19 @@
           "segment_minutes": 50
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Intro",
           "kind": "video",
-          "segment": "Intro: O que é System Design + Client Server; Escalando pra Milhões",
-          "segment_minutes": 40
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/YC5irrjpqkgV",
+          "segment": "O que é System Design? + Client Server",
+          "segment_minutes": 23
+        },
+        {
+          "title": "hub.la System Design: Preparação Para Entrevistas",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/W9czcnPr8GVx",
+          "segment": "Escalando pra Milhões",
+          "segment_minutes": 13,
+          "is_primary": false
         }
       ],
       "questions": [
@@ -3207,10 +3363,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Networking",
           "kind": "video",
-          "segment": "Networking: protocolo e APIS + Rest e Restful",
-          "segment_minutes": 40
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HCPwrJCetjck",
+          "segment": "protocolo e APIS + Rest e Restful",
+          "segment_minutes": 22
         }
       ],
       "questions": [
@@ -3311,10 +3468,19 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Bancos de Dados (SQL)",
           "kind": "video",
-          "segment": "Introdução a Bancos de Dados + DBs + NoSQL Intro",
-          "segment_minutes": 60
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HrnOmRsXe4kJ",
+          "segment": "Introdução a Bancos de Dados + DBs",
+          "segment_minutes": 30
+        },
+        {
+          "title": "hub.la System Design: NoSQL",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/gziyWxEasXOr",
+          "segment": "NoSQL Intro",
+          "segment_minutes": 13,
+          "is_primary": false
         },
         {
           "title": "Hello Interview: PostgreSQL",
@@ -3372,10 +3538,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Cache",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/ZKnZjpEmcKHH",
           "segment": "Cache + Estimativas com Cache + Tópicos adicionais sobre Cache",
-          "segment_minutes": 60
+          "segment_minutes": 25
         }
       ],
       "questions": [
@@ -3555,10 +3722,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Load Balancers",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/jwfLGhLYOceQ",
           "segment": "load balancer + Load Balancer - Aula avançada",
-          "segment_minutes": 40
+          "segment_minutes": 26
         },
         {
           "title": "System Design Primer: Load balancer",
@@ -3610,10 +3778,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: API Gateway",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/X33lC4c9TnVn",
           "segment": "API gateway",
-          "segment_minutes": 20
+          "segment_minutes": 6
         },
         {
           "title": "Hello Interview: API Gateway",
@@ -3669,10 +3838,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: API Gateway",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/X33lC4c9TnVn",
           "segment": "rate limit",
-          "segment_minutes": 20
+          "segment_minutes": 13
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
@@ -3730,10 +3900,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: CDN",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/xzGTYHrf7CG2",
           "segment": "CDN-1 + Mais sobre CDN",
-          "segment_minutes": 40
+          "segment_minutes": 16
         },
         {
           "title": "System Design Primer: Content delivery network",
@@ -3779,10 +3950,11 @@
       "description": "Delivery guarantees, consumers, partitioning, scaling limits and dead-letter queues.",
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Queues (Filas)",
           "kind": "video",
-          "segment": "Queues module: message queue, Filas e DBs, Tipos de Entregas de Mensagens, Particionamento, Consumidores, Escalando Filas, Limites de Escala, Dead Letter Queue",
-          "segment_minutes": 160
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/CIdraiUbgNs5",
+          "segment": "message queue + Filas e DBs + Tipos de Entregas de Mensagens + Particionamento + Consumidores + Escalando Filas + Limites de Escala + Dead Letter Queue",
+          "segment_minutes": 53
         },
         {
           "title": "Azure cloud design patterns: Competing Consumers",
@@ -3923,10 +4095,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Conceitos Adicionais e Padrões de Arquitetura",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/vlPwKTIFKuwz",
           "segment": "Event Driven",
-          "segment_minutes": 20
+          "segment_minutes": 6
         },
         {
           "title": "Azure cloud design patterns: Publisher-Subscriber",
@@ -3999,10 +4172,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Networking",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HCPwrJCetjck",
           "segment": "Protocolos Real Time + Gerenciar Estado na Web",
-          "segment_minutes": 40
+          "segment_minutes": 16
         }
       ],
       "questions": [
@@ -4069,10 +4243,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Bancos de Dados (SQL)",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HrnOmRsXe4kJ",
           "segment": "Locks Otimistas e Pessimistas + Locks",
-          "segment_minutes": 40
+          "segment_minutes": 15
         }
       ],
       "questions": [
@@ -4143,10 +4318,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Conceitos Adicionais e Padrões de Arquitetura",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/vlPwKTIFKuwz",
           "segment": "SAGA",
-          "segment_minutes": 20
+          "segment_minutes": 10
         },
         {
           "title": "Azure cloud design patterns: Saga",
@@ -4210,10 +4386,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Bancos de Dados (SQL)",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HrnOmRsXe4kJ",
           "segment": "Reads, Writes e Gargalos + Otimizações de Bancos de Dados + Federations",
-          "segment_minutes": 60
+          "segment_minutes": 41
         }
       ],
       "questions": [
@@ -4309,10 +4486,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Blob Store",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/rius0R5HkcoL",
           "segment": "Blob Store Parte 1-3",
-          "segment_minutes": 60
+          "segment_minutes": 18
         },
         {
           "title": "System Design Interview Vol. 2 (Alex Xu)",
@@ -4408,10 +4586,11 @@
       "description": "Auto-increment, UUIDs, Snowflake IDs and ticket servers.",
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Sequencer",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/crvSAUrx28oB",
           "segment": "Sequencer",
-          "segment_minutes": 20
+          "segment_minutes": 17
         },
         {
           "title": "System Design Interview Vol. 1 (Alex Xu)",
@@ -4470,10 +4649,11 @@
           "minutes": 25
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Conceitos Adicionais e Padrões de Arquitetura",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/vlPwKTIFKuwz",
           "segment": "Elastic Search",
-          "segment_minutes": 20
+          "segment_minutes": 8
         }
       ],
       "questions": [
@@ -4672,10 +4852,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Conceitos Adicionais e Padrões de Arquitetura",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/vlPwKTIFKuwz",
           "segment": "Event Sourcing + CQRS",
-          "segment_minutes": 40
+          "segment_minutes": 22
         },
         {
           "title": "Azure cloud design patterns: CQRS",
@@ -4721,10 +4902,19 @@
       "description": "When to split, service boundaries, the modular monolith.",
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Microsserviços e Monolitos",
           "kind": "video",
-          "segment": "Microsserviços e Monolitos - Parte 1-3 + Arquitetura Multi-Tier",
-          "segment_minutes": 80
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/FtyPYNsrDLjJ",
+          "segment": "Microsserviços e Monolitos - Parte 1-3",
+          "segment_minutes": 23
+        },
+        {
+          "title": "hub.la System Design: Conceitos Adicionais e Padrões de Arquitetura",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/vlPwKTIFKuwz",
+          "segment": "Arquitetura Multi-Tier",
+          "segment_minutes": 6,
+          "is_primary": false
         }
       ],
       "questions": [
@@ -4774,10 +4964,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Conceitos Adicionais e Padrões de Arquitetura",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/vlPwKTIFKuwz",
           "segment": "BFF + Service Mesh",
-          "segment_minutes": 40
+          "segment_minutes": 12
         },
         {
           "title": "Azure cloud design patterns: Backends for Frontends",
@@ -4829,10 +5020,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Preparação Para Entrevistas",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/W9czcnPr8GVx",
           "segment": "Padrões de Resiliência",
-          "segment_minutes": 20
+          "segment_minutes": 9
         },
         {
           "title": "Azure cloud design patterns: Circuit Breaker",
@@ -4948,10 +5140,11 @@
       "description": "Rolling, blue-green and canary deploys; feature flags.",
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Deploys e Escalabilidade",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/ZVQyLIszGYJB",
           "segment": "Deploys + Deploys - Parte 2",
-          "segment_minutes": 40
+          "segment_minutes": 20
         }
       ],
       "questions": [
@@ -5005,10 +5198,11 @@
       "description": "Chatty I/O, busy database, retry storms and other common mistakes.",
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Conceitos Adicionais e Padrões de Arquitetura",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/vlPwKTIFKuwz",
           "segment": "design anti-patterns + design alto nivel",
-          "segment_minutes": 40
+          "segment_minutes": 24
         },
         {
           "title": "Azure: Performance antipatterns for cloud applications",
@@ -5334,10 +5528,11 @@
           "segment_minutes": 50
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Entrevistas na Prática",
           "kind": "video",
-          "segment": "Entrevistas na Prática: Whatsapp Aula 1-4",
-          "segment_minutes": 180
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/V3aj1VAVfUzA",
+          "segment": "Whatsapp: Aula 1-4",
+          "segment_minutes": 63
         }
       ],
       "questions": [
@@ -6150,10 +6345,19 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Bônus: Mock Interviews",
           "kind": "video",
-          "segment": "Bônus: Mock Interviews 1-2 + Entrevistas na Prática: Google Aula 1-3",
-          "segment_minutes": 225
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/c7xNYxQqUUR8",
+          "segment": "Mock Interview 1-2",
+          "segment_minutes": 122
+        },
+        {
+          "title": "hub.la System Design: Entrevistas na Prática",
+          "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/V3aj1VAVfUzA",
+          "segment": "Google: Aula 1-3",
+          "segment_minutes": 41,
+          "is_primary": false
         },
         {
           "title": "interviewing.io mock interviews",
@@ -6199,10 +6403,11 @@
       "description": "Packets, IP addressing, routing, clients and servers.",
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Networking",
           "kind": "video",
-          "segment": "Networking: Introdução de Network + Servers",
-          "segment_minutes": 40
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HCPwrJCetjck",
+          "segment": "Introdução de Network + Servers",
+          "segment_minutes": 14
         },
         {
           "title": "Hello Interview: Networking Essentials",
@@ -6254,10 +6459,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: DNS",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/uvZM3TSTQQke",
           "segment": "DNS + Endereço de IP + DNS Routing",
-          "segment_minutes": 60
+          "segment_minutes": 32
         },
         {
           "title": "Cloudflare: What is DNS?",
@@ -6309,10 +6515,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Networking",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HCPwrJCetjck",
           "segment": "TCP, UDP e RPC",
-          "segment_minutes": 20
+          "segment_minutes": 9
         },
         {
           "title": "Hello Interview: Networking Essentials",
@@ -6413,10 +6620,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Networking",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HCPwrJCetjck",
           "segment": "HTTP",
-          "segment_minutes": 20
+          "segment_minutes": 6
         },
         {
           "title": "MDN: Overview of HTTP",
@@ -6787,10 +6995,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Auth",
           "kind": "video",
-          "segment": "Auth: Autenticação e Autorização + Proteção de Dados",
-          "segment_minutes": 40
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/fSSrbnJdqGYo",
+          "segment": "Autenticação e Autorização + Proteção de Dados",
+          "segment_minutes": 21
         },
         {
           "title": "OWASP: Session Management Cheat Sheet",
@@ -6842,10 +7051,11 @@
       ],
       "resources": [
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Auth",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/fSSrbnJdqGYo",
           "segment": "Keycloak, Cognito e Auth0",
-          "segment_minutes": 20
+          "segment_minutes": 5
         },
         {
           "title": "OAuth 2.0",
@@ -6947,10 +7157,11 @@
           "minutes": 40
         },
         {
-          "title": "hub.la: System Design",
+          "title": "hub.la System Design: Networking",
           "kind": "video",
+          "url": "https://app.hub.la/m/P0yyewR9nMptKS9XN9YK/s/HCPwrJCetjck",
           "segment": "Redes e Infrasec + WAF",
-          "segment_minutes": 40
+          "segment_minutes": 21
         }
       ],
       "questions": [
