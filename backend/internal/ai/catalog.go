@@ -41,6 +41,9 @@ type CatalogQuestion struct {
 	Options        []string `json:"options"`
 	CorrectOptions []int    `json:"correct_options"`
 	Explanation    string   `json:"explanation,omitempty"`
+	// Status is not asked of the model: parsed questions are always
+	// suggested, so the user approves each one in the catalog.
+	Status string `json:"status"`
 }
 
 type CatalogPrereq struct {
@@ -195,8 +198,11 @@ func parseCatalog(text string) (Catalog, error) {
 		}
 		c.Resources = res
 		var qs []CatalogQuestion
+		prompts := map[string]bool{}
 		for _, q := range c.Questions {
-			if q, ok := cleanQuestion(q); ok {
+			q, ok := cleanQuestion(q)
+			if key := strings.ToLower(q.Prompt); ok && !prompts[key] {
+				prompts[key] = true
 				qs = append(qs, q)
 			}
 		}
@@ -234,5 +240,6 @@ func cleanQuestion(q CatalogQuestion) (CatalogQuestion, bool) {
 	} else {
 		q.Format = "multi"
 	}
+	q.Status = "suggested"
 	return q, true
 }

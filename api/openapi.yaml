@@ -811,7 +811,7 @@ components:
           items: { $ref: "#/components/schemas/ImportResource" }
         questions:
           type: array
-          description: Review questions about the concept; they are imported as active.
+          description: Review questions about the concept.
           items: { $ref: "#/components/schemas/ImportQuestion" }
     ImportPrereq:
       type: object
@@ -868,7 +868,17 @@ components:
           minItems: 1
           description: Zero-based indexes into options.
           items: { type: integer, minimum: 0 }
-        explanation: { type: string }
+        explanation:
+          type: string
+          description: An empty string clears the explanation of an existing question.
+        status:
+          type: string
+          enum: [active, suggested]
+          default: active
+          description: >-
+            Status of a new question. Questions found by the AI parse come as
+            suggested, to be approved in the catalog. An existing question
+            keeps its status.
     ImportReport:
       type: object
       required: [applied, items, errors]

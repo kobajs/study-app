@@ -150,7 +150,7 @@ func (im *importer) validateQuestions(concept string, qs []ImportQuestion) {
 			im.errorf("%q has a question with a blank prompt", concept)
 			continue
 		}
-		key := strings.ToLower(prompt)
+		key := promptKey(prompt)
 		if prompts[key] {
 			im.errorf("%q lists the question %q twice", concept, shorten(prompt))
 		}
@@ -438,10 +438,18 @@ func (im *importer) findPrereq(ctx context.Context, concept store.Concept, in Im
 	return c, false, nil
 }
 
+// promptKey normalizes a prompt for matching. Validation and the lookup of
+// existing questions use the same key, so they agree on what is a duplicate.
+func promptKey(prompt string) string {
+	return strings.ToLower(strings.TrimSpace(prompt))
+}
+
 // question creates or updates a review question, matched by concept and
-// prompt. New questions are active (the preview is the user's approval);
-// an existing question keeps its status, so a rejected one stays rejected.
-// Level and explanation left out keep their current value.
+// prompt. New questions are active unless the file says suggested (as the AI
+// parse does); an existing question keeps its status, so a rejected one stays
+// rejected. Level and explanation left out keep their current value; an empty
+// explanation clears it. The options of a question that was already answered
+// cannot change, since attempts record the chosen option indexes.
 func (im *importer) question(ctx context.Context, concept store.Concept, in ImportQuestion) error {
 	prompt := strings.TrimSpace(in.Prompt)
 	label := concept.Name + ": " + shorten(prompt)
@@ -454,26 +462,30 @@ func (im *importer) question(ctx context.Context, concept store.Concept, in Impo
 	if err != nil {
 		return err
 	}
-	correct := int32s(in.CorrectOptions)
+	correct := slices.Sorted(slices.Values(int32s(in.CorrectOptions)))
 	explanation := trimmed(in.Explanation)
 
-	cur, err := im.q.FindQuestionByPrompt(ctx, store.FindQuestionByPromptParams{ConceptID: concept.ID, Prompt: prompt})
-	if errors.Is(err, pgx.ErrNoRows) {
+	cur, found, err := im.findQuestion(ctx, concept.ID, prompt)
+	if err != nil {
+		return err
+	}
+	if !found {
 		level := string(QuestionLevelRecall)
 		if in.Level != nil {
 			level = string(*in.Level)
 		}
+		status := string(QuestionStatusActive)
+		if in.Status != nil {
+			status = string(*in.Status)
+		}
 		_, err = im.q.CreateQuestion(ctx, store.CreateQuestionParams{
 			ConceptID: concept.ID, Level: level, Format: format, Prompt: prompt,
 			Options: opts, CorrectOptions: correct, Explanation: explanation,
-			Origin: string(OriginUser), Status: string(QuestionStatusActive),
+			Origin: string(OriginUser), Status: status,
 		})
 		if err == nil {
 			im.item(ImportItemEntityQuestion, ImportItemActionCreate, label)
 		}
-		return err
-	}
-	if err != nil {
 		return err
 	}
 
@@ -492,14 +504,22 @@ func (im *importer) question(ctx context.Context, concept store.Concept, in Impo
 		changes = append(changes, "format")
 	}
 	if !slices.Equal(options, curOpts) {
+		answered, err := im.q.QuestionHasAttempts(ctx, cur.ID)
+		if err != nil {
+			return err
+		}
+		if answered {
+			im.errorf("%q: question %q was already answered, so its options cannot change; give the new version a different prompt", concept.Name, shorten(prompt))
+			return nil
+		}
 		p.Options = opts
 		changes = append(changes, "options")
 	}
-	if !slices.Equal(correct, cur.CorrectOptions) {
+	if !slices.Equal(correct, slices.Sorted(slices.Values(cur.CorrectOptions))) {
 		p.CorrectOptions = correct
 		changes = append(changes, "answer")
 	}
-	if explanation != nil && !eqPtr(explanation, cur.Explanation) {
+	if in.Explanation != nil && !eqPtr(explanation, cur.Explanation) {
 		p.SetExplanation, p.Explanation = true, explanation
 		changes = append(changes, "explanation")
 	}
@@ -512,6 +532,23 @@ func (im *importer) question(ctx context.Context, concept store.Concept, in Impo
 	}
 	im.item(ImportItemEntityQuestion, ImportItemActionUpdate, fmt.Sprintf("%s (%s)", label, strings.Join(changes, ", ")))
 	return nil
+}
+
+// findQuestion looks up the concept's question with the same promptKey.
+func (im *importer) findQuestion(ctx context.Context, conceptID int64, prompt string) (store.Question, bool, error) {
+	qs, err := im.q.ListQuestions(ctx, store.ListQuestionsParams{ConceptID: &conceptID})
+	if err != nil {
+		return store.Question{}, false, err
+	}
+	key := promptKey(prompt)
+	var match store.Question
+	found := false
+	for _, q := range qs {
+		if promptKey(q.Prompt) == key && (!found || q.ID < match.ID) {
+			match, found = q, true // the oldest match wins
+		}
+	}
+	return match, found, nil
 }
 
 // shorten keeps report lines readable when prompts are long.

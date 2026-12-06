@@ -345,3 +345,50 @@ func TestImportQuestionErrorsWriteNothing(t *testing.T) {
 		t.Errorf("concepts = %d, want 0 (nothing written)", n)
 	}
 }
+
+func TestImportQuestionUpdates(t *testing.T) {
+	setup(t)
+	area := createArea(t, "A")
+	concept := createConcept(t, area.Id, "B")
+	var q api.Question
+	must(t, http.StatusCreated, "POST", fmt.Sprintf("/concepts/%d/questions", concept.Id), map[string]any{
+		"level": "recall", "format": "multi", "prompt": "Which?",
+		"options": []string{"x", "y", "z"}, "correct_options": []int{2, 0}, "explanation": "because",
+	}, &q)
+	file := func(question string) string {
+		return `{"concepts": [{"area": "A", "name": "B", "questions": [` + question + `]}]}`
+	}
+
+	// Same answer key in another order: unchanged. An empty explanation clears it.
+	rep := importCatalog(t, false, file(`{"prompt": "which?", "options": ["x", "y", "z"], "correct_options": [0, 2], "explanation": ""}`))
+	if got := summary(rep); !rep.Applied || !slices.Equal(got, []string{
+		"area unchanged A", "concept unchanged A / B", "question update B: which? (explanation)",
+	}) {
+		t.Fatalf("applied=%v errors=%v report:\n%s", rep.Applied, rep.Errors, strings.Join(got, "\n"))
+	}
+	var qs []api.Question
+	must(t, http.StatusOK, "GET", fmt.Sprintf("/concepts/%d/questions", concept.Id), nil, &qs)
+	if e := qs[0].Explanation; e.IsSpecified() && !e.IsNull() {
+		t.Errorf("explanation = %v, want cleared", qs[0].Explanation)
+	}
+
+	// Once answered, the options cannot change.
+	if _, err := tdb.Pool.Exec(t.Context(),
+		`INSERT INTO attempts (question_id, context, answer, score, fsrs_rating) VALUES ($1, 'review', '{"selected":[0]}', 1, 3)`, q.Id); err != nil {
+		t.Fatal(err)
+	}
+	rep = importCatalog(t, false, file(`{"prompt": "Which?", "options": ["z", "y", "x"], "correct_options": [0, 2]}`))
+	if rep.Applied || len(rep.Errors) != 1 || !strings.Contains(rep.Errors[0], "already answered") {
+		t.Fatalf("applied=%v errors=%q", rep.Applied, rep.Errors)
+	}
+	// A suggested question waits for approval.
+	rep = importCatalog(t, false, file(`{"prompt": "New?", "options": ["a", "b"], "correct_options": [1], "status": "suggested"}`))
+	if !rep.Applied {
+		t.Fatalf("errors=%q", rep.Errors)
+	}
+	var suggested []api.Question
+	must(t, http.StatusOK, "GET", "/questions?status=suggested", nil, &suggested)
+	if len(suggested) != 1 || suggested[0].Prompt != "New?" {
+		t.Errorf("suggested = %+v, want New?", suggested)
+	}
+}

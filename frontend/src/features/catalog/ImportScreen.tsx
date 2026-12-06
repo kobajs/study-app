@@ -47,7 +47,7 @@ export function ImportScreen({ onBack }: { onBack: () => void }) {
       <h2>Import</h2>
       <p className="muted small">
         Paste free text (a reading list, a table of contents, a quiz, a Notion or CSV export) and convert it with AI, or
-        paste the import JSON directly. Concepts can carry review questions, which are imported as active. Nothing is saved until you confirm the preview, and nothing is ever deleted.
+        paste the import JSON directly. Concepts can carry review questions; the ones found by AI wait for your approval in the catalog. Nothing is saved until you confirm the preview, and nothing is ever deleted.
       </p>
       <textarea
         className="import-text"

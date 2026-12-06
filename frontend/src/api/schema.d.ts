@@ -593,7 +593,7 @@ export interface components {
             description?: string;
             requires?: components["schemas"]["ImportPrereq"][];
             resources?: components["schemas"]["ImportResource"][];
-            /** @description Review questions about the concept; they are imported as active. */
+            /** @description Review questions about the concept. */
             questions?: components["schemas"]["ImportQuestion"][];
         };
         ImportPrereq: {
@@ -630,7 +630,14 @@ export interface components {
             options: string[];
             /** @description Zero-based indexes into options. */
             correct_options: number[];
+            /** @description An empty string clears the explanation of an existing question. */
             explanation?: string;
+            /**
+             * @description Status of a new question. Questions found by the AI parse come as suggested, to be approved in the catalog. An existing question keeps its status.
+             * @default active
+             * @enum {string}
+             */
+            status?: "active" | "suggested";
         };
         ImportReport: {
             /** @description True when the changes were written (not a dry run and no errors). */
