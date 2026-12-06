@@ -1,6 +1,6 @@
 # Study App — context for Claude Code
 
-Personal study app (single user). The user opens it in their free time and the app decides **what** to study and **where**, drawing from a curated pool of material. The focus is studying in general; interview prep is a by-product.
+Study app with several users, each with their own private catalog (single-user today; multi-user is designed in `docs/design.md` §12 and comes before the first deploy). The user opens it in their free time and the app decides **what** to study and **where**, drawing from a curated pool of material. The focus is studying in general; interview prep is a by-product.
 
 The full design and its decisions are in `docs/design.md`. Read it before implementing any feature.
 
@@ -12,7 +12,7 @@ Everything is in English: conversation with the user, code comments, identifiers
 - **Frontend:** React + Vite + TanStack Query, PWA (`vite-plugin-pwa`)
 - **Contract:** `api/openapi.yaml` is the source of truth → `oapi-codegen` (strict server, request validation from the embedded spec) in Go; `openapi-typescript` + `openapi-fetch` + `openapi-react-query` (typed `$api` hooks) in the frontend
 - **AI:** an LLM API with structured output (JSON schema) to generate and grade questions
-- **Hosting:** frontend on Cloudflare Pages, backend + Postgres on Railway, deployed independently (watch paths)
+- **Hosting:** frontend on Cloudflare Workers (static assets; the Worker forwards `/api/*` to the API, so the app has one origin), API on Fly.io (`sin`), Postgres + Neon Auth on Neon (Singapore), deployed independently (watch paths); see `docs/design.md` §10
 
 ## Layout (monorepo)
 ```
