@@ -6,7 +6,7 @@ import { authErrorMessage } from './messages'
 
 type Client = NonNullable<typeof authClient>
 
-/** Renders children once signed in; without VITE_NEON_AUTH_URL there is no sign-in. */
+/** Renders children once signed in; without VITE_AUTH_ENABLED=true there is no sign-in. */
 export function AuthGate({ children }: { children: ReactNode }) {
   if (!authClient) return <>{children}</>
   return <SessionGate client={authClient}>{children}</SessionGate>

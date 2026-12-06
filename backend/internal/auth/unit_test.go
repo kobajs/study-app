@@ -4,6 +4,10 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -123,5 +127,83 @@ func TestNewWithKeyfuncValidates(t *testing.T) {
 	}
 	if _, err := NewWithKeyfunc(nil, baseURL, " "); err == nil {
 		t.Error("want error for an empty allowed email")
+	}
+}
+
+func TestProxy(t *testing.T) {
+	var got *http.Request
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		got = r.Clone(r.Context())
+		h := w.Header()
+		h.Set("Access-Control-Allow-Origin", "http://localhost:5173")
+		h.Set("Access-Control-Allow-Credentials", "true")
+		h.Set("Vary", "Origin")
+		h.Add("Set-Cookie", "__Secure-neon-auth.session_token=abc; Path=/; HttpOnly; Secure; SameSite=None; Partitioned")
+		h.Add("Set-Cookie", "other=1; Domain=.neon.example; Path=/")
+		h.Set("Set-Auth-Jwt", "jwt")
+		_, _ = io.WriteString(w, `{"ok":true}`)
+	}))
+	defer upstream.Close()
+
+	p, err := NewProxy(upstream.URL + "/neondb/auth")
+	if err != nil {
+		t.Fatal(err)
+	}
+	mux := http.NewServeMux()
+	mux.Handle(ProxyPath+"/", http.StripPrefix(ProxyPath, p))
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	req, _ := http.NewRequest(http.MethodPost, srv.URL+ProxyPath+"/sign-in/social?x=1", strings.NewReader(`{}`))
+	req.Header.Set("Origin", "http://localhost:5173")
+	req.Header.Set("Authorization", "Bearer api-token")
+	req.Header.Set("Cookie", "__Secure-neon-auth.session_challenge=c")
+	res, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = res.Body.Close() }()
+	body, _ := io.ReadAll(res.Body)
+
+	if got.URL.Path != "/neondb/auth/sign-in/social" || got.URL.RawQuery != "x=1" {
+		t.Errorf("upstream got %s?%s", got.URL.Path, got.URL.RawQuery)
+	}
+	if got.Method != http.MethodPost || got.Header.Get("Origin") != "http://localhost:5173" {
+		t.Errorf("method %s, origin %q: want POST with the browser's origin", got.Method, got.Header.Get("Origin"))
+	}
+	if got.Header.Get("Cookie") == "" {
+		t.Error("cookies were not forwarded")
+	}
+	if got.Header.Get("Authorization") != "" {
+		t.Error("the API bearer token was forwarded to Neon Auth")
+	}
+	if string(body) != `{"ok":true}` {
+		t.Errorf("body %s", body)
+	}
+	if res.Header.Get("Access-Control-Allow-Origin") != "" || res.Header.Get("Access-Control-Allow-Credentials") != "" {
+		t.Error("Neon's CORS headers leaked through")
+	}
+	if res.Header.Get("Set-Auth-Jwt") != "jwt" {
+		t.Error("set-auth-jwt was dropped")
+	}
+	cookies := res.Header.Values("Set-Cookie")
+	if len(cookies) != 2 || strings.Contains(strings.ToLower(cookies[1]), "domain") || !strings.Contains(cookies[0], "Partitioned") {
+		t.Errorf("cookies %q", cookies)
+	}
+}
+
+func TestStripDomain(t *testing.T) {
+	got := stripDomain("a=b; Path=/; domain=example.com; Secure")
+	if got != "a=b; Path=/; Secure" {
+		t.Errorf("got %q", got)
+	}
+	if got := stripDomain("a=b"); got != "a=b" {
+		t.Errorf("got %q", got)
+	}
+}
+
+func TestNewProxyRejectsRelativeURL(t *testing.T) {
+	if _, err := NewProxy("/neondb/auth"); err == nil {
+		t.Error("want error")
 	}
 }

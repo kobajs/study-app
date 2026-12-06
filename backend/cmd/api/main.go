@@ -65,7 +65,16 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	handler := withCORS(os.Getenv("CORS_ORIGINS"), apiHandler)
+	mux := http.NewServeMux()
+	mux.Handle("/", apiHandler)
+	if base := os.Getenv("NEON_AUTH_BASE_URL"); base != "" {
+		proxy, err := auth.NewProxy(base)
+		if err != nil {
+			return err
+		}
+		mux.Handle(auth.ProxyPath+"/", http.StripPrefix(auth.ProxyPath, proxy))
+	}
+	handler := withCORS(os.Getenv("CORS_ORIGINS"), mux)
 
 	srv := &http.Server{
 		Addr:              ":" + envOr("PORT", "8080"),
@@ -175,7 +184,8 @@ func newGenerator() (ai.Generator, error) {
 	}
 }
 
-// withCORS allows only the listed origins (comma-separated).
+// withCORS allows only the listed origins (comma-separated), with
+// credentials so the Neon Auth proxy's cookies reach the API from the app.
 // In dev, Vite proxies /api, so CORS is not needed.
 func withCORS(origins string, next http.Handler) http.Handler {
 	allowed := map[string]bool{}
@@ -189,8 +199,11 @@ func withCORS(origins string, next http.Handler) http.Handler {
 			h := w.Header()
 			h.Set("Access-Control-Allow-Origin", origin)
 			h.Set("Vary", "Origin")
-			h.Set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS")
-			h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+			h.Set("Access-Control-Allow-Credentials", "true")
+			h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+			h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-Neon-Client-Info")
+			// The Neon Auth SDK reads the JWT from this response header.
+			h.Set("Access-Control-Expose-Headers", "set-auth-jwt")
 			if r.Method == http.MethodOptions {
 				w.WriteHeader(http.StatusNoContent)
 				return
