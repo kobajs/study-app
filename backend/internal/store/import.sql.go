@@ -129,6 +129,36 @@ func (q *Queries) FindEdge(ctx context.Context, arg FindEdgeParams) (ConceptEdge
 	return i, err
 }
 
+const findQuestionByPrompt = `-- name: FindQuestionByPrompt :one
+SELECT id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at FROM questions WHERE concept_id = $1 AND lower(prompt) = lower($2) ORDER BY id LIMIT 1
+`
+
+type FindQuestionByPromptParams struct {
+	ConceptID int64
+	Prompt    string
+}
+
+func (q *Queries) FindQuestionByPrompt(ctx context.Context, arg FindQuestionByPromptParams) (Question, error) {
+	row := q.db.QueryRow(ctx, findQuestionByPrompt, arg.ConceptID, arg.Prompt)
+	var i Question
+	err := row.Scan(
+		&i.ID,
+		&i.ConceptID,
+		&i.Level,
+		&i.Format,
+		&i.Prompt,
+		&i.Options,
+		&i.CorrectOptions,
+		&i.Explanation,
+		&i.ReferenceAnswer,
+		&i.Rubric,
+		&i.Origin,
+		&i.Status,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const findResourceByTitle = `-- name: FindResourceByTitle :one
 SELECT id, title, url, kind, minutes, created_at FROM resources WHERE lower(title) = lower($1) AND kind = $2 ORDER BY id LIMIT 1
 `

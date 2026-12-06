@@ -30,6 +30,17 @@ type CatalogConcept struct {
 	Description string            `json:"description,omitempty"`
 	Requires    []CatalogPrereq   `json:"requires,omitempty"`
 	Resources   []CatalogResource `json:"resources,omitempty"`
+	Questions   []CatalogQuestion `json:"questions,omitempty"`
+}
+
+// CatalogQuestion is a review question found in the text.
+type CatalogQuestion struct {
+	Prompt         string   `json:"prompt"`
+	Level          string   `json:"level"`  // recall | tradeoff | scenario
+	Format         string   `json:"format"` // single | multi
+	Options        []string `json:"options"`
+	CorrectOptions []int    `json:"correct_options"`
+	Explanation    string   `json:"explanation,omitempty"`
 }
 
 type CatalogPrereq struct {
@@ -51,10 +62,11 @@ const catalogSystemPrompt = `You turn free text into the catalog of a personal s
 
 The catalog is a list of concepts. A concept is one idea worth a lesson ("Replication", "Consistent hashing", "Two pointers"), grouped in an area ("Distributed systems", "Leetcode"). Each concept may have:
 - resources: material that teaches it. kind is "video", "reading" (books, articles, docs) or "practice" (exercises, Leetcode problems, projects). segment is the part that covers the concept ("ch. 5", "12:30–25:00", "problem #146"); a book or course split into chapters is one resource (same title) with a different segment per concept. minutes is the length of the whole resource, segment_minutes the length of the segment; give them only when the text states or clearly implies them.
+- questions: multiple-choice review questions about the concept, only when the text has them (a quiz, flashcards, an answer key). format is "single" (exactly one correct option) or "multi"; correct_options are zero-based indexes into options. level is "recall" (definitions, facts), "tradeoff" (comparing options) or "scenario" (applying it to a situation). Keep the wording; a question without its correct answer in the text is left out.
 - requires: prerequisite concepts, by name. kind "hard" means it must be learned well first; "soft" means it only helps to have seen it. Use "soft" unless the text makes the dependency clear. Never make a concept require itself, and avoid cycles.
 
 Rules:
-- Only include what the text supports; do not invent resources, URLs or durations.
+- Only include what the text supports; do not invent resources, URLs, durations or questions.
 - Reuse the exact names of existing areas and concepts when the text refers to them, including in requires.
 - Keep names short and in English. description is one sentence, or empty.
 - Every concept that is required must exist, either in your output or among the existing concepts.`
@@ -69,7 +81,7 @@ var catalogSchema = map[string]any{
 			"items": map[string]any{
 				"type":                 "object",
 				"additionalProperties": false,
-				"required":             []string{"area", "name", "description", "requires", "resources"},
+				"required":             []string{"area", "name", "description", "requires", "resources", "questions"},
 				"properties": map[string]any{
 					"area":        map[string]any{"type": "string"},
 					"name":        map[string]any{"type": "string"},
@@ -100,6 +112,22 @@ var catalogSchema = map[string]any{
 								"minutes":         map[string]any{"type": "integer"},
 								"segment":         map[string]any{"type": "string"},
 								"segment_minutes": map[string]any{"type": "integer"},
+							},
+						},
+					},
+					"questions": map[string]any{
+						"type": "array",
+						"items": map[string]any{
+							"type":                 "object",
+							"additionalProperties": false,
+							"required":             []string{"prompt", "level", "format", "options", "correct_options"},
+							"properties": map[string]any{
+								"prompt":          map[string]any{"type": "string"},
+								"level":           map[string]any{"type": "string", "enum": []string{"recall", "tradeoff", "scenario"}},
+								"format":          map[string]any{"type": "string", "enum": []string{"single", "multi"}},
+								"options":         map[string]any{"type": "array", "items": map[string]any{"type": "string"}},
+								"correct_options": map[string]any{"type": "array", "items": map[string]any{"type": "integer"}},
+								"explanation":     map[string]any{"type": "string"},
 							},
 						},
 					},
@@ -166,8 +194,45 @@ func parseCatalog(text string) (Catalog, error) {
 			res = append(res, r)
 		}
 		c.Resources = res
+		var qs []CatalogQuestion
+		for _, q := range c.Questions {
+			if q, ok := cleanQuestion(q); ok {
+				qs = append(qs, q)
+			}
+		}
+		c.Questions = qs
 		concepts = append(concepts, c)
 	}
 	out.Concepts = concepts
 	return out, nil
+}
+
+// cleanQuestion trims a parsed question and drops it when the import would
+// reject it (blank prompt or option, an answer key that does not fit).
+func cleanQuestion(q CatalogQuestion) (CatalogQuestion, bool) {
+	q.Prompt, q.Explanation = strings.TrimSpace(q.Prompt), strings.TrimSpace(q.Explanation)
+	if q.Prompt == "" || len(q.Options) < 2 || len(q.CorrectOptions) == 0 {
+		return q, false
+	}
+	for i, o := range q.Options {
+		if q.Options[i] = strings.TrimSpace(o); q.Options[i] == "" {
+			return q, false
+		}
+	}
+	seen := map[int]bool{}
+	for _, i := range q.CorrectOptions {
+		if i < 0 || i >= len(q.Options) || seen[i] {
+			return q, false
+		}
+		seen[i] = true
+	}
+	if q.Level != "recall" && q.Level != "tradeoff" && q.Level != "scenario" {
+		q.Level = "recall"
+	}
+	if len(q.CorrectOptions) == 1 {
+		q.Format = "single"
+	} else {
+		q.Format = "multi"
+	}
+	return q, true
 }

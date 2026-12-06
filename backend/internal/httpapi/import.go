@@ -2,8 +2,10 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -93,12 +95,19 @@ func (im *importer) run(ctx context.Context, in CatalogImport) error {
 				}
 			}
 		}
+		if c.Questions != nil {
+			for _, q := range *c.Questions {
+				if err := im.question(ctx, concepts[i], q); err != nil {
+					return err
+				}
+			}
+		}
 	}
 	return nil
 }
 
-// validate catches problems in the file itself: blank names and concepts
-// listed twice.
+// validate catches problems in the file itself: blank names, concepts
+// listed twice and malformed questions.
 func (im *importer) validate(in CatalogImport) bool {
 	seen := map[string]bool{}
 	for _, c := range in.Concepts {
@@ -126,8 +135,47 @@ func (im *importer) validate(in CatalogImport) bool {
 				}
 			}
 		}
+		if c.Questions != nil {
+			im.validateQuestions(name, *c.Questions)
+		}
 	}
 	return len(im.report.Errors) == 0
+}
+
+func (im *importer) validateQuestions(concept string, qs []ImportQuestion) {
+	prompts := map[string]bool{}
+	for _, q := range qs {
+		prompt := strings.TrimSpace(q.Prompt)
+		if prompt == "" {
+			im.errorf("%q has a question with a blank prompt", concept)
+			continue
+		}
+		key := strings.ToLower(prompt)
+		if prompts[key] {
+			im.errorf("%q lists the question %q twice", concept, shorten(prompt))
+		}
+		prompts[key] = true
+		for _, o := range q.Options {
+			if strings.TrimSpace(o) == "" {
+				im.errorf("%q: question %q has a blank option", concept, shorten(prompt))
+			}
+		}
+		if err := validateChoices(importFormat(q), q.Options, q.CorrectOptions); err != nil {
+			im.errorf("%q: question %q: %v", concept, shorten(prompt), err)
+		}
+	}
+}
+
+// importFormat is the question's format, inferred from the answer key when
+// the file leaves it out.
+func importFormat(q ImportQuestion) QuestionFormat {
+	if q.Format != nil {
+		return QuestionFormat(*q.Format)
+	}
+	if len(q.CorrectOptions) == 1 {
+		return QuestionFormatSingle
+	}
+	return QuestionFormatMulti
 }
 
 // area finds an area by name or creates it; weight, when set, is applied.
@@ -388,6 +436,91 @@ func (im *importer) findPrereq(ctx context.Context, concept store.Concept, in Im
 		im.errorf("%q requires %q, which exists in several areas; set its area", concept.Name, name)
 	}
 	return c, false, nil
+}
+
+// question creates or updates a review question, matched by concept and
+// prompt. New questions are active (the preview is the user's approval);
+// an existing question keeps its status, so a rejected one stays rejected.
+// Level and explanation left out keep their current value.
+func (im *importer) question(ctx context.Context, concept store.Concept, in ImportQuestion) error {
+	prompt := strings.TrimSpace(in.Prompt)
+	label := concept.Name + ": " + shorten(prompt)
+	format := string(importFormat(in))
+	options := make([]string, len(in.Options))
+	for i, o := range in.Options {
+		options[i] = strings.TrimSpace(o)
+	}
+	opts, err := json.Marshal(options)
+	if err != nil {
+		return err
+	}
+	correct := int32s(in.CorrectOptions)
+	explanation := trimmed(in.Explanation)
+
+	cur, err := im.q.FindQuestionByPrompt(ctx, store.FindQuestionByPromptParams{ConceptID: concept.ID, Prompt: prompt})
+	if errors.Is(err, pgx.ErrNoRows) {
+		level := string(QuestionLevelRecall)
+		if in.Level != nil {
+			level = string(*in.Level)
+		}
+		_, err = im.q.CreateQuestion(ctx, store.CreateQuestionParams{
+			ConceptID: concept.ID, Level: level, Format: format, Prompt: prompt,
+			Options: opts, CorrectOptions: correct, Explanation: explanation,
+			Origin: string(OriginUser), Status: string(QuestionStatusActive),
+		})
+		if err == nil {
+			im.item(ImportItemEntityQuestion, ImportItemActionCreate, label)
+		}
+		return err
+	}
+	if err != nil {
+		return err
+	}
+
+	var curOpts []string
+	if err := json.Unmarshal(cur.Options, &curOpts); err != nil {
+		return err
+	}
+	p := store.UpdateQuestionParams{ID: cur.ID}
+	var changes []string
+	if in.Level != nil && string(*in.Level) != cur.Level {
+		p.Level = strPtr(in.Level)
+		changes = append(changes, "level")
+	}
+	if format != cur.Format {
+		p.Format = &format
+		changes = append(changes, "format")
+	}
+	if !slices.Equal(options, curOpts) {
+		p.Options = opts
+		changes = append(changes, "options")
+	}
+	if !slices.Equal(correct, cur.CorrectOptions) {
+		p.CorrectOptions = correct
+		changes = append(changes, "answer")
+	}
+	if explanation != nil && !eqPtr(explanation, cur.Explanation) {
+		p.SetExplanation, p.Explanation = true, explanation
+		changes = append(changes, "explanation")
+	}
+	if len(changes) == 0 {
+		im.item(ImportItemEntityQuestion, ImportItemActionUnchanged, label)
+		return nil
+	}
+	if _, err := im.q.UpdateQuestion(ctx, p); err != nil {
+		return err
+	}
+	im.item(ImportItemEntityQuestion, ImportItemActionUpdate, fmt.Sprintf("%s (%s)", label, strings.Join(changes, ", ")))
+	return nil
+}
+
+// shorten keeps report lines readable when prompts are long.
+func shorten(s string) string {
+	const limit = 80
+	if r := []rune(s); len(r) > limit {
+		return string(r[:limit-1]) + "…"
+	}
+	return s
 }
 
 func trimmed(p *string) *string {

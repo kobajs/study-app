@@ -21,3 +21,6 @@ SELECT * FROM concept_resources WHERE concept_id = $1 AND resource_id = $2;
 
 -- name: FindEdge :one
 SELECT * FROM concept_edges WHERE concept_id = $1 AND prereq_id = $2;
+
+-- name: FindQuestionByPrompt :one
+SELECT * FROM questions WHERE concept_id = sqlc.arg(concept_id) AND lower(prompt) = lower(sqlc.arg(prompt)) ORDER BY id LIMIT 1;

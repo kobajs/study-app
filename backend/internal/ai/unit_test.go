@@ -88,3 +88,26 @@ func TestParseCatalogCleansUp(t *testing.T) {
 		t.Errorf("invalid JSON: %v", err)
 	}
 }
+
+func TestParseCatalogCleansQuestions(t *testing.T) {
+	got, err := parseCatalog(`{"concepts": [{"area": "A", "name": "B", "description": "", "requires": [], "resources": [], "questions": [
+	  {"prompt": " Why? ", "level": "deep", "format": "multi", "options": [" a ", "b"], "correct_options": [1]},
+	  {"prompt": "Which?", "level": "tradeoff", "format": "single", "options": ["a", "b", "c"], "correct_options": [0, 2]},
+	  {"prompt": "Out of range", "level": "recall", "format": "single", "options": ["a", "b"], "correct_options": [2]},
+	  {"prompt": "No answer", "level": "recall", "format": "single", "options": ["a", "b"], "correct_options": []},
+	  {"prompt": "Blank option", "level": "recall", "format": "single", "options": ["a", " "], "correct_options": [0]}
+	]}]}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	qs := got.Concepts[0].Questions
+	if len(qs) != 2 {
+		t.Fatalf("questions = %+v, want the first two", qs)
+	}
+	if q := qs[0]; q.Prompt != "Why?" || q.Level != "recall" || q.Format != "single" || q.Options[0] != "a" {
+		t.Errorf("first = %+v, want trimmed, recall, single", q)
+	}
+	if q := qs[1]; q.Format != "multi" || q.Level != "tradeoff" {
+		t.Errorf("second = %+v, want multi tradeoff", q)
+	}
+}

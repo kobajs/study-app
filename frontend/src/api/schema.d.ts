@@ -233,7 +233,7 @@ export interface paths {
         put?: never;
         /**
          * Import many catalog items at once
-         * @description Creates or updates areas, concepts, resources, their links and prerequisites, matched by name. Never deletes anything. With dry_run=true nothing is written and the report shows what would happen. When the report has errors, nothing is written either.
+         * @description Creates or updates areas, concepts, resources, their links, prerequisites and review questions, matched by name (questions by concept and prompt). Never deletes anything. With dry_run=true nothing is written and the report shows what would happen. When the report has errors, nothing is written either.
          */
         post: operations["importCatalog"];
         delete?: never;
@@ -593,6 +593,8 @@ export interface components {
             description?: string;
             requires?: components["schemas"]["ImportPrereq"][];
             resources?: components["schemas"]["ImportResource"][];
+            /** @description Review questions about the concept; they are imported as active. */
+            questions?: components["schemas"]["ImportQuestion"][];
         };
         ImportPrereq: {
             /** @description Name of the prerequisite concept. */
@@ -615,6 +617,21 @@ export interface components {
             /** @default true */
             is_primary?: boolean;
         };
+        ImportQuestion: {
+            /** @description Matched case-insensitively within the concept. */
+            prompt: string;
+            /** @description recall for a new question; an existing one keeps its level when left out. */
+            level?: components["schemas"]["QuestionLevel"];
+            /**
+             * @description When left out, single if there is one correct option, multi otherwise.
+             * @enum {string}
+             */
+            format?: "single" | "multi";
+            options: string[];
+            /** @description Zero-based indexes into options. */
+            correct_options: number[];
+            explanation?: string;
+        };
         ImportReport: {
             /** @description True when the changes were written (not a dry run and no errors). */
             applied: boolean;
@@ -624,7 +641,7 @@ export interface components {
         };
         ImportItem: {
             /** @enum {string} */
-            entity: "area" | "concept" | "resource" | "link" | "edge";
+            entity: "area" | "concept" | "resource" | "link" | "edge" | "question";
             /** @enum {string} */
             action: "create" | "update" | "unchanged";
             label: string;
