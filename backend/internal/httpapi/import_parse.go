@@ -40,6 +40,9 @@ func (s *Server) ParseCatalogImport(ctx context.Context, req ParseCatalogImportR
 		if errors.As(err, &nc) {
 			return nil, badGateway("AI is not set up on the server: " + nc.Hint)
 		}
+		if errors.Is(err, ai.ErrTooLong) {
+			return nil, badGateway("the text is too long to convert at once; split it into smaller parts")
+		}
 		return nil, badGateway("the AI provider failed; try again")
 	}
 	if len(catalog.Concepts) == 0 {

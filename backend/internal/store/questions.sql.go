@@ -145,10 +145,11 @@ const updateQuestion = `-- name: UpdateQuestion :one
 UPDATE questions SET
     status          = COALESCE($2, status),
     level           = COALESCE($3, level),
-    prompt          = COALESCE($4, prompt),
-    options         = COALESCE($5, options),
-    correct_options = COALESCE($6, correct_options),
-    explanation     = CASE WHEN $7::bool THEN $8 ELSE explanation END
+    format          = COALESCE($4, format),
+    prompt          = COALESCE($5, prompt),
+    options         = COALESCE($6, options),
+    correct_options = COALESCE($7, correct_options),
+    explanation     = CASE WHEN $8::bool THEN $9 ELSE explanation END
 WHERE id = $1
 RETURNING id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at
 `
@@ -157,6 +158,7 @@ type UpdateQuestionParams struct {
 	ID             int64
 	Status         *string
 	Level          *string
+	Format         *string
 	Prompt         *string
 	Options        []byte
 	CorrectOptions []int32
@@ -169,6 +171,7 @@ func (q *Queries) UpdateQuestion(ctx context.Context, arg UpdateQuestionParams) 
 		arg.ID,
 		arg.Status,
 		arg.Level,
+		arg.Format,
 		arg.Prompt,
 		arg.Options,
 		arg.CorrectOptions,

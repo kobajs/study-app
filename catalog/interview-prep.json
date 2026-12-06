@@ -1,0 +1,3969 @@
+{
+  "areas": [
+    {
+      "name": "Data structures and algorithms",
+      "weight": 1.2
+    },
+    {
+      "name": "System design",
+      "weight": 1.3
+    },
+    {
+      "name": "Distributed systems",
+      "weight": 0.9
+    },
+    {
+      "name": "AI-assisted coding",
+      "weight": 1.0
+    },
+    {
+      "name": "Behavioral and leadership",
+      "weight": 0.9
+    },
+    {
+      "name": "Backend",
+      "weight": 0.7
+    },
+    {
+      "name": "Networking",
+      "weight": 0.6
+    },
+    {
+      "name": "Frontend",
+      "weight": 0.7
+    },
+    {
+      "name": "AI in production apps",
+      "weight": 0.6
+    }
+  ],
+  "concepts": [
+    {
+      "area": "Data structures and algorithms",
+      "name": "Big O",
+      "description": "Time and space complexity, common runtimes, amortized analysis.",
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Big O Notation",
+          "segment_minutes": 17
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Arrays & Hashing: Contains Duplicate, Valid Anagram"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Arrays",
+      "description": "Dynamic arrays, in-place updates, prefix sums and matrix traversal.",
+      "requires": [
+        {
+          "name": "Big O",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Arrays [Aula também disponível no Youtube] + module 4: Arrays",
+          "segment_minutes": 16
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Arrays & Hashing: Product of Array Except Self, Valid Sudoku, Longest Consecutive Sequence"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Hash maps and sets",
+      "description": "Hashing, collisions, load factor; counting and lookup patterns.",
+      "requires": [
+        {
+          "name": "Arrays",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Hashmap + Módulo Bônus: Implementando um HashMap",
+          "segment_minutes": 28
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Hashmap (1. Two Sum)",
+          "segment_minutes": 9,
+          "is_primary": false
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Arrays & Hashing: Two Sum, Group Anagrams, Top K Frequent Elements, Encode and Decode Strings"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Strings",
+      "description": "String building, character counting, palindromes and parsing.",
+      "requires": [
+        {
+          "name": "Arrays",
+          "kind": "soft"
+        },
+        {
+          "name": "Hash maps and sets",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Module 5: Strings"
+        },
+        {
+          "title": "Hello Interview: String Matching & Parsing",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/string-matching"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Two pointers",
+      "description": "Converging and same-direction pointers over sorted arrays and strings.",
+      "requires": [
+        {
+          "name": "Arrays",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Two Pointers",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/two-pointers/overview"
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Two Pointer (125. Valid Palindrome)"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Two Pointers: Valid Palindrome, Two Sum II, 3Sum, Container With Most Water, Trapping Rain Water"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Sliding window",
+      "description": "Fixed and variable-length windows with a hash map or counter.",
+      "requires": [
+        {
+          "name": "Two pointers",
+          "kind": "hard"
+        },
+        {
+          "name": "Hash maps and sets",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Variable Length Sliding Window",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/sliding-window/variable-length"
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Sliding Window (3. Longest Substring Without Repeating Characters)"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Sliding Window: Best Time to Buy And Sell Stock, Longest Substring Without Repeating Characters, Longest Repeating Character Replacement, Permutation In String, Minimum Window Substring, Sliding Window Maximum"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Binary search",
+      "description": "Search in sorted data, rotated arrays and binary search on the answer.",
+      "requires": [
+        {
+          "name": "Arrays",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Binary Search",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/binary-search/overview"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Binary Search: Binary Search, Search a 2D Matrix, Koko Eating Bananas, Find Minimum In Rotated Sorted Array, Search In Rotated Sorted Array, Time Based Key Value Store, Median of Two Sorted Arrays"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Linked lists",
+      "description": "Pointer manipulation, dummy heads, reversal and merging.",
+      "requires": [
+        {
+          "name": "Big O",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Linked Lists + module 6: Linked Lists",
+          "segment_minutes": 6
+        },
+        {
+          "title": "Hello Interview: Linked List",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/linked-list/overview"
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Linked Lists (21. Merge Two Sorted Lists)",
+          "is_primary": false
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Linked List: Reverse Linked List, Merge Two Sorted Lists, Reorder List, Remove Nth Node From End of List, Copy List With Random Pointer, Add Two Numbers, Merge K Sorted Lists, Reverse Nodes In K Group"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Fast and slow pointers",
+      "description": "Cycle detection and finding the middle with two speeds.",
+      "requires": [
+        {
+          "name": "Linked lists",
+          "kind": "hard"
+        },
+        {
+          "name": "Two pointers",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Linked List Cycle",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/linked-list/linked-list-cycle"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Linked List: Linked List Cycle, Find The Duplicate Number"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Stack",
+      "description": "LIFO processing, matching brackets, expression evaluation, min stack.",
+      "requires": [
+        {
+          "name": "Arrays",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Stack | Pilha + Resolvendo exercício de parênteses balanceados + Implementando min stack",
+          "segment_minutes": 18
+        },
+        {
+          "title": "Hello Interview: Stack",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/stack/overview"
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Stack (155. Min stack)",
+          "is_primary": false
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Stack: Valid Parentheses, Min Stack, Evaluate Reverse Polish Notation, Generate Parentheses"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Monotonic stack",
+      "description": "Next greater/smaller element and histogram problems.",
+      "requires": [
+        {
+          "name": "Stack",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Monotonic Stack [AULA NOVA] + 739. Daily Temperatures",
+          "segment_minutes": 21
+        },
+        {
+          "title": "Hello Interview: Monotonic Stack",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/stack/monotonic-stack"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Stack: Daily Temperatures, Car Fleet, Largest Rectangle In Histogram"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Queues and deques",
+      "description": "FIFO queues, circular buffers and monotonic deques.",
+      "requires": [
+        {
+          "name": "Arrays",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Queues | Filas + Fila Circular [AULA NOVA]",
+          "segment_minutes": 18
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Sliding Window: Sliding Window Maximum"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Sorting",
+      "description": "Merge sort, quicksort, heap sort, stability and quickselect.",
+      "requires": [
+        {
+          "name": "Big O",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Module 7: Sorting"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Heap / Priority Queue: Kth Largest Element In An Array"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Binary trees",
+      "description": "Tree DFS with recursion: return values, passing state down, path problems.",
+      "requires": [
+        {
+          "name": "Linked lists",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Binary Trees | Árvores Binárias + module 9: Binary Trees"
+        },
+        {
+          "title": "Hello Interview: Depth-First Search",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/depth-first-search/introduction"
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Árvores Binárias (104. Maximum Depth of Binary Tree)",
+          "is_primary": false
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Trees: Invert Binary Tree, Maximum Depth of Binary Tree, Diameter of Binary Tree, Balanced Binary Tree, Same Tree, Subtree of Another Tree, Count Good Nodes In Binary Tree, Binary Tree Maximum Path Sum, Construct Binary Tree From Preorder And Inorder Traversal, Serialize And Deserialize Binary Tree"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Binary search trees",
+      "description": "BST invariants, validation, in-order traversal and LCA.",
+      "requires": [
+        {
+          "name": "Binary trees",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Validate Binary Search Tree",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/depth-first-search/validate-binary-search-tree"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Trees: Lowest Common Ancestor of a Binary Search Tree, Validate Binary Search Tree, Kth Smallest Element In a Bst"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Tree BFS",
+      "description": "Level-order traversal with a queue.",
+      "requires": [
+        {
+          "name": "Binary trees",
+          "kind": "hard"
+        },
+        {
+          "name": "Queues and deques",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Breadth-First Search",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/breadth-first-search/fundamentals"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Trees: Binary Tree Level Order Traversal, Binary Tree Right Side View"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Heap",
+      "description": "Binary heaps and priority queues: top-k, two heaps, k-way merge.",
+      "requires": [
+        {
+          "name": "Binary trees",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Heap parte 1 + Heap parte 2 + Implementação de Heap",
+          "segment_minutes": 22
+        },
+        {
+          "title": "Hello Interview: Heap",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/heap/overview"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Heap / Priority Queue: Kth Largest Element In a Stream, Last Stone Weight, K Closest Points to Origin, Task Scheduler, Design Twitter, Find Median From Data Stream"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Intervals",
+      "description": "Sorting by start, merging and sweeping intervals.",
+      "requires": [
+        {
+          "name": "Sorting",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Intervals",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/intervals/overview"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Intervals: Insert Interval, Merge Intervals, Non Overlapping Intervals, Meeting Rooms, Meeting Rooms II, Minimum Interval to Include Each Query"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Tries",
+      "description": "Prefix trees for word search and autocomplete.",
+      "requires": [
+        {
+          "name": "Binary trees",
+          "kind": "hard"
+        },
+        {
+          "name": "Strings",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Tries: Implement Trie Prefix Tree, Design Add And Search Words Data Structure, Word Search II"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Graphs",
+      "description": "Adjacency lists, DFS on graphs and grids, connected components.",
+      "requires": [
+        {
+          "name": "Binary trees",
+          "kind": "hard"
+        },
+        {
+          "name": "Hash maps and sets",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Grafos + module 10: Grafos"
+        },
+        {
+          "title": "Hello Interview: Graphs Overview",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/depth-first-search/graphs-overview"
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Grafos (200. Number of Islands)",
+          "is_primary": false
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Graphs: Number of Islands, Clone Graph, Max Area of Island, Pacific Atlantic Water Flow, Surrounded Regions"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Graph BFS",
+      "description": "Shortest paths in unweighted graphs and multi-source BFS.",
+      "requires": [
+        {
+          "name": "Graphs",
+          "kind": "hard"
+        },
+        {
+          "name": "Tree BFS",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: BFS on Graphs",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/breadth-first-search/graphs-overview"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Graphs: Rotting Oranges, Walls And Gates, Word Ladder"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Topological sort",
+      "description": "Ordering a DAG with Kahn's algorithm or DFS; cycle detection.",
+      "requires": [
+        {
+          "name": "Graphs",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Topological Sort",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/topological-sort"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Graphs: Course Schedule, Course Schedule II, Alien Dictionary"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Union-find",
+      "description": "Disjoint sets with path compression and union by rank.",
+      "requires": [
+        {
+          "name": "Graphs",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Graphs: Redundant Connection, Number of Connected Components In An Undirected Graph, Graph Valid Tree"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Weighted shortest paths",
+      "description": "Dijkstra, Bellman-Ford and when to use each.",
+      "requires": [
+        {
+          "name": "Graph BFS",
+          "kind": "hard"
+        },
+        {
+          "name": "Heap",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Graph Search & Pathfinding",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/graph-search"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Advanced Graphs: Network Delay Time, Swim In Rising Water, Cheapest Flights Within K Stops, Reconstruct Itinerary"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Minimum spanning tree",
+      "description": "Prim's and Kruskal's algorithms.",
+      "requires": [
+        {
+          "name": "Union-find",
+          "kind": "hard"
+        },
+        {
+          "name": "Heap",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Advanced Graphs: Min Cost to Connect All Points"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Backtracking",
+      "description": "Exploring the solution space: subsets, permutations, combinations, pruning.",
+      "requires": [
+        {
+          "name": "Binary trees",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Backtracking",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/code/backtracking/overview"
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Backtracking (17. Letter Combinations of a Phone Number)",
+          "segment_minutes": 8
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Backtracking: Subsets, Combination Sum, Permutations, Subsets II, Combination Sum II, Word Search, Palindrome Partitioning, Letter Combinations of a Phone Number, N Queens"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Greedy algorithms",
+      "description": "Local choices with an exchange argument; jump game and scheduling.",
+      "requires": [
+        {
+          "name": "Sorting",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Greedy & Bin Packing",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/greedy-algorithms"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Greedy: Maximum Subarray, Jump Game, Jump Game II, Gas Station, Hand of Straights, Merge Triplets to Form Target Triplet, Partition Labels, Valid Parenthesis String"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "1-D dynamic programming",
+      "description": "Memoization vs tabulation; linear recurrences.",
+      "requires": [
+        {
+          "name": "Backtracking",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Dynamic Programming 1",
+          "segment_minutes": 8
+        },
+        {
+          "title": "Hello Interview: Dynamic Programming",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/dynamic-programming"
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Dynamic Programming (198. House robber)",
+          "is_primary": false
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "1-D Dynamic Programming: Climbing Stairs, Min Cost Climbing Stairs, House Robber, House Robber II, Longest Palindromic Substring, Palindromic Substrings, Decode Ways, Coin Change, Maximum Product Subarray, Word Break, Longest Increasing Subsequence, Partition Equal Subset Sum"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "2-D dynamic programming",
+      "description": "Grid DP, knapsack, LCS and edit distance.",
+      "requires": [
+        {
+          "name": "1-D dynamic programming",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Dynamic Programming 2 + Knapsack",
+          "segment_minutes": 28
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "2-D Dynamic Programming: Unique Paths, Longest Common Subsequence, Best Time to Buy And Sell Stock With Cooldown, Coin Change II, Target Sum, Interleaving String, Longest Increasing Path In a Matrix, Distinct Subsequences, Edit Distance, Burst Balloons, Regular Expression Matching"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Bit manipulation",
+      "description": "Masks, XOR tricks, counting bits.",
+      "requires": [
+        {
+          "name": "Big O",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Module 8: Binários"
+        },
+        {
+          "title": "hub.la: Os 10 LeetCodes que mais caem em entrevistas",
+          "kind": "video",
+          "segment": "Operações com Binários (191. Number of 1 bits)",
+          "segment_minutes": 6,
+          "is_primary": false
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Bit Manipulation: Single Number, Number of 1 Bits, Counting Bits, Reverse Bits, Missing Number, Sum of Two Integers, Reverse Integer"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Math and matrix problems",
+      "description": "Matrix rotation, spiral order, fast exponentiation.",
+      "requires": [
+        {
+          "name": "Arrays",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Math & Geometry: Rotate Image, Spiral Matrix, Set Matrix Zeroes, Happy Number, Plus One, Pow(x, n), Multiply Strings, Detect Squares"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Data structure design",
+      "description": "Composing structures for an API: LRU cache, time-based store.",
+      "requires": [
+        {
+          "name": "Hash maps and sets",
+          "kind": "hard"
+        },
+        {
+          "name": "Linked lists",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "LRU Cache",
+          "segment_minutes": 19
+        },
+        {
+          "title": "Hello Interview: Data Structure Design",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/patterns/data-structure-design"
+        },
+        {
+          "title": "NeetCode 150",
+          "kind": "practice",
+          "url": "https://neetcode.io/roadmap",
+          "segment": "Linked List: LRU Cache"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Bloom filters",
+      "description": "Probabilistic membership with false positives; sizing and hash count.",
+      "requires": [
+        {
+          "name": "Hash maps and sets",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Módulo Bônus: Bloom Filter",
+          "segment_minutes": 12
+        },
+        {
+          "title": "Hello Interview: Data Structures for Big Data",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/data-structures-for-big-data"
+        }
+      ]
+    },
+    {
+      "area": "Data structures and algorithms",
+      "name": "Coding interview approach",
+      "description": "Clarify, find the pattern, talk through trade-offs, test by hand.",
+      "requires": [
+        {
+          "name": "Big O",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: Estruturas de Dados e Algoritmos",
+          "kind": "video",
+          "segment": "Module 3: Preparo Para Entrevistas"
+        },
+        {
+          "title": "Beyond Cracking the Coding Interview (free chapters)",
+          "kind": "reading",
+          "url": "https://interviewing.io/blog/nine-free-chapters-of-beyond-cracking-the-coding-interview"
+        },
+        {
+          "title": "Tech Interview Handbook: Coding interview techniques",
+          "kind": "reading",
+          "url": "https://www.techinterviewhandbook.org/coding-interview-techniques/",
+          "is_primary": false
+        },
+        {
+          "title": "Grind 75",
+          "kind": "practice",
+          "url": "https://www.techinterviewhandbook.org/grind75"
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Partitioning",
+      "description": "Splitting data across nodes: key-range vs hash, rebalancing, hot spots.",
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 6"
+        },
+        {
+          "title": "Hello Interview: Sharding",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/sharding",
+          "is_primary": false
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Sharding + Particoes logicas"
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Replication",
+      "description": "Keeping copies of the same data on several nodes.",
+      "requires": [
+        {
+          "name": "Partitioning",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 5"
+        },
+        {
+          "title": "Distributed Systems lecture series (Martin Kleppmann, Cambridge)",
+          "kind": "video",
+          "segment": "Lecture 5: Replication"
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Leaderless replication and quorums",
+      "description": "Dynamo-style replication, read/write quorums, read repair.",
+      "requires": [
+        {
+          "name": "Replication",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 5, Leaderless Replication"
+        },
+        {
+          "title": "Hello Interview: Cassandra",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/cassandra",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "CAP theorem",
+      "description": "Consistency vs availability under partitions; PACELC.",
+      "requires": [
+        {
+          "name": "Replication",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: CAP Theorem",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/cap-theorem"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "teorema de CAP"
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Transactions and isolation levels",
+      "description": "ACID vs BASE, anomalies, read committed, snapshot isolation, serializable.",
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 7"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "ACID + BASE"
+        },
+        {
+          "title": "PostgreSQL docs: Transaction Isolation",
+          "kind": "reading",
+          "url": "https://www.postgresql.org/docs/current/transaction-iso.html",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Faults, clocks and partial failure",
+      "description": "Unreliable networks, clock skew, process pauses, fencing tokens.",
+      "requires": [
+        {
+          "name": "Replication",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 8"
+        },
+        {
+          "title": "Distributed Systems lecture series (Martin Kleppmann, Cambridge)",
+          "kind": "video",
+          "segment": "Lectures 2-3: Models of distributed systems; Time"
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Consistency models",
+      "description": "Linearizability, causal and eventual consistency.",
+      "requires": [
+        {
+          "name": "Replication",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 9, Consistency Guarantees + Linearizability"
+        },
+        {
+          "title": "Distributed Systems lecture series (Martin Kleppmann, Cambridge)",
+          "kind": "video",
+          "segment": "Lecture 7: Replica consistency"
+        },
+        {
+          "title": "Jepsen: Consistency Models",
+          "kind": "reading",
+          "url": "https://jepsen.io/consistency",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Consensus",
+      "description": "Raft, leader election and coordination services like ZooKeeper.",
+      "requires": [
+        {
+          "name": "Consistency models",
+          "kind": "hard"
+        },
+        {
+          "name": "Faults, clocks and partial failure",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 9, Distributed Transactions and Consensus"
+        },
+        {
+          "title": "Distributed Systems lecture series (Martin Kleppmann, Cambridge)",
+          "kind": "video",
+          "segment": "Lecture 6: Consensus"
+        },
+        {
+          "title": "The Raft Consensus Algorithm",
+          "kind": "reading",
+          "url": "https://raft.github.io/",
+          "is_primary": false
+        },
+        {
+          "title": "Hello Interview: ZooKeeper",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/zookeeper",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Distributed transactions",
+      "description": "Two-phase commit, its failure modes and the alternatives.",
+      "requires": [
+        {
+          "name": "Transactions and isolation levels",
+          "kind": "hard"
+        },
+        {
+          "name": "Consensus",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 9, Atomic Commit and Two-Phase Commit"
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Encoding and schema evolution",
+      "description": "JSON, Protobuf, Avro; forward and backward compatibility.",
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 4"
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Storage engines",
+      "description": "LSM-trees vs B-trees, write amplification, OLTP vs OLAP storage.",
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 3"
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Idempotency and exactly-once",
+      "description": "Idempotency keys, deduplication and effectively-once processing.",
+      "requires": [
+        {
+          "name": "Faults, clocks and partial failure",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Stripe: Designing robust and predictable APIs with idempotency",
+          "kind": "reading",
+          "url": "https://stripe.com/blog/idempotency"
+        },
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 11, Fault Tolerance",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Batch processing",
+      "description": "MapReduce, dataflow engines and joins at scale.",
+      "requires": [
+        {
+          "name": "Partitioning",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 10"
+        }
+      ]
+    },
+    {
+      "area": "Distributed systems",
+      "name": "Stream processing",
+      "description": "Logs, event streams, windowing and stream joins.",
+      "requires": [
+        {
+          "name": "Batch processing",
+          "kind": "soft"
+        },
+        {
+          "name": "Kafka and event logs",
+          "kind": "soft",
+          "area": "System design"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 11"
+        },
+        {
+          "title": "Hello Interview: Flink",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/flink",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "System design delivery framework",
+      "description": "Requirements, core entities, API, high-level design, deep dives.",
+      "resources": [
+        {
+          "title": "Hello Interview: Delivery Framework",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Preparação Para Entrevistas: Framework de Design + Técnicas de System Design"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 3",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Requirements and estimation",
+      "description": "Functional vs non-functional requirements, SLAs, Little's law, numbers to know.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Numbers to Know",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/numbers-to-know"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Requisitos e Estimativas: requirements, SLA, littles law, estimativas back of envelope"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 2",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Scaling from zero to millions",
+      "description": "Vertical vs horizontal scaling, stateless tiers, the classic scaling path.",
+      "resources": [
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 1"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Intro: O que é System Design + Client Server; Escalando pra Milhões"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "API design",
+      "description": "REST resources, pagination, versioning, RPC vs REST vs GraphQL.",
+      "requires": [
+        {
+          "name": "HTTP fundamentals",
+          "kind": "soft",
+          "area": "Networking"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: API Design",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/api-design"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Networking: protocolo e APIS + Rest e Restful"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Data modeling",
+      "description": "Entities, access patterns, normalization vs denormalization.",
+      "resources": [
+        {
+          "title": "Hello Interview: Data Modeling",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/data-modeling"
+        },
+        {
+          "title": "Designing Data-Intensive Applications",
+          "kind": "reading",
+          "segment": "ch. 2",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Choosing a database",
+      "description": "Relational vs document, key-value, wide-column and graph stores.",
+      "requires": [
+        {
+          "name": "Data modeling",
+          "kind": "hard"
+        },
+        {
+          "name": "CAP theorem",
+          "kind": "soft",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Introdução a Bancos de Dados + DBs + NoSQL Intro"
+        },
+        {
+          "title": "Hello Interview: PostgreSQL",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/postgres"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Caching",
+      "description": "Cache-aside, write-through, write-behind, eviction, invalidation and stampedes.",
+      "requires": [
+        {
+          "name": "Scaling from zero to millions",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Caching",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/caching"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Cache + Estimativas com Cache + Tópicos adicionais sobre Cache"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Redis",
+      "description": "Data structures, persistence, clustering and common uses (cache, locks, rate limits, leaderboards).",
+      "requires": [
+        {
+          "name": "Caching",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Redis",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/redis"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Consistent hashing",
+      "description": "Hash rings, virtual nodes and minimal rebalancing.",
+      "requires": [
+        {
+          "name": "Partitioning",
+          "kind": "hard",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Consistent Hashing",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/consistent-hashing"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 5",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Load balancers",
+      "description": "L4 vs L7, algorithms, health checks, reverse proxies.",
+      "requires": [
+        {
+          "name": "Scaling from zero to millions",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "load balancer + Load Balancer - Aula avançada"
+        },
+        {
+          "title": "System Design Primer: Load balancer",
+          "kind": "reading",
+          "url": "https://github.com/donnemartin/system-design-primer#load-balancer"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "API gateway",
+      "description": "Routing, auth offloading and aggregation at the edge.",
+      "requires": [
+        {
+          "name": "Load balancers",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "API gateway"
+        },
+        {
+          "title": "Hello Interview: API Gateway",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/api-gateway"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Rate limiting",
+      "description": "Token bucket, leaky bucket, sliding window; distributed counters.",
+      "requires": [
+        {
+          "name": "API gateway",
+          "kind": "soft"
+        },
+        {
+          "name": "Redis",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "rate limit"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 4"
+        },
+        {
+          "title": "Hello Interview: Rate Limiter",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "CDN",
+      "description": "Push vs pull CDNs, edge caching and cache keys.",
+      "requires": [
+        {
+          "name": "Caching",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "CDN-1 + Mais sobre CDN"
+        },
+        {
+          "title": "System Design Primer: Content delivery network",
+          "kind": "reading",
+          "url": "https://github.com/donnemartin/system-design-primer#content-delivery-network"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Message queues",
+      "description": "Delivery guarantees, consumers, partitioning, scaling limits and dead-letter queues.",
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Queues module: message queue, Filas e DBs, Tipos de Entregas de Mensagens, Particionamento, Consumidores, Escalando Filas, Limites de Escala, Dead Letter Queue"
+        },
+        {
+          "title": "Azure cloud design patterns: Competing Consumers",
+          "kind": "reading",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers"
+        },
+        {
+          "title": "System Design Interview Vol. 2 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 4",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Kafka and event logs",
+      "description": "Partitioned logs, consumer groups, offsets and retention.",
+      "requires": [
+        {
+          "name": "Message queues",
+          "kind": "hard"
+        },
+        {
+          "name": "Partitioning",
+          "kind": "soft",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Kafka",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/kafka"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Event-driven architecture",
+      "description": "Pub/sub, choreography vs orchestration, eventual consistency between services.",
+      "requires": [
+        {
+          "name": "Message queues",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Event Driven"
+        },
+        {
+          "title": "Azure cloud design patterns: Publisher-Subscriber",
+          "kind": "reading",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/publisher-subscriber"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Real-time updates",
+      "description": "Polling, long polling, SSE, WebSockets and pub/sub fan-out.",
+      "requires": [
+        {
+          "name": "TCP and UDP",
+          "kind": "soft",
+          "area": "Networking"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Real-time Updates",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/realtime-updates"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Protocolos Real Time + Gerenciar Estado na Web"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Dealing with contention",
+      "description": "Optimistic vs pessimistic locking, reservations and distributed locks.",
+      "requires": [
+        {
+          "name": "Transactions and isolation levels",
+          "kind": "soft",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Dealing with Contention",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/dealing-with-contention"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Locks Otimistas e Pessimistas + Locks"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Multi-step processes and sagas",
+      "description": "Sagas, compensation, workflow engines like Temporal.",
+      "requires": [
+        {
+          "name": "Event-driven architecture",
+          "kind": "soft"
+        },
+        {
+          "name": "Distributed transactions",
+          "kind": "soft",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Multi-step Processes",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/multi-step-processes"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "SAGA"
+        },
+        {
+          "title": "Azure cloud design patterns: Saga",
+          "kind": "reading",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/saga",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Scaling reads",
+      "description": "Read replicas, caching layers and denormalized views.",
+      "requires": [
+        {
+          "name": "Caching",
+          "kind": "soft"
+        },
+        {
+          "name": "Replication",
+          "kind": "soft",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Scaling Reads",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/scaling-reads"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Reads, Writes e Gargalos + Otimizações de Bancos de Dados + Federations"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Scaling writes",
+      "description": "Sharding, batching, write queues and hot-key mitigation.",
+      "requires": [
+        {
+          "name": "Partitioning",
+          "kind": "hard",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Scaling Writes",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/scaling-writes"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Handling large blobs",
+      "description": "Object storage, presigned URLs, multipart and chunked uploads.",
+      "resources": [
+        {
+          "title": "Hello Interview: Handling Large Blobs",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/large-blobs"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Blob Store Parte 1-3"
+        },
+        {
+          "title": "System Design Interview Vol. 2 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 9",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Long-running tasks",
+      "description": "Async job queues, workers, progress and retries.",
+      "requires": [
+        {
+          "name": "Message queues",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Managing Long Running Tasks",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/patterns/long-running-tasks"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Unique ID generation",
+      "description": "Auto-increment, UUIDs, Snowflake IDs and ticket servers.",
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Sequencer"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 7"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Search and inverted indexes",
+      "description": "Inverted indexes, ranking basics and Elasticsearch.",
+      "requires": [
+        {
+          "name": "Storage engines",
+          "kind": "soft",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Elasticsearch",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/elasticsearch"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Elastic Search"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Geospatial indexing",
+      "description": "Geohash, quadtrees and proximity search.",
+      "resources": [
+        {
+          "title": "Hello Interview: Proximity Search",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/proximity-search"
+        },
+        {
+          "title": "System Design Interview Vol. 2 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 1",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Change data capture",
+      "description": "Streaming database changes to caches, search and other services.",
+      "requires": [
+        {
+          "name": "Kafka and event logs",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Change Data Capture",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/change-data-capture"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Wide-column and key-value stores",
+      "description": "Cassandra and DynamoDB data modeling around partition keys.",
+      "requires": [
+        {
+          "name": "Choosing a database",
+          "kind": "hard"
+        },
+        {
+          "name": "Leaderless replication and quorums",
+          "kind": "soft",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: DynamoDB",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/dynamodb"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "CQRS and event sourcing",
+      "description": "Separate read/write models; the event log as the source of truth.",
+      "requires": [
+        {
+          "name": "Event-driven architecture",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Event Sourcing + CQRS"
+        },
+        {
+          "title": "Azure cloud design patterns: CQRS",
+          "kind": "reading",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/cqrs"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Microservices vs monolith",
+      "description": "When to split, service boundaries, the modular monolith.",
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Microsserviços e Monolitos - Parte 1-3 + Arquitetura Multi-Tier"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Gateways, BFF and service mesh",
+      "description": "Backends for frontends, sidecars and service meshes.",
+      "requires": [
+        {
+          "name": "API gateway",
+          "kind": "soft"
+        },
+        {
+          "name": "Microservices vs monolith",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "BFF + Service Mesh"
+        },
+        {
+          "title": "Azure cloud design patterns: Backends for Frontends",
+          "kind": "reading",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/backends-for-frontends"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Resilience patterns",
+      "description": "Timeouts, retries with backoff and jitter, circuit breakers, bulkheads, load shedding.",
+      "requires": [
+        {
+          "name": "Microservices vs monolith",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Padrões de Resiliência"
+        },
+        {
+          "title": "Azure cloud design patterns: Circuit Breaker",
+          "kind": "reading",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/circuit-breaker"
+        },
+        {
+          "title": "Google SRE book: Addressing Cascading Failures",
+          "kind": "reading",
+          "url": "https://sre.google/sre-book/addressing-cascading-failures/",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Migration patterns",
+      "description": "Strangler fig and anti-corruption layers for incremental rewrites.",
+      "requires": [
+        {
+          "name": "Microservices vs monolith",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Azure cloud design patterns: Strangler Fig",
+          "kind": "reading",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/strangler-fig"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Deployment strategies",
+      "description": "Rolling, blue-green and canary deploys; feature flags.",
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Deploys + Deploys - Parte 2"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design anti-patterns",
+      "description": "Chatty I/O, busy database, retry storms and other common mistakes.",
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "design anti-patterns + design alto nivel"
+        },
+        {
+          "title": "Azure: Performance antipatterns for cloud applications",
+          "kind": "reading",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/antipatterns/"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a URL shortener",
+      "description": "Practice problem: design Bitly in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Unique ID generation",
+          "kind": "soft"
+        },
+        {
+          "name": "Caching",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Bitly",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 8"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a file storage service",
+      "description": "Practice problem: design Dropbox in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Handling large blobs",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Dropbox",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 15"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a ticket booking system",
+      "description": "Practice problem: design Ticketmaster in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Dealing with contention",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Ticketmaster",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster"
+        },
+        {
+          "title": "System Design Interview Vol. 2 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 7"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a news feed",
+      "description": "Practice problem: design FB News Feed in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Scaling reads",
+          "kind": "soft"
+        },
+        {
+          "name": "Caching",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: FB News Feed",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 11"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a chat system",
+      "description": "Practice problem: design WhatsApp in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Real-time updates",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: WhatsApp",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 12"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Entrevistas na Prática: Whatsapp Aula 1-4"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a video platform",
+      "description": "Practice problem: design YouTube in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Handling large blobs",
+          "kind": "soft"
+        },
+        {
+          "name": "CDN",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: YouTube",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 14"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a ride-sharing service",
+      "description": "Practice problem: design Uber in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Geospatial indexing",
+          "kind": "soft"
+        },
+        {
+          "name": "Real-time updates",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Uber",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber"
+        },
+        {
+          "title": "System Design Interview Vol. 2 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 2"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a web crawler",
+      "description": "Practice problem: design Web Crawler in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Message queues",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Web Crawler",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/web-crawler"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 9"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design an ad click aggregator",
+      "description": "Practice problem: design Ad Click Aggregator in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Kafka and event logs",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Ad Click Aggregator",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ad-click-aggregator"
+        },
+        {
+          "title": "System Design Interview Vol. 2 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 6"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a top-k system",
+      "description": "Practice problem: design YouTube Top K in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Kafka and event logs",
+          "kind": "soft"
+        },
+        {
+          "name": "Redis",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: YouTube Top K",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/top-k"
+        },
+        {
+          "title": "System Design Interview Vol. 2 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 10"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a notification system",
+      "description": "Practice problem: design Notification System in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Message queues",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Notification System",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/notification-system"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 10"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a payment system",
+      "description": "Practice problem: design Payment System in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Multi-step processes and sagas",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Payment System",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/payment-system"
+        },
+        {
+          "title": "System Design Interview Vol. 2 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 11"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a metrics monitoring system",
+      "description": "Practice problem: design Metrics Monitoring in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Kafka and event logs",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Metrics Monitoring",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/metrics-monitoring"
+        },
+        {
+          "title": "System Design Interview Vol. 2 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 5"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a distributed cache",
+      "description": "Practice problem: design Distributed Cache in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Consistent hashing",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Distributed Cache",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-cache"
+        },
+        {
+          "title": "System Design Interview Vol. 1 (Alex Xu)",
+          "kind": "reading",
+          "segment": "ch. 6"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a job scheduler",
+      "description": "Practice problem: design Job Scheduler in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Long-running tasks",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Job Scheduler",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a collaborative editor",
+      "description": "Practice problem: design Google Docs in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Real-time updates",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Google Docs",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/google-docs"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design a flash sale",
+      "description": "Practice problem: design Flash Sale in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Dealing with contention",
+          "kind": "soft"
+        },
+        {
+          "name": "Rate limiting",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Flash Sale",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/flash-sale"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "Design an LLM chat app",
+      "description": "Practice problem: design ChatGPT in 45 minutes, then compare with the breakdown.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Real-time updates",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: ChatGPT",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/chatgpt"
+        }
+      ]
+    },
+    {
+      "area": "System design",
+      "name": "System design mock interviews",
+      "description": "Full mock interviews; do at least 2-3 before a real loop.",
+      "requires": [
+        {
+          "name": "System design delivery framework",
+          "kind": "hard"
+        },
+        {
+          "name": "Design a URL shortener",
+          "kind": "soft"
+        },
+        {
+          "name": "Design a chat system",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Bônus: Mock Interviews 1-2 + Entrevistas na Prática: Google Aula 1-3"
+        },
+        {
+          "title": "interviewing.io mock interviews",
+          "kind": "practice",
+          "url": "https://interviewing.io/"
+        }
+      ]
+    },
+    {
+      "area": "Networking",
+      "name": "How the internet works",
+      "description": "Packets, IP addressing, routing, clients and servers.",
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Networking: Introdução de Network + Servers"
+        },
+        {
+          "title": "Hello Interview: Networking Essentials",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials"
+        }
+      ]
+    },
+    {
+      "area": "Networking",
+      "name": "DNS",
+      "description": "Resolution, record types, TTLs and DNS-based routing.",
+      "requires": [
+        {
+          "name": "How the internet works",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "DNS + Endereço de IP + DNS Routing"
+        },
+        {
+          "title": "Cloudflare: What is DNS?",
+          "kind": "reading",
+          "url": "https://www.cloudflare.com/learning/dns/what-is-dns/"
+        }
+      ]
+    },
+    {
+      "area": "Networking",
+      "name": "TCP and UDP",
+      "description": "Handshakes, reliability, congestion control; when UDP wins.",
+      "requires": [
+        {
+          "name": "How the internet works",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "TCP, UDP e RPC"
+        },
+        {
+          "title": "Hello Interview: Networking Essentials",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/networking-essentials"
+        }
+      ]
+    },
+    {
+      "area": "Networking",
+      "name": "TLS and HTTPS",
+      "description": "Certificates, the TLS handshake and what HTTPS protects.",
+      "requires": [
+        {
+          "name": "TCP and UDP",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Cloudflare: What happens in a TLS handshake?",
+          "kind": "reading",
+          "url": "https://www.cloudflare.com/learning/ssl/what-happens-in-a-tls-handshake/"
+        }
+      ]
+    },
+    {
+      "area": "Networking",
+      "name": "HTTP fundamentals",
+      "description": "Methods, status codes, headers, caching headers and cookies.",
+      "requires": [
+        {
+          "name": "TCP and UDP",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "HTTP"
+        },
+        {
+          "title": "MDN: Overview of HTTP",
+          "kind": "reading",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Overview"
+        }
+      ]
+    },
+    {
+      "area": "Networking",
+      "name": "HTTP/2 and HTTP/3",
+      "description": "Multiplexing, head-of-line blocking and QUIC.",
+      "requires": [
+        {
+          "name": "HTTP fundamentals",
+          "kind": "hard"
+        },
+        {
+          "name": "TLS and HTTPS",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Cloudflare: What is HTTP/3?",
+          "kind": "reading",
+          "url": "https://www.cloudflare.com/learning/performance/what-is-http3/"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Database indexing",
+      "description": "B-tree indexes, composite and covering indexes, when indexes hurt.",
+      "requires": [
+        {
+          "name": "Storage engines",
+          "kind": "soft",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Use The Index, Luke",
+          "kind": "reading",
+          "url": "https://use-the-index-luke.com/"
+        },
+        {
+          "title": "Hello Interview: Database Indexing",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/core-concepts/db-indexing",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Query plans with EXPLAIN",
+      "description": "Reading Postgres plans, scans vs index scans, N+1 queries.",
+      "requires": [
+        {
+          "name": "Database indexing",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "PostgreSQL docs: Using EXPLAIN",
+          "kind": "reading",
+          "url": "https://www.postgresql.org/docs/current/using-explain.html"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "MVCC and locking in Postgres",
+      "description": "Row versions, vacuum, row and advisory locks.",
+      "requires": [
+        {
+          "name": "Transactions and isolation levels",
+          "kind": "hard",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "PostgreSQL docs: Concurrency Control",
+          "kind": "reading",
+          "url": "https://www.postgresql.org/docs/current/mvcc.html"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Zero-downtime migrations",
+      "description": "Expand/contract, backfills and locks taken by schema changes.",
+      "requires": [
+        {
+          "name": "MVCC and locking in Postgres",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "strong_migrations: dangerous operations",
+          "kind": "reading",
+          "url": "https://github.com/ankane/strong_migrations"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Connection pooling",
+      "description": "Pool sizing, PgBouncer modes and pgx pools.",
+      "resources": [
+        {
+          "title": "PgBouncer: Features",
+          "kind": "reading",
+          "url": "https://www.pgbouncer.org/features.html"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Authentication: sessions and tokens",
+      "description": "Cookie sessions vs JWTs, expiry, refresh and revocation.",
+      "requires": [
+        {
+          "name": "HTTP fundamentals",
+          "kind": "soft",
+          "area": "Networking"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Auth: Autenticação e Autorização + Proteção de Dados"
+        },
+        {
+          "title": "OWASP: Session Management Cheat Sheet",
+          "kind": "reading",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "OAuth 2.0 and OpenID Connect",
+      "description": "Authorization code + PKCE, scopes, ID tokens, identity providers.",
+      "requires": [
+        {
+          "name": "Authentication: sessions and tokens",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Keycloak, Cognito e Auth0"
+        },
+        {
+          "title": "OAuth 2.0",
+          "kind": "reading",
+          "url": "https://oauth.net/2/"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Password storage",
+      "description": "Salting and slow hashes: bcrypt, scrypt, Argon2.",
+      "resources": [
+        {
+          "title": "OWASP: Password Storage Cheat Sheet",
+          "kind": "reading",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Web security essentials",
+      "description": "OWASP Top 10, CORS, CSRF, CSP and WAFs.",
+      "requires": [
+        {
+          "name": "HTTP fundamentals",
+          "kind": "soft",
+          "area": "Networking"
+        }
+      ],
+      "resources": [
+        {
+          "title": "OWASP Top 10",
+          "kind": "reading",
+          "url": "https://owasp.org/Top10/"
+        },
+        {
+          "title": "hub.la: System Design",
+          "kind": "video",
+          "segment": "Redes e Infrasec + WAF"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "gRPC and Protocol Buffers",
+      "description": "IDL, streaming RPCs, deadlines; gRPC vs REST.",
+      "requires": [
+        {
+          "name": "API design",
+          "kind": "soft",
+          "area": "System design"
+        },
+        {
+          "name": "Encoding and schema evolution",
+          "kind": "soft",
+          "area": "Distributed systems"
+        }
+      ],
+      "resources": [
+        {
+          "title": "gRPC: Introduction",
+          "kind": "reading",
+          "url": "https://grpc.io/docs/what-is-grpc/introduction/"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Go concurrency",
+      "description": "Goroutines, channels, select, sync primitives and pipelines.",
+      "resources": [
+        {
+          "title": "Go blog: Pipelines and cancellation",
+          "kind": "reading",
+          "url": "https://go.dev/blog/pipelines"
+        },
+        {
+          "title": "Concurrency in Go (Katherine Cox-Buday)",
+          "kind": "reading",
+          "segment": "ch. 3-4",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Go context and cancellation",
+      "description": "Deadlines, cancellation trees and request-scoped values.",
+      "requires": [
+        {
+          "name": "Go concurrency",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Go blog: Context",
+          "kind": "reading",
+          "url": "https://go.dev/blog/context"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Testing strategy",
+      "description": "The test pyramid; unit, integration and end-to-end trade-offs.",
+      "resources": [
+        {
+          "title": "The Practical Test Pyramid",
+          "kind": "reading",
+          "url": "https://martinfowler.com/articles/practical-test-pyramid.html"
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Observability",
+      "description": "Logs, metrics and traces; SLOs and alerting on symptoms.",
+      "resources": [
+        {
+          "title": "OpenTelemetry: Observability primer",
+          "kind": "reading",
+          "url": "https://opentelemetry.io/docs/concepts/observability-primer/"
+        },
+        {
+          "title": "Google SRE book: Monitoring Distributed Systems",
+          "kind": "reading",
+          "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Backend",
+      "name": "Twelve-factor apps",
+      "description": "Config, stateless processes, disposability and dev/prod parity.",
+      "resources": [
+        {
+          "title": "The Twelve-Factor App",
+          "kind": "reading",
+          "url": "https://12factor.net/"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "How browsers render pages",
+      "description": "Parsing, style, layout, paint and compositing; what triggers reflow.",
+      "requires": [
+        {
+          "name": "HTTP fundamentals",
+          "kind": "soft",
+          "area": "Networking"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Inside look at modern web browser",
+          "kind": "reading",
+          "url": "https://developer.chrome.com/blog/inside-browser-part3",
+          "segment": "part 3: inner workings of a renderer process"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "JavaScript event loop",
+      "description": "Call stack, task and microtask queues, rendering steps.",
+      "resources": [
+        {
+          "title": "MDN: JavaScript execution model",
+          "kind": "reading",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Execution_model"
+        },
+        {
+          "title": "Jake Archibald: In The Loop",
+          "kind": "video",
+          "url": "https://www.youtube.com/watch?v=cCOL7MC4Pl0"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Closures and scope",
+      "description": "Lexical scope, closures, this binding and prototypes.",
+      "resources": [
+        {
+          "title": "MDN: Closures",
+          "kind": "reading",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures"
+        },
+        {
+          "title": "GreatFrontEnd: JavaScript coding questions",
+          "kind": "practice",
+          "url": "https://www.greatfrontend.com/questions/javascript"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Promises and async/await",
+      "description": "Promise chaining, error handling, concurrency helpers.",
+      "requires": [
+        {
+          "name": "JavaScript event loop",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "MDN: Using promises",
+          "kind": "reading",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "TypeScript type system",
+      "description": "Narrowing, generics, unions and utility types.",
+      "resources": [
+        {
+          "title": "TypeScript Handbook: Narrowing",
+          "kind": "reading",
+          "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "CSS layout",
+      "description": "Flexbox and grid mental models.",
+      "resources": [
+        {
+          "title": "Josh Comeau: An Interactive Guide to Flexbox",
+          "kind": "reading",
+          "url": "https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Core Web Vitals",
+      "description": "LCP, INP and CLS: what they measure and how to improve them.",
+      "requires": [
+        {
+          "name": "How browsers render pages",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "web.dev: Web Vitals",
+          "kind": "reading",
+          "url": "https://web.dev/articles/vitals"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Accessibility",
+      "description": "Semantic HTML, ARIA, focus management and keyboard support.",
+      "resources": [
+        {
+          "title": "web.dev: Learn Accessibility",
+          "kind": "reading",
+          "url": "https://web.dev/learn/accessibility"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "HTTP caching and service workers",
+      "description": "Cache-Control, revalidation and offline-first PWAs.",
+      "requires": [
+        {
+          "name": "HTTP fundamentals",
+          "kind": "soft",
+          "area": "Networking"
+        }
+      ],
+      "resources": [
+        {
+          "title": "web.dev: Prevent unnecessary network requests with the HTTP Cache",
+          "kind": "reading",
+          "url": "https://web.dev/articles/http-cache"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "React rendering model",
+      "description": "Render and commit, reconciliation, keys and preserving state.",
+      "resources": [
+        {
+          "title": "react.dev: Render and Commit",
+          "kind": "reading",
+          "url": "https://react.dev/learn/render-and-commit"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "React state",
+      "description": "useState, useReducer, lifting state and choosing state structure.",
+      "requires": [
+        {
+          "name": "React rendering model",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "react.dev: Managing State",
+          "kind": "reading",
+          "url": "https://react.dev/learn/managing-state"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Effects",
+      "description": "Synchronizing with external systems, and when you don't need an effect.",
+      "requires": [
+        {
+          "name": "React state",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "react.dev: You Might Not Need an Effect",
+          "kind": "reading",
+          "url": "https://react.dev/learn/you-might-not-need-an-effect"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Memoization in React",
+      "description": "useMemo, useCallback, memo and the React Compiler.",
+      "requires": [
+        {
+          "name": "React rendering model",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "react.dev: useMemo",
+          "kind": "reading",
+          "url": "https://react.dev/reference/react/useMemo"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Custom hooks",
+      "description": "Extracting reusable stateful logic.",
+      "requires": [
+        {
+          "name": "Effects",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "react.dev: Reusing Logic with Custom Hooks",
+          "kind": "reading",
+          "url": "https://react.dev/learn/reusing-logic-with-custom-hooks"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Context and state management",
+      "description": "Context + reducer, prop drilling, when to reach for a store.",
+      "requires": [
+        {
+          "name": "React state",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "react.dev: Scaling Up with Reducer and Context",
+          "kind": "reading",
+          "url": "https://react.dev/learn/scaling-up-with-reducer-and-context"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Server state with TanStack Query",
+      "description": "Query keys, staleness, invalidation and mutations.",
+      "requires": [
+        {
+          "name": "Effects",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "TkDodo: Practical React Query",
+          "kind": "reading",
+          "url": "https://tkdodo.eu/blog/practical-react-query"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Suspense and error boundaries",
+      "description": "Loading and error states as part of the tree.",
+      "requires": [
+        {
+          "name": "React rendering model",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "react.dev: Suspense",
+          "kind": "reading",
+          "url": "https://react.dev/reference/react/Suspense"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Server components and SSR",
+      "description": "Server rendering, hydration, streaming and React Server Components.",
+      "requires": [
+        {
+          "name": "Suspense and error boundaries",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "react.dev: Server Components",
+          "kind": "reading",
+          "url": "https://react.dev/reference/rsc/server-components"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Frontend testing",
+      "description": "Testing behavior over implementation; Testing Library and Playwright.",
+      "requires": [
+        {
+          "name": "Testing strategy",
+          "kind": "soft",
+          "area": "Backend"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Testing Library: Guiding Principles",
+          "kind": "reading",
+          "url": "https://testing-library.com/docs/guiding-principles"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Frontend system design framework",
+      "description": "RADIO: requirements, architecture, data model, interface, optimizations.",
+      "requires": [
+        {
+          "name": "React rendering model",
+          "kind": "soft"
+        },
+        {
+          "name": "Core Web Vitals",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "GreatFrontEnd: Front End System Design Playbook",
+          "kind": "reading",
+          "url": "https://www.greatfrontend.com/front-end-system-design-playbook/framework"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Frontend design: news feed",
+      "description": "Frontend system design practice: News Feed.",
+      "requires": [
+        {
+          "name": "Frontend system design framework",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "GreatFrontEnd: News Feed",
+          "kind": "practice",
+          "url": "https://www.greatfrontend.com/questions/system-design/news-feed-facebook"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Frontend design: autocomplete",
+      "description": "Frontend system design practice: Autocomplete.",
+      "requires": [
+        {
+          "name": "Frontend system design framework",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "GreatFrontEnd: Autocomplete",
+          "kind": "practice",
+          "url": "https://www.greatfrontend.com/questions/system-design/autocomplete"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Frontend design: chat app",
+      "description": "Frontend system design practice: Chat App.",
+      "requires": [
+        {
+          "name": "Frontend system design framework",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "GreatFrontEnd: Chat App",
+          "kind": "practice",
+          "url": "https://www.greatfrontend.com/questions/system-design/chat-application-messenger"
+        }
+      ]
+    },
+    {
+      "area": "Frontend",
+      "name": "Frontend design: collaborative editor",
+      "description": "Frontend system design practice: Google Docs.",
+      "requires": [
+        {
+          "name": "Frontend system design framework",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "GreatFrontEnd: Google Docs",
+          "kind": "practice",
+          "url": "https://www.greatfrontend.com/questions/system-design/collaborative-editor-google-docs"
+        }
+      ]
+    },
+    {
+      "area": "AI-assisted coding",
+      "name": "AI-enabled interview formats",
+      "description": "How Meta, Google and others run AI-assisted and code comprehension rounds.",
+      "resources": [
+        {
+          "title": "Hello Interview: AI Coding Interview Formats",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/overview/interview-formats"
+        },
+        {
+          "title": "Exponent: Google's AI coding interview",
+          "kind": "reading",
+          "url": "https://www.tryexponent.com/blog/google-ai-coding-interview",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "AI-assisted coding",
+      "name": "Codebase orientation",
+      "description": "Getting your bearings fast in an unfamiliar multi-file codebase.",
+      "requires": [
+        {
+          "name": "AI-enabled interview formats",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Codebase Orientation",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/codebase-orientation"
+        },
+        {
+          "title": "Drill: a medium task in an unfamiliar open-source repo",
+          "kind": "practice",
+          "segment": "Pick an issue, read the code for 15 minutes before prompting, narrate, write tests"
+        }
+      ]
+    },
+    {
+      "area": "AI-assisted coding",
+      "name": "Planning before prompting",
+      "description": "Form a plan and split the work before opening the AI chat.",
+      "requires": [
+        {
+          "name": "Codebase orientation",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Planning Your Approach",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/planning-your-approach"
+        }
+      ]
+    },
+    {
+      "area": "AI-assisted coding",
+      "name": "Driving the AI",
+      "description": "Scoped prompts, keeping control, knowing when to write it yourself.",
+      "requires": [
+        {
+          "name": "Planning before prompting",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Driving the AI",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/driving-the-ai"
+        },
+        {
+          "title": "Claude Code docs: Best practices",
+          "kind": "reading",
+          "url": "https://code.claude.com/docs/en/best-practices",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "AI-assisted coding",
+      "name": "Verifying AI output",
+      "description": "Reading generated code critically, tests and edge cases.",
+      "requires": [
+        {
+          "name": "Driving the AI",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Verification & Testing",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/verification-and-testing"
+        }
+      ]
+    },
+    {
+      "area": "AI-assisted coding",
+      "name": "Communicating while coding with AI",
+      "description": "Narrating reasoning so the interviewer sees human-led thinking.",
+      "requires": [
+        {
+          "name": "Driving the AI",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Communication",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/ai-coding/fundamentals/communication"
+        }
+      ]
+    },
+    {
+      "area": "AI-assisted coding",
+      "name": "AI-coding practice: games and simulations",
+      "description": "Timed practice with an AI assistant on a multi-part problem.",
+      "requires": [
+        {
+          "name": "Verifying AI output",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Battleship",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/battleship"
+        },
+        {
+          "title": "Hello Interview: Connect Four",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/connect-four",
+          "is_primary": false
+        },
+        {
+          "title": "Hello Interview: Card Game",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/card-game",
+          "is_primary": false
+        },
+        {
+          "title": "Hello Interview: Nonogram Solver",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/nonogram-solver",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "AI-assisted coding",
+      "name": "AI-coding practice: graphs and scheduling",
+      "description": "Timed practice with an AI assistant on a multi-part problem.",
+      "requires": [
+        {
+          "name": "Verifying AI output",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Route Planner",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/route-planner"
+        },
+        {
+          "title": "Hello Interview: Maze Solver",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/maze-solver",
+          "is_primary": false
+        },
+        {
+          "title": "Hello Interview: Task Scheduler",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/task-scheduler",
+          "is_primary": false
+        },
+        {
+          "title": "Hello Interview: Friend Recommender",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/friend-recommender",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "AI-assisted coding",
+      "name": "AI-coding practice: strings and data structures",
+      "description": "Timed practice with an AI assistant on a multi-part problem.",
+      "requires": [
+        {
+          "name": "Verifying AI output",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Spell Checker",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/spell-checker"
+        },
+        {
+          "title": "Hello Interview: Word Container",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/word-container",
+          "is_primary": false
+        },
+        {
+          "title": "Hello Interview: Kitchen Orders",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/kitchen-orders",
+          "is_primary": false
+        },
+        {
+          "title": "Hello Interview: Inventory Packer",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/inventory-packer",
+          "is_primary": false
+        },
+        {
+          "title": "Hello Interview: Maximize Unique Characters",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/ai-coding/problem-breakdowns/maximize-unique-chars",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "How behavioral interviews are scored",
+      "description": "What interviewers look for and how level is decided.",
+      "resources": [
+        {
+          "title": "Hello Interview: Decode: How Behavioral Interviews Work",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/behavioral/course/decode-how-behavioral-interviews-work"
+        },
+        {
+          "title": "Tech Interview Handbook: Behavioral interviews",
+          "kind": "reading",
+          "url": "https://www.techinterviewhandbook.org/behavioral-interview/",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "Choosing your stories",
+      "description": "Mapping stories to the signals each question probes.",
+      "requires": [
+        {
+          "name": "How behavioral interviews are scored",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Select: Choosing Responses",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/behavioral/course/select-choosing-responses-strategically"
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "Telling a story with STAR",
+      "description": "Situation, task, action, result; showing scope and impact.",
+      "requires": [
+        {
+          "name": "Choosing your stories",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Deliver: Telling a Good Story",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/behavioral/course/deliver-telling-a-good-story"
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "STAR story bank",
+      "description": "8-10 stories: conflict, failure, influence without authority, mentoring, a decision you drove.",
+      "requires": [
+        {
+          "name": "Telling a story with STAR",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Story Builder",
+          "kind": "practice",
+          "url": "https://www.hellointerview.com/learn/behavioral/story-builder"
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "The big three questions",
+      "description": "Tell me about yourself, why this company, why are you leaving.",
+      "requires": [
+        {
+          "name": "Telling a story with STAR",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: The Big Three Questions",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/behavioral/course/preparing-for-the-big-three-questions"
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "Big tech behavioral loops",
+      "description": "Adapting to Amazon, Meta and Google behavioral formats.",
+      "requires": [
+        {
+          "name": "STAR story bank",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Adapting to Big Tech",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/behavioral/course/adapting-to-big-tech-behaviorals"
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "Answering questions about AI use",
+      "description": "Talking about how you use AI tools at work.",
+      "resources": [
+        {
+          "title": "Hello Interview: Answering AI Questions",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/behavioral/course/answering-ai-questions"
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "Operating at staff level",
+      "description": "Scope, impact and the language leveling committees use.",
+      "resources": [
+        {
+          "title": "StaffEng: Operating at Staff",
+          "kind": "reading",
+          "url": "https://staffeng.com/guides/operating-at-staff"
+        },
+        {
+          "title": "Staff Engineer (Will Larson)",
+          "kind": "reading",
+          "segment": "Part 1",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "Writing engineering strategy",
+      "description": "Design docs, then strategy synthesized from them.",
+      "requires": [
+        {
+          "name": "Operating at staff level",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "StaffEng: Writing engineering strategy",
+          "kind": "reading",
+          "url": "https://staffeng.com/guides/engineering-strategy/"
+        }
+      ]
+    },
+    {
+      "area": "Behavioral and leadership",
+      "name": "Salary negotiation",
+      "description": "Anchoring, competing offers and what is negotiable.",
+      "resources": [
+        {
+          "title": "Hello Interview: Salary Negotiation",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/salary-negotiation/introduction"
+        },
+        {
+          "title": "Tech Interview Handbook: Negotiation",
+          "kind": "reading",
+          "url": "https://www.techinterviewhandbook.org/negotiation/",
+          "is_primary": false
+        }
+      ]
+    },
+    {
+      "area": "AI in production apps",
+      "name": "How LLMs work",
+      "description": "Tokens, context windows, sampling and why models hallucinate.",
+      "resources": [
+        {
+          "title": "Andrej Karpathy: Intro to Large Language Models",
+          "kind": "video",
+          "url": "https://www.youtube.com/watch?v=zjkBMFhNj_g"
+        }
+      ]
+    },
+    {
+      "area": "AI in production apps",
+      "name": "Structured outputs and tool use",
+      "description": "JSON schema outputs, function calling and validation.",
+      "requires": [
+        {
+          "name": "How LLMs work",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Claude docs: Tool use",
+          "kind": "reading",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview"
+        }
+      ]
+    },
+    {
+      "area": "AI in production apps",
+      "name": "Embeddings and vector search",
+      "description": "Embedding models, similarity metrics and ANN indexes.",
+      "requires": [
+        {
+          "name": "How LLMs work",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Hello Interview: Vector Databases",
+          "kind": "reading",
+          "url": "https://www.hellointerview.com/learn/system-design/deep-dives/vector-databases"
+        }
+      ]
+    },
+    {
+      "area": "AI in production apps",
+      "name": "Retrieval-augmented generation",
+      "description": "Chunking, retrieval, reranking and contextual retrieval.",
+      "requires": [
+        {
+          "name": "Embeddings and vector search",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Anthropic: Contextual Retrieval",
+          "kind": "reading",
+          "url": "https://www.anthropic.com/research/contextual-retrieval"
+        }
+      ]
+    },
+    {
+      "area": "AI in production apps",
+      "name": "Agents and workflows",
+      "description": "Workflows vs agents, tool loops and when to keep it simple.",
+      "requires": [
+        {
+          "name": "Structured outputs and tool use",
+          "kind": "hard"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Anthropic: Building effective agents",
+          "kind": "reading",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents"
+        }
+      ]
+    },
+    {
+      "area": "AI in production apps",
+      "name": "Model Context Protocol",
+      "description": "Servers, tools, resources and how clients connect.",
+      "requires": [
+        {
+          "name": "Agents and workflows",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "Model Context Protocol: Introduction",
+          "kind": "reading",
+          "url": "https://modelcontextprotocol.io/introduction"
+        }
+      ]
+    },
+    {
+      "area": "AI in production apps",
+      "name": "Evaluating LLM systems",
+      "description": "Eval sets, LLM-as-judge and regression testing prompts.",
+      "requires": [
+        {
+          "name": "Structured outputs and tool use",
+          "kind": "soft"
+        }
+      ],
+      "resources": [
+        {
+          "title": "AI Engineering (Chip Huyen)",
+          "kind": "reading",
+          "segment": "ch. 3-4"
+        }
+      ]
+    }
+  ]
+}

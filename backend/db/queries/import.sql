@@ -21,3 +21,6 @@ SELECT * FROM concept_resources WHERE concept_id = $1 AND resource_id = $2;
 
 -- name: FindEdge :one
 SELECT * FROM concept_edges WHERE concept_id = $1 AND prereq_id = $2;
+
+-- name: QuestionHasAttempts :one
+SELECT EXISTS (SELECT 1 FROM attempts WHERE question_id = $1);

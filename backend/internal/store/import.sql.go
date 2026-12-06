@@ -169,3 +169,14 @@ func (q *Queries) FindResourceByURL(ctx context.Context, url *string) (Resource,
 	)
 	return i, err
 }
+
+const questionHasAttempts = `-- name: QuestionHasAttempts :one
+SELECT EXISTS (SELECT 1 FROM attempts WHERE question_id = $1)
+`
+
+func (q *Queries) QuestionHasAttempts(ctx context.Context, questionID int64) (bool, error) {
+	row := q.db.QueryRow(ctx, questionHasAttempts, questionID)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
+}

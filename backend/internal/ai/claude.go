@@ -68,6 +68,9 @@ func (c *Claude) complete(ctx context.Context, system, user string, schema map[s
 	if err != nil {
 		return "", classify(err)
 	}
+	if resp.StopReason == anthropic.BetaStopReasonMaxTokens {
+		return "", ErrTooLong
+	}
 	if resp.StopReason != anthropic.BetaStopReasonEndTurn {
 		return "", fmt.Errorf("%w: stopped with %s", ErrUnavailable, resp.StopReason)
 	}

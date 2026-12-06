@@ -16,6 +16,7 @@ RETURNING *;
 UPDATE questions SET
     status          = COALESCE(sqlc.narg('status'), status),
     level           = COALESCE(sqlc.narg('level'), level),
+    format          = COALESCE(sqlc.narg('format'), format),
     prompt          = COALESCE(sqlc.narg('prompt'), prompt),
     options         = COALESCE(sqlc.narg('options'), options),
     correct_options = COALESCE(sqlc.narg('correct_options'), correct_options),

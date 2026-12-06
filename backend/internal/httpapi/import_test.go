@@ -244,3 +244,151 @@ func mustJSON(t *testing.T, v any) string {
 	}
 	return string(b)
 }
+
+func TestImportQuestions(t *testing.T) {
+	setup(t)
+	body := `{"concepts": [{"area": "Distributed systems", "name": "Replication", "questions": [
+	  {"prompt": "Why replicate data?", "options": ["Availability", "Smaller disks"], "correct_options": [0],
+	   "explanation": "Copies keep serving when a node fails."},
+	  {"prompt": "Which are replication strategies?", "level": "tradeoff",
+	   "options": ["Single-leader", "Leaderless", "Sharding"], "correct_options": [0, 1]}
+	]}]}`
+	rep := importCatalog(t, false, body)
+	want := []string{
+		"area create Distributed systems",
+		"concept create Distributed systems / Replication",
+		"question create Replication: Why replicate data?",
+		"question create Replication: Which are replication strategies?",
+	}
+	if got := summary(rep); !rep.Applied || !slices.Equal(got, want) {
+		t.Fatalf("applied=%v errors=%v report:\n%s", rep.Applied, rep.Errors, strings.Join(got, "\n"))
+	}
+
+	var qs []api.Question
+	must(t, http.StatusOK, "GET", "/questions?status=active", nil, &qs)
+	if len(qs) != 2 {
+		t.Fatalf("active questions = %+v, want 2", qs)
+	}
+	for _, q := range qs {
+		if q.Origin != api.OriginUser {
+			t.Errorf("%q origin = %s, want user", q.Prompt, q.Origin)
+		}
+		switch q.Prompt {
+		case "Why replicate data?":
+			if q.Format != api.QuestionFormatSingle || q.Level != api.QuestionLevelRecall {
+				t.Errorf("first question = %+v, want single recall", q)
+			}
+		default:
+			if q.Format != api.QuestionFormatMulti || q.Level != api.QuestionLevelTradeoff {
+				t.Errorf("second question = %+v, want multi tradeoff", q)
+			}
+		}
+	}
+
+	// Same file again: nothing changes.
+	again := importCatalog(t, false, body)
+	for _, it := range again.Items {
+		if it.Action != api.ImportItemActionUnchanged {
+			t.Errorf("second import changed %s %s", it.Entity, it.Label)
+		}
+	}
+
+	// Matched by prompt, case-insensitively; status is kept (a rejected one stays rejected).
+	var first api.Question
+	for _, q := range qs {
+		if q.Prompt == "Why replicate data?" {
+			first = q
+		}
+	}
+	must(t, http.StatusOK, "PATCH", fmt.Sprintf("/questions/%d", first.Id), `{"status": "rejected"}`, nil)
+	upd := importCatalog(t, false, `{"concepts": [{"area": "Distributed systems", "name": "Replication", "questions": [
+	  {"prompt": "why replicate DATA?", "options": ["Availability", "Smaller disks", "Lower latency"], "correct_options": [0, 2]}
+	]}]}`)
+	if got := summary(upd); !upd.Applied || !slices.Contains(got, "question update Replication: why replicate DATA? (format, options, answer)") {
+		t.Fatalf("applied=%v errors=%v report:\n%s", upd.Applied, upd.Errors, strings.Join(got, "\n"))
+	}
+	var rejected []api.Question
+	must(t, http.StatusOK, "GET", fmt.Sprintf("/concepts/%d/questions?status=rejected", first.ConceptId), nil, &rejected)
+	if len(rejected) != 1 {
+		t.Fatalf("rejected = %+v, want the updated question still rejected", rejected)
+	}
+	after := rejected[0]
+	if after.Format != api.QuestionFormatMulti || len(after.Options) != 3 || after.Explanation == nil {
+		t.Errorf("updated question = %+v, want multi with 3 options and the explanation kept", after)
+	}
+	if n := countRows(t, "questions"); n != 2 {
+		t.Errorf("questions = %d, want 2", n)
+	}
+}
+
+func TestImportQuestionErrorsWriteNothing(t *testing.T) {
+	setup(t)
+	rep := importCatalog(t, false, `{"concepts": [{"area": "A", "name": "B", "questions": [
+	  {"prompt": "Q1", "options": ["x", "y"], "correct_options": [2]},
+	  {"prompt": "Q2", "format": "single", "options": ["x", "y"], "correct_options": [0, 1]},
+	  {"prompt": "q2", "options": ["x", "y"], "correct_options": [0]},
+	  {"prompt": " ", "options": ["x", "y"], "correct_options": [0]}
+	]}]}`)
+	if rep.Applied {
+		t.Fatal("applied despite errors")
+	}
+	want := []string{"out of range", "exactly 1", "twice", "blank prompt"}
+	if len(rep.Errors) != len(want) {
+		t.Fatalf("errors = %q", rep.Errors)
+	}
+	for i, w := range want {
+		if !strings.Contains(rep.Errors[i], w) {
+			t.Errorf("error %d = %q, want it to mention %q", i, rep.Errors[i], w)
+		}
+	}
+	if n := countRows(t, "concepts"); n != 0 {
+		t.Errorf("concepts = %d, want 0 (nothing written)", n)
+	}
+}
+
+func TestImportQuestionUpdates(t *testing.T) {
+	setup(t)
+	area := createArea(t, "A")
+	concept := createConcept(t, area.Id, "B")
+	var q api.Question
+	must(t, http.StatusCreated, "POST", fmt.Sprintf("/concepts/%d/questions", concept.Id), map[string]any{
+		"level": "recall", "format": "multi", "prompt": "Which?",
+		"options": []string{"x", "y", "z"}, "correct_options": []int{2, 0}, "explanation": "because",
+	}, &q)
+	file := func(question string) string {
+		return `{"concepts": [{"area": "A", "name": "B", "questions": [` + question + `]}]}`
+	}
+
+	// Same answer key in another order: unchanged. An empty explanation clears it.
+	rep := importCatalog(t, false, file(`{"prompt": "which?", "options": ["x", "y", "z"], "correct_options": [0, 2], "explanation": ""}`))
+	if got := summary(rep); !rep.Applied || !slices.Equal(got, []string{
+		"area unchanged A", "concept unchanged A / B", "question update B: which? (explanation)",
+	}) {
+		t.Fatalf("applied=%v errors=%v report:\n%s", rep.Applied, rep.Errors, strings.Join(got, "\n"))
+	}
+	var qs []api.Question
+	must(t, http.StatusOK, "GET", fmt.Sprintf("/concepts/%d/questions", concept.Id), nil, &qs)
+	if e := qs[0].Explanation; e.IsSpecified() && !e.IsNull() {
+		t.Errorf("explanation = %v, want cleared", qs[0].Explanation)
+	}
+
+	// Once answered, the options cannot change.
+	if _, err := tdb.Pool.Exec(t.Context(),
+		`INSERT INTO attempts (question_id, context, answer, score, fsrs_rating) VALUES ($1, 'review', '{"selected":[0]}', 1, 3)`, q.Id); err != nil {
+		t.Fatal(err)
+	}
+	rep = importCatalog(t, false, file(`{"prompt": "Which?", "options": ["z", "y", "x"], "correct_options": [0, 2]}`))
+	if rep.Applied || len(rep.Errors) != 1 || !strings.Contains(rep.Errors[0], "already answered") {
+		t.Fatalf("applied=%v errors=%q", rep.Applied, rep.Errors)
+	}
+	// A suggested question waits for approval.
+	rep = importCatalog(t, false, file(`{"prompt": "New?", "options": ["a", "b"], "correct_options": [1], "status": "suggested"}`))
+	if !rep.Applied {
+		t.Fatalf("errors=%q", rep.Errors)
+	}
+	var suggested []api.Question
+	must(t, http.StatusOK, "GET", "/questions?status=suggested", nil, &suggested)
+	if len(suggested) != 1 || suggested[0].Prompt != "New?" {
+		t.Errorf("suggested = %+v, want New?", suggested)
+	}
+}

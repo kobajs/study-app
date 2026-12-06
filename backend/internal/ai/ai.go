@@ -13,6 +13,10 @@ import (
 // ErrUnavailable means the provider failed or refused; callers answer 502.
 var ErrUnavailable = errors.New("ai: provider unavailable")
 
+// ErrTooLong means the reply hit the output limit and was cut off; it also
+// matches ErrUnavailable.
+var ErrTooLong = fmt.Errorf("%w: reply too long", ErrUnavailable)
+
 // NotConfiguredError means the provider is not set up on this server
 // (missing credentials, Ollama not running, model not pulled). Hint tells
 // the user how to fix it. It matches ErrUnavailable with errors.Is.

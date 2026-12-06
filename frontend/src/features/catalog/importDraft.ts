@@ -17,6 +17,14 @@ export const exampleImport: Schema<'CatalogImport'> = {
       description: 'Keeping copies of the same data on several nodes.',
       requires: [{ name: 'Partitioning', kind: 'soft' }],
       resources: [{ title: 'Designing Data-Intensive Applications', kind: 'reading', segment: 'ch. 5' }],
+      questions: [
+        {
+          prompt: 'Why replicate data?',
+          options: ['To keep serving reads when a node fails', 'To use less disk space'],
+          correct_options: [0],
+          explanation: 'Copies on other nodes keep the data available.',
+        },
+      ],
     },
   ],
 }

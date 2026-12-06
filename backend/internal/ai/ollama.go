@@ -117,6 +117,9 @@ func (o *Ollama) complete(ctx context.Context, system, user string, schema map[s
 	if resp.StatusCode != http.StatusOK {
 		return "", fmt.Errorf("%w: status %d: %s", ErrUnavailable, resp.StatusCode, out.Error)
 	}
+	if out.DoneReason == "length" {
+		return "", ErrTooLong
+	}
 	if out.DoneReason != "" && out.DoneReason != "stop" {
 		return "", fmt.Errorf("%w: stopped with %s", ErrUnavailable, out.DoneReason)
 	}
