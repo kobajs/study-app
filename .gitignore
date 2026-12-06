@@ -9,3 +9,4 @@ frontend/dev-dist/
 .claude/launch.json
 .neon
 node_modules/
+.wrangler/
