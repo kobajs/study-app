@@ -51,7 +51,7 @@ Three big cards. Every count is a number of **concepts**, because the concept is
 - Free text (a reading list, a table of contents, a Notion or CSV export) goes through `POST /catalog/import:parse`: the AI turns it into the import JSON, which the user reviews and edits before the preview. It knows the existing areas and concepts so it can reuse their names.
 - Imported progress (lessons, FSRS) is never touched: re-importing a resource link keeps its progress.
 - An import always goes into the caller's own catalog, and matching only looks at the caller's rows (§12).
-- **Starter catalog:** a user with an empty catalog is offered "Start from the interview-prep catalog", which imports the bundled `catalog/interview-prep.json` into their account through the same import. After that it is their copy to edit and re-weight; later changes to the bundled file don't reach it unless they import again.
+- **Starter catalog:** a user with an empty catalog is offered "Start from the interview-prep catalog", which imports a bundled starter catalog into their account through the same import. The starter is a second file written by `catalog/build.py` without links that need a paid account (hub.la), so other users never get primary resources they can't open; the owner's `interview-prep.json` keeps them. After that it is their copy to edit and re-weight; later changes to the bundled file don't reach it unless they import again.
 - **Export (later):** `GET /catalog/export` returns the caller's catalog in the import format, so a catalog can be moved or shared as a file. Progress is not exported.
 
 ## 3. Concept stages
@@ -82,7 +82,7 @@ Three big cards. Every count is a number of **concepts**, because the concept is
 - `single`/`multi`: `correct_options`, deterministic grading.
 - `text` (v1): `reference_answer` + a `rubric` with key points (e.g. "mentions replication lag", "explains the consistency trade-off"). The AI compares the answer against the rubric and returns a score + short feedback, and the score becomes the FSRS rating. A "dispute" button (`disputed`, `override_score`).
 - AI generation (v0): `POST /concepts/{id}/questions:generate` asks the configured provider (`AI_PROVIDER`: `claude` by default, `AI_MODEL` defaulting to `claude-opus-5-5`; or `ollama` with `OLLAMA_MODEL`, for free local testing) with a JSON schema for the output, for `count` select questions (default 3). Without a requested level, the level follows the concept's stage. The concept's existing prompts, rejected ones included, are sent so they are not repeated. Generated questions go through the same validation as hand-written ones; invalid ones are dropped, and the rest are stored as `origin = ai`, `status = suggested`, to be approved in the catalog.
-- **AI quota per user:** every user can generate questions and parse imports, and the free AI tiers (§10) are limited per provider account, not per user. Each user gets `ai_daily_calls_per_user` AI calls per day (a setting, counted in `ai_usage`); past it the API answers `429` with `Retry-After` until the next UTC day. Bringing your own API key can come later.
+- **AI quota per user:** every user can generate questions and parse imports, and the free AI tiers (§10) are limited per provider account, not per user. Each user gets `ai_daily_calls_per_user` AI requests per day (a setting, counted in `ai_usage`). The quota counts user requests, not provider calls (retries and the fallback are free), and is taken before calling the provider with one atomic `INSERT … ON CONFLICT (user_id, day) DO UPDATE SET calls = ai_usage.calls + 1 RETURNING calls`, so parallel requests can't all pass; past it the API answers `429` with `Retry-After` until the next UTC day. Bringing your own API key can come later.
 - **Production provider:** an OpenAI-compatible provider (`AI_PROVIDER=openai`, with a base URL, key and model) covers Groq and Gemini, which both accept the OpenAI API with a JSON schema for the output. Groq is primary and Gemini the fallback when Groq errors or rate-limits. Groq's strict schema mode only works on some models, so a reply that fails validation is retried once. Claude and Ollama stay available.
 - Flashcards (v1) come from three sources: the user, the AI, or quiz mistakes (suggested at the end of a review; the user accepts them or not).
 
@@ -191,7 +191,7 @@ Key points:
 | API | **Fly.io**, region `sin` (Singapore) | One shared-cpu-1x machine, always running. Free plan: $5 of usage a month, which covers it |
 | Postgres + Auth | **Neon** project `study-app`, `aws-ap-southeast-1` (Singapore), branch `production` | Free plan. Managed Better Auth, Google sign-in |
 | AI | **Groq**, with **Gemini** as fallback (§5) | Free tiers, limited per account |
-| Domain | none for now | Later: point `app.` at the Worker; nothing else changes |
+| Domain | none for now | Later: point `app.` at the Worker, add it to Neon Auth's trusted domains, and add its redirect URI to our Google OAuth client |
 
 - **One origin, no domain:** the app runs on the Worker's `*.workers.dev` URL, and the Worker forwards `/api/*` (including the Neon Auth proxy at `/api/auth/*`) to the Fly API. Static files are served without running the Worker script (`run_worker_first` only for `/api/*`). The browser only ever talks to one site, so the Neon Auth session cookie is first-party (Safari keeps it), CORS is not needed, and `VITE_API_BASE_URL` stays empty. Without this, `*.workers.dev` and `*.fly.dev` are different sites and Safari would drop the session.
 - The Worker passes the browser's `Origin` and `Set-Cookie` through unchanged: Neon Auth checks the `Origin` against the branch's trusted domains, so the `workers.dev` origin is added there.
@@ -241,8 +241,9 @@ Sign-in is already in place (Google only, through Neon Auth and the API's same-s
 ### Users and activation
 - `users`: `id` (text, the token's `sub`), `email`, `role` (`admin | member`), `status` (`pending | active | disabled`), `created_at`. It does not reference Neon's `neon_auth` schema, which doesn't exist in local and test databases.
 - A user's row is created on their first API request. The address in `AUTH_EMAIL` becomes `admin` and `active`; anyone else starts `pending`. Only Google-verified emails are accepted, as today.
-- `pending` and `disabled` users get `403` on every route except `GET /me`, so the app shows "Waiting for access" instead of an error. The admin activates them from an admin screen. Sign-up itself stays open on Neon's side (it has no allowlist yet); this gate is what keeps strangers out.
-- Creating a user also creates their first track, so areas always have one.
+- `pending` and `disabled` users get `403` on every secured spec route except `GET /me`; `/health` and the auth proxy at `/api/auth/*` (needed to sign out) are outside the gate, so the app shows "Waiting for access" instead of an error. The admin activates them from an admin screen. Sign-up itself stays open on Neon's side (it has no allowlist yet); this gate is what keeps strangers out.
+- Creating a user also creates their first track, so areas always have one. Both happen in one transaction: the user is inserted with `ON CONFLICT (id) DO NOTHING`, and the track only when that insert added a row, because the app sends several requests at once on load and the first two can both miss the user.
+- The migration drops `areas.track_id DEFAULT 1` (track 1 becomes `local`'s); area inserts, in CRUD and import, set `track_id` to the caller's first track.
 - Why a waiting state rather than an invite list: with Google-only sign-in the admin would have to collect addresses in advance, and a typo locks the person out. Activating someone who already signed in needs nothing from them.
 
 ### How the API knows the caller
@@ -252,17 +253,17 @@ Sign-in is already in place (Google only, through Neon Auth and the API's same-s
 
 ### Ownership in the schema
 - Every catalog table gets `user_id NOT NULL`: `tracks`, `areas`, `concepts`, `resources`, `questions`. Name constraints become per user (`tracks UNIQUE (user_id, name)`; areas and concepts are already unique within their track or area).
-- The tables that link two rows also get `user_id`: `concept_edges`, `concept_resources`, `attempts`. Their foreign keys go to `(user_id, id)` on both sides (each referenced table gets `UNIQUE (user_id, id)`), so Postgres refuses an edge between two users' concepts or a link to someone else's resource, even if the Go code has a bug.
+- The tables that link two rows also get `user_id`: `concept_edges`, `concept_resources`, `attempts`. Their foreign keys go to `(user_id, id)` on both sides (each referenced table gets `UNIQUE (user_id, id)`), so Postgres refuses an edge between two users' concepts or a link to someone else's resource, even if the Go code has a bug. The same goes for the references in `study_sessions` (concept, resource, area) and `attempts.session_id`; those keep `ON DELETE SET NULL`, written with a column list (`ON DELETE SET NULL (concept_id)`, Postgres 15+) so a delete never nulls `user_id`. Every composite foreign key is `ON UPDATE CASCADE`, so a catalog can move to another user with one update per root table (below).
 - **Progress needs no new tables.** Every concept and resource belongs to one user, so `concept_mastery`, `concept_resources.progress` and the `concept_status` view are already per user. `concept_mastery` and `study_sessions` get `user_id` so the queries can filter on it directly (the review queue, the recent-area penalty).
 - `settings` stays global (algorithm parameters). Area weights are on `areas`, so each user already has their own. Per-user setting overrides come with the configurable review limit (v1).
 - `ai_usage (user_id, day, calls)` counts AI calls for the daily quota (§5).
-- **Existing rows** go to the `local` user in the migration. Production has no catalog yet; if it does by then, a one-off update moves the rows to the admin's id after their first sign-in.
+- **Existing rows** go to the `local` user in the migration. Production is not empty (the migrations already ran on Neon, so at least the seeded track exists). After the admin's first sign-in, a one-off update moves `local`'s rows to the admin's id: one `UPDATE … SET user_id` per root table (`tracks`, `resources`, `study_sessions`, `concept_mastery`), and `ON UPDATE CASCADE` carries the children along.
 
 ### Isolation between users
 A missing `WHERE user_id = …` would let one user read or change another's data by guessing an id, so three layers:
 - Every query filters by the caller's `user_id`; another user's row answers `404`, the same as a missing one.
 - The composite foreign keys above make cross-user links impossible.
-- An integration test signs in as two users (a fake verifier maps test tokens to users), creates data as A, then calls **every route in the spec** as B with A's ids and expects `404`. It walks the spec, so a new route can't skip it.
+- An integration test signs in as two users (a fake verifier maps test tokens to users), creates data as A, then calls **every route in the spec** as B: routes with an id of A's answer `404`; list and summary routes (`GET /concepts`, `GET /questions`, `/study/summary`, `/reviews/queue`) return none of A's rows; and creating rows that reference A's ids (edges, attempts, lessons) answers `404`. It walks the spec, so a new route can't skip it.
 
 Postgres row-level security could be a second layer later; it needs a session setting on every request, so it is not in the first version.
 
