@@ -3,7 +3,7 @@ SHELL := /bin/bash
 export
 
 GOTOOL := go tool -modfile=$(CURDIR)/backend/tools/go.mod
-GOOSE := cd backend && $(GOTOOL) goose -dir db/migrations postgres "$(DATABASE_URL)"
+GOOSE := cd backend && $(GOTOOL) goose -dir db/migrations postgres "$(or $(DATABASE_URL_UNPOOLED),$(DATABASE_URL))"
 
 .PHONY: db migrate migrate-down migrate-status migration gen dev dev-api dev-web build test \
 	check check-api check-gen check-backend check-frontend lint fmt

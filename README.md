@@ -73,7 +73,8 @@ Set in `.env` (see [`.env.example`](.env.example)):
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | Postgres connection string |
+| `DATABASE_URL` | Postgres connection string (on Neon, the pooled one) |
+| `DATABASE_URL_UNPOOLED` | Optional direct (non-pooled) connection string, used for migrations when set. `neon env pull` writes both to `.env.local`, which the Makefile does not read |
 | `PORT` | API port (default `8080`) |
 | `CORS_ORIGINS` | Allowed origins in production, comma-separated |
 | `MIGRATE_ON_START` | `true` to run the embedded migrations when the API starts (used in production) |

@@ -7,3 +7,5 @@ frontend/dist/
 frontend/dev-dist/
 *.local
 .claude/launch.json
+.neon
+node_modules/

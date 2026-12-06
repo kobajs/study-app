@@ -41,7 +41,7 @@ func run() error {
 	defer pool.Close()
 
 	if os.Getenv("MIGRATE_ON_START") == "true" {
-		if err := db.Migrate(ctx, pool); err != nil {
+		if err := migrate(ctx, pool); err != nil {
 			return err
 		}
 	}
@@ -79,6 +79,22 @@ func run() error {
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
+}
+
+// migrate applies pending migrations. When DATABASE_URL_UNPOOLED is set (Neon
+// writes it next to the pooled DATABASE_URL), migrations run over that direct
+// connection: a transaction-mode pooler drops session state between statements.
+func migrate(ctx context.Context, pool *pgxpool.Pool) error {
+	direct := os.Getenv("DATABASE_URL_UNPOOLED")
+	if direct == "" {
+		return db.Migrate(ctx, pool)
+	}
+	migratePool, err := pgxpool.New(ctx, direct)
+	if err != nil {
+		return err
+	}
+	defer migratePool.Close()
+	return db.Migrate(ctx, migratePool)
 }
 
 // newGenerator picks the AI provider from AI_PROVIDER:
