@@ -138,13 +138,9 @@ Run `make check` before every commit. CI ([`.github/workflows`](.github/workflow
 
 ## CI, review and merging
 
-- [`ci.yml`](.github/workflows/ci.yml) runs the backend and frontend checks in parallel, each only when its paths change. Its `ci-ok` job always runs and is required by the `main` ruleset.
-- [`risk-gate.yml`](.github/workflows/risk-gate.yml) sorts every PR into a risk tier by the paths it changes ([`scripts/risk-tier.sh`](scripts/risk-tier.sh)) and is also required:
-  - `risk:auto`: docs (except `docs/design.md`), catalog content and frontend tests. It passes, and the PR can merge on its own through auto-merge.
-  - `risk:claude` and `risk:human`: any other code, or migrations, auth, CI and agent config. It fails with "needs a person". The gate also fails a `risk:*` label that claims less risk than the paths. The owner reviews the PR and merges it with the ruleset's admin bypass, which works for pull requests only.
-
-  It runs as `pull_request_target`, so its workflow and scripts always come from `main`, never from the PR it judges.
+- [`ci.yml`](.github/workflows/ci.yml) runs the backend and frontend checks in parallel, each only when its paths change. Its `ci-ok` job always runs and is the one check the `main` ruleset requires. Nobody can bypass it.
 - The `main` ruleset also requests a Copilot code review on every push to a PR, and blocks merging on code quality findings of severity error. Merges are squash-only.
+- Every PR is merged by a person. PRs opened by Claude carry a `risk:auto`, `risk:claude` or `risk:human` label from the `reviewer` agent, which says how closely to review them.
 
 ## Working with Claude Code
 
@@ -152,11 +148,11 @@ Features go from idea to merged PR through skills, mostly from the [`mattpocock-
 
 1. `/grill-with-docs`: an interview until the feature is clear. Decisions go into [`docs/design.md`](docs/design.md).
 2. `/to-spec`, then `/to-tickets`: a spec issue, split into vertical-slice issues with native "blocked by" links.
-3. `/run-frontier <spec issue>`: runs one Claude Code session per unblocked ticket, each in its own worktree and running `/ship-ticket`, at most 3 at a time.
+3. `/run-frontier <spec issue>`: runs one Claude Code session per unblocked ticket, each in its own worktree and running `/ship-ticket`, one at a time for now.
 4. `/ship-ticket <issue>`, in each session:
    - It implements the ticket test-first and passes `make check`. A Stop hook re-runs `make check` when a turn ends and sends failures back, up to 3 tries on the same code.
    - It runs the read-only [`reviewer`](.claude/agents/reviewer.md) agent.
-   - It opens a PR labelled with its risk tier. Only `risk:auto` PRs enable auto-merge.
+   - It opens a PR labelled with its risk tier, for you to review and merge.
 
 ## Roadmap
 

@@ -7,7 +7,7 @@ argument-hint: <issue number>
 
 # Ship a ticket
 
-Turn issue `#$ARGUMENTS` into an open pull request that is green and reviewed. Typing `/ship-ticket` is the user's go-ahead to push the branch and open the PR for this one ticket. It is never a go-ahead to merge (beyond enabling auto-merge for a `risk:auto` PR, as step 6 says), to touch other tickets, or to change the issue.
+Turn issue `#$ARGUMENTS` into an open pull request that is green and reviewed. Typing `/ship-ticket` is the user's go-ahead to push the branch and open the PR for this one ticket. It is never a go-ahead to merge, approve or enable auto-merge, to touch other tickets, or to change the issue: the user merges every PR.
 
 ## 1. Read the ticket and check it is on the frontier
 - `gh issue view $ARGUMENTS --comments`. State its title. If it links a parent spec issue, read that too (body and comments).
@@ -41,9 +41,7 @@ Turn issue `#$ARGUMENTS` into an open pull request that is green and reviewed. T
   - Title: the ticket's title.
   - Body: what the slice does from the user's point of view, `Closes #$ARGUMENTS`, the reviewer's risk tier with its one-line reason, findings you decided not to fix and why, and how it was verified.
 - Label the PR with the tier: `gh pr edit --add-label risk:<auto|claude|human>`.
-- Auto-merge only when both say `auto`: the reviewer's tier, and the tier from the changed paths, computed with `main`'s copy of the script so the branch can't change it: `git diff --no-renames --name-only origin/main...HEAD | bash <(git show origin/main:scripts/risk-tier.sh)`. Then run `gh pr merge --auto --squash`. The `risk-gate` check passes only `auto` PRs, so anything riskier waits for a person whatever its label.
-- Never run `gh pr merge` without `--auto`, and never with `--admin`.
-- Otherwise leave the PR for the user: don't merge, approve or enable auto-merge.
+- Then leave the PR for the user: never run `gh pr merge` in any form, and don't approve it.
 
 ## 7. Report
-In a few lines: the PR link, the risk tier and whether it will auto-merge or waits for the user, anything you stopped on or left undone, and which tickets this one unblocks (open issues whose blockers are now all in PRs).
+In a few lines: the PR link, the risk tier, anything you stopped on or left undone, and which tickets this one unblocks (open issues whose blockers are now all in PRs).

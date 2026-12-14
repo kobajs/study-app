@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Read-only code reviewer for this repo. Use before proposing a push or PR, or when asked to review a branch or diff. Reviews the diff against the base branch with fresh eyes, checks it against docs/design.md and the project rules, and ends with a risk tier (auto, claude, human) that says who needs to approve it.
+description: Read-only code reviewer for this repo. Use before proposing a push or PR, or when asked to review a branch or diff. Reviews the diff against the base branch with fresh eyes, checks it against docs/design.md and the project rules, and ends with a risk tier (auto, claude, human) that says how closely the user should review it before merging.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -23,8 +23,8 @@ You review changes to the Study App. You did not write them and you have not see
 Skip style nits a linter would catch, and preferences that aren't backed by a rule or a real risk.
 
 ## Risk tier
-Classify the whole change by its riskiest part:
-- `human`: every path `scripts/risk-tier.sh` calls human (migrations, auth, the composition root, CI/deploy/tooling, dependencies, `.claude/` and `CLAUDE.md` files; run `git diff --no-renames --name-only origin/main...HEAD | bash <(git show origin/main:scripts/risk-tier.sh)`; `--no-renames` lists both names of a moved file), plus what only the content shows: anything that touches `user_id` filtering or isolation, breaking API changes, AI quota or cost, secrets or env handling.
+The user merges every PR; the tier tells them how closely to look. Classify the whole change by its riskiest part:
+- `human`: migrations, auth and the user gate (`internal/auth`, `httpapi/{auth,users,quota,server}.go`, `frontend/src/auth`), the composition root (`cmd/`), CI/deploy/build/lint/codegen config, dependencies, deleted or weakened tests, and agent config (`.claude/`, `CLAUDE.md` files, `docs/agents/`); list both names of a moved file with `git diff --no-renames --name-only origin/main...HEAD`. Plus what only the content shows: anything that touches `user_id` filtering or isolation, breaking API changes, AI quota or cost, secrets or env handling.
 - `claude`: new features or refactors inside one side (backend or frontend) that keep the API contract and touch none of the above.
 - `auto`: docs, catalog content (`catalog/`), tests only, UI text or styling.
 

@@ -8,7 +8,7 @@ GOTOOL := go tool -modfile=$(CURDIR)/backend/tools/go.mod
 GOOSE := cd backend && $(GOTOOL) goose -dir db/migrations postgres "$(DATABASE_URL)"
 
 .PHONY: db migrate migrate-down migrate-status migration gen dev dev-api dev-web build test \
-	check check-api check-gen check-backend check-frontend check-scripts lint fmt
+	check check-api check-gen check-backend check-frontend lint fmt
 
 # Host port of the local Postgres, from DATABASE_URL (5433 by default).
 DB_PORT := $(shell echo '$(DATABASE_URL)' | sed -nE 's|.*@[^:/]*:([0-9]+)/.*|\1|p')
@@ -64,7 +64,7 @@ lint: ## golangci-lint + oxlint + redocly
 
 # ---------- full verification: run after every change ----------
 
-check: check-api check-gen check-backend check-frontend check-scripts ## everything: spec, generated code, lint, typecheck, tests, build
+check: check-api check-gen check-backend check-frontend ## everything: spec, generated code, lint, typecheck, tests, build
 	@echo "✅ all checks passed"
 
 check-api: ## OpenAPI lint (Redocly, recommended-strict)
@@ -84,6 +84,3 @@ check-frontend: ## oxlint, typecheck, Vitest, build
 	cd frontend && npm run typecheck
 	cd frontend && npm run test
 	cd frontend && npm run build
-
-check-scripts: ## tests for the repo's scripts (risk tier and gate)
-	scripts/risk-gate.test.sh

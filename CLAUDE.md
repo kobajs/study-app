@@ -59,7 +59,7 @@ Tests: Go unit tests in the same package, Go integration tests over HTTP against
 A Stop hook (`.claude/hooks/check-on-stop.sh`) runs `make check` when a turn ends with code that hasn't passed yet, either uncommitted or committed on a branch ahead of `main`, and sends the failure back so the work continues until it is green. It skips trees that already passed, `main` itself, and changes to Markdown or `.claude/` only. It gives up after 3 failed attempts on the same code. It can't tell your uncommitted work from Claude's: a red check on your own WIP will also hold the turn, so commit or stash WIP before handing the checkout to Claude.
 
 ## Review before a PR
-Before proposing a push or PR, run the `reviewer` subagent (`.claude/agents/reviewer.md`) on the branch's diff and fix what it reports. Its report ends with a risk tier (`auto`, `claude`, `human`) for the change; put the tier and the reason in the PR description, and label the PR `risk:<tier>`.
+Before proposing a push or PR, run the `reviewer` subagent (`.claude/agents/reviewer.md`) on the branch's diff and fix what it reports. Its report ends with a risk tier (`auto`, `claude`, `human`) for the change; put the tier and the reason in the PR description, and label the PR `risk:<tier>`. The tier tells the user how closely to review; they merge every PR.
 
 ## Feature pipeline
 New work goes from idea to PR in this order. The first four are skills from the `mattpocock-skills` plugin.
@@ -67,14 +67,14 @@ New work goes from idea to PR in this order. The first four are skills from the 
 2. `prototype`, only when a screen flow or state model needs checking: a throwaway prototype, deleted afterwards.
 3. `/to-spec`: the spec becomes a GitHub issue.
 4. `/to-tickets`: the spec becomes vertical-slice issues (schema → API → UI → tests in each), with native "blocked by" links and the `ready-for-agent` label.
-5. `/ship-ticket <issue>` (`.claude/skills/ship-ticket`): one unblocked ticket → branch, implementation (following Matt's installed `implement`), `make check`, `reviewer`, PR labelled with its risk tier; auto-merge only for `risk:auto`.
-6. `/run-frontier <spec issue>` (`.claude/skills/run-frontier`): runs a spec's unblocked tickets in parallel, one session per ticket in its own worktree running `/ship-ticket`, at most 3 at a time. Re-run it to advance.
+5. `/ship-ticket <issue>` (`.claude/skills/ship-ticket`): one unblocked ticket → branch, implementation (following Matt's installed `implement`), `make check`, `reviewer`, PR labelled with its risk tier, left for the user to merge.
+6. `/run-frontier <spec issue>` (`.claude/skills/run-frontier`): runs a spec's unblocked tickets, one session per ticket in its own worktree running `/ship-ticket`, one at a time for now (slices tend to conflict on the API spec and generated code). Re-run it to advance.
 
 Worktrees get the `.env` files through `.worktreeinclude`; run `npm ci` in `frontend/` in a fresh one. All worktrees share one local Postgres (`make db` reuses the one already on the port): tests use throwaway databases, but `make migrate` and dev data are shared.
 
 CI (`.github/workflows/`) runs the same targets, with Go/Node from `mise.toml`.
 
-PRs: `ci.yml`'s `ci-ok` job is the main CI check (it always runs; skipped path-filtered jobs count as passed). `risk-gate.yml`'s `risk-gate` check passes only PRs into `main` whose changed paths are all `risk:auto` (`scripts/risk-tier.sh`; both names of a rename count, deleting a test is `human`), and fails a `risk:*` label that claims less than the paths. Every other PR shows "needs a person" and the user merges it with the ruleset bypass. It runs as `pull_request_target`, so the workflow and scripts come from `main`, never from the PR, and it never runs PR code. The `main` ruleset also requests a Copilot review; if one is posted, address it like any other review. Never merge a PR yourself: `risk:auto` PRs merge through GitHub auto-merge once the checks pass, everything else waits for the user. Fix what CI or the review reports and push again.
+PRs: `ci.yml`'s `ci-ok` job is the one required check (it always runs; skipped path-filtered jobs count as passed), and the `main` ruleset has no bypass. The ruleset also requests a Copilot review; if one is posted, address it like any other review. Never merge a PR or enable auto-merge yourself: the user merges every PR. Fix what CI or the review reports and push again.
 
 ## Agent skills
 
