@@ -20,6 +20,10 @@ func (s *Server) ListQuestions(ctx context.Context, req ListQuestionsRequestObje
 }
 
 func (s *Server) ListConceptQuestions(ctx context.Context, req ListConceptQuestionsRequestObject) (ListConceptQuestionsResponseObject, error) {
+	// A concept that is missing or another user's answers 404, not an empty list.
+	if _, err := s.concept(ctx, req.Id); err != nil {
+		return nil, err
+	}
 	rows, err := s.q.ListQuestions(ctx, store.ListQuestionsParams{UserID: uid(ctx), ConceptID: &req.Id, Status: strPtr(req.Params.Status)})
 	if err != nil {
 		return nil, err
