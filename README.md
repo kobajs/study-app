@@ -144,15 +144,17 @@ Run `make check` before every commit. CI ([`.github/workflows`](.github/workflow
 
 ## Working with Claude Code
 
-Features go from idea to merged PR through skills, mostly from the [`mattpocock-skills`](https://github.com/mattpocock/skills) plugin. [`CLAUDE.md`](CLAUDE.md) has the details.
+Features and bugs go from idea to merged PR through skills, mostly from the [`mattpocock-skills`](https://github.com/mattpocock/skills) plugin. [`docs/agents/workflow.md`](docs/agents/workflow.md) has the details.
 
-1. `/grill-with-docs`: an interview until the feature is clear. Decisions go into [`docs/design.md`](docs/design.md).
-2. `/to-spec`, then `/to-tickets`: a spec issue, split into vertical-slice issues with native "blocked by" links.
+1. `/grill-with-docs`: an interview until the feature is clear. Decisions go into [`docs/design.md`](docs/design.md). Work too foggy for one spec starts with `/wayfinder`.
+2. `/to-spec`, then `/to-tickets`: a spec issue, split into vertical-slice issues with native "blocked by" links. Bugs go through `/triage` instead, which reproduces them before they reach an agent.
 3. `/run-frontier <spec issue>`: runs one Claude Code session per unblocked ticket, each in its own worktree and running `/ship-ticket`, one at a time for now.
 4. `/ship-ticket <issue>`, in each session:
-   - It implements the ticket test-first and passes `make check`. A Stop hook re-runs `make check` when a turn ends and sends failures back, up to 3 tries on the same code.
+   - It plans when the ticket needs it, then implements test-first (a failing regression test first for a bug) and passes `make check`. A Stop hook re-runs `make check` when a turn ends and sends failures back, up to 3 tries on the same code.
+   - It checks each acceptance criterion in the running app.
    - It runs the read-only [`reviewer`](.claude/agents/reviewer.md) agent.
-   - It opens a PR labelled with its risk tier, for you to review and merge.
+   - It opens a PR labelled with its risk tier, with the evidence per criterion, for you to review and merge, and then follows up on CI and review comments.
+5. When your review catches what the agents missed, label the PR `human-caught` and run `/retro` on it. Auto-merge comes back per risk tier once a tier's last 10 merged PRs have none.
 
 ## Roadmap
 

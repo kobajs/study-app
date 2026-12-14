@@ -1,18 +1,19 @@
 ---
 name: ship-ticket
-description: Take one GitHub issue (a ticket made by /to-tickets) from ready-for-agent to an open, reviewed pull request - branch, implement test-first, pass make check, run the reviewer agent, open the PR with its risk tier. Use when the user types /ship-ticket <issue number>.
+description: Take one GitHub issue (a ticket made by /to-tickets, or a bug made ready by /triage) from ready-for-agent to an open, reviewed pull request with evidence - branch, plan if needed, implement test-first, pass make check, prove it in the running app, run the reviewer agent, open the PR with its risk tier, then follow CI and review feedback. Use when the user types /ship-ticket <issue number>.
 disable-model-invocation: true
 argument-hint: <issue number>
 ---
 
 # Ship a ticket
 
-Turn issue `#$ARGUMENTS` into an open pull request that is green and reviewed. Typing `/ship-ticket` is the user's go-ahead to push the branch and open the PR for this one ticket. It is never a go-ahead to merge, approve or enable auto-merge, to touch other tickets, or to change the issue: the user merges every PR.
+Turn issue `#$ARGUMENTS` into an open pull request that is green, reviewed and backed by evidence. Typing `/ship-ticket` is the user's go-ahead to push the branch, open the PR for this one ticket, comment a plan on the issue, and follow up on its CI and review feedback. It is never a go-ahead to merge, approve or enable auto-merge, to touch other tickets, or to change the issue beyond that comment: the user merges every PR.
 
 ## 1. Read the ticket and check it is on the frontier
 - `gh issue view $ARGUMENTS --comments`. State its title. If it links a parent spec issue, read that too (body and comments).
 - Its blockers must all be closed: `gh api repos/{owner}/{repo}/issues/$ARGUMENTS --jq .issue_dependencies_summary.blocked_by` counts the open ones (0 means it can start). Also check any "Blocked by" list in the body (see `docs/agents/issue-tracker.md`).
 - It must carry the `ready-for-agent` label.
+- It is a **bug** if it carries the `bug` label: `/triage` put an agent brief in its comments, with the reproduction it confirmed. Otherwise it is a **feature** slice.
 - If a blocker is open, the label is missing, or the ticket is too vague to test, stop and say what is missing. Don't guess the intent of a ticket.
 
 ## 2. Branch
@@ -21,27 +22,49 @@ Turn issue `#$ARGUMENTS` into an open pull request that is green and reviewed. T
 - A fresh worktree gets the `.env` files through `.worktreeinclude`, but no `frontend/node_modules`: run `npm ci` in `frontend/` before the first `make check`. If `.env` is missing anyway (a worktree made outside Claude Code), copy it from the main checkout.
 - If the working tree has uncommitted changes that aren't yours, stop and ask.
 
-## 3. Implement
-- Follow Matt Pocock's `implement` skill as installed. It is user-invoked only, so the Skill tool refuses it; read its instructions instead: the newest `~/.claude/plugins/cache/mattpocock/mattpocock-skills/*/skills/engineering/implement/SKILL.md`. Follow them with issue #$ARGUMENTS as the ticket. The skills it calls (`mattpocock-skills:tdd`, `mattpocock-skills:code-review`) can be called with the Skill tool. If the file isn't there, the plugin isn't installed: stop and say so.
-- Where its steps overlap with the ones below (running tests, committing, reviewing), do both: its step, then the stricter step here.
-- Follow the repo's rules while doing it: root, `backend/` and `frontend/` `CLAUDE.md`, and `docs/design.md` for the area. A ticket is a vertical slice: spec → `make gen` → backend → frontend → tests, all in this one branch.
-- If the ticket turns out to need a design decision that it and its spec don't settle, stop and ask. Don't settle it yourself.
+## 3. Plan, scaled to the ticket
+Read the relevant `docs/design.md` sections and the area rules (root, `backend/` and `frontend/` `CLAUDE.md`) first.
+- **Plan**: skip it for a bug with a clear reproduction or a change confined to one file. Otherwise comment it on the issue (`gh issue comment $ARGUMENTS`) in under 15 lines: the seams the change crosses (spec, queries, handlers, hooks, components), what each test will pin, and how step 6 will prove each acceptance criterion. Don't wait for an answer.
+- **Architecture**: if the ticket adds a module or changes a module's interface, call the Skill tool with `mattpocock-skills:codebase-design` and put the interface in the plan.
+- **Design**: if the ticket adds or changes a screen whose flow the ticket, its spec and `docs/design.md` don't settle, stop and ask; suggest a `prototype` session. Don't invent the UX.
+- If the ticket turns out to need any other decision that it and its spec don't settle, stop and ask. Don't settle it yourself.
 
-## 4. Gate
-- `make check` must pass. The Stop hook also runs it when a turn ends with code on the branch that hasn't passed, committed or not, but run it yourself before step 5.
+## 4. Implement test-first
+- **Feature**: call the Skill tool with `mattpocock-skills:tdd`, at the seams the plan names. A ticket is a vertical slice: spec → `make gen` → backend → frontend → tests, all in this one branch.
+- **Bug**: call the Skill tool with `mattpocock-skills:diagnosing-bugs`. Write the regression test first and watch it fail for the reason the brief gives, then fix the root cause, not the symptom.
+- Run single test files as you go; `make check` comes in step 5.
+
+## 5. Gate
+- `make check` must pass. The Stop hook also runs it when a turn ends with code on the branch that hasn't passed, committed or not, but run it yourself before step 6.
 - Commit on the branch, following the root `CLAUDE.md` (English, with the attribution lines).
 
-## 5. Review
+## 6. Prove it in the running app
+Tests prove the code; this proves the ticket. Check each acceptance criterion (for a bug: the reproduction from the brief) against the real app, not against tests or your own reading of the diff.
+- Start the app: `make db`, `make migrate` (the dev database is shared by all worktrees; one ticket runs at a time, so a new migration is fine, but say so in the report), then the `dev` server from `.claude/launch.json` (`make dev`, which runs with `AUTH_DISABLED=true`, so no sign-in). In the Claude desktop app, open it with `preview_start` and drive it with the browser tools; elsewhere use `curl` against the API on `localhost`.
+- For a UI criterion, walk the flow in the browser and check the page text and console for errors. For an API criterion, call the endpoint and keep the request line and the status.
+- Write down, per criterion: met or not, how you checked it, and what you saw (page text, status code, a short response excerpt). A criterion you couldn't check in the app says why. One that fails is a bug to fix: back to step 4.
+- Stop the dev server when done.
+
+## 7. Review
 - Run the `reviewer` subagent on `origin/main...HEAD`, giving it ticket #$ARGUMENTS so it also checks the acceptance criteria. Every criterion must be met; one that isn't is a finding to fix.
 - Fix every high and medium finding that holds up when you check it in the code. For a finding you decide not to fix, note why for the PR description.
-- Re-run `make check` and commit the fixes.
+- If you changed code, re-run `make check` (and step 6 for the criteria the fix touched) and commit the fixes.
 
-## 6. Open the PR
+## 8. Open the PR
 - `git push -u origin HEAD`, then `gh pr create --base main` with:
   - Title: the ticket's title.
-  - Body: what the slice does from the user's point of view, `Closes #$ARGUMENTS`, the reviewer's risk tier with its one-line reason, findings you decided not to fix and why, and how it was verified.
+  - Body, in this order:
+    - What the slice does from the user's point of view, and `Closes #$ARGUMENTS`.
+    - **Risk tier**: the reviewer's tier with its one-line reason.
+    - **Evidence**: the per-criterion list from step 6, then "`make check` green at <commit>".
+    - **Not fixed**: reviewer findings you decided not to fix, and why. Omit if none.
 - Label the PR with the tier: `gh pr edit --add-label risk:<auto|claude|human>`.
-- Then leave the PR for the user: never run `gh pr merge` in any form, and don't approve it.
+- Never run `gh pr merge` in any form, and don't approve it.
 
-## 7. Report
-In a few lines: the PR link, the risk tier, anything you stopped on or left undone, and which tickets this one unblocks (open issues whose blockers are now all in PRs).
+## 9. Follow the feedback
+CI runs and Copilot reviews after the push; their findings are part of this ticket.
+- In the Claude desktop app: read the PR with its PR-status tool (bind it if the session hasn't picked it up), and turn on Auto-fix for it, so CI failures, merge conflicts and review comments wake this session. When one does, fix what holds up, re-run `make check`, push, and reply on the review thread with what changed. For a comment you disagree with, reply with why instead of changing the code.
+- Without the app: tell the user to type `/steward` in this session to get the same follow-up.
+
+## 10. Report
+In a few lines: the PR link, the risk tier, whether every criterion was proven in the app, anything you stopped on or left undone, and which tickets this one unblocks (open issues whose blockers are now all in PRs).
