@@ -4,7 +4,8 @@
 #     on their own, so a person merges the rest (with the ruleset bypass), or
 #   - a risk:* label claims a lower tier than the changed paths.
 # Inputs (env): CHANGED (newline-separated paths, both names of a rename),
-#   REMOVED (newline-separated deleted paths), LABELS (space-separated).
+#   REMOVED (newline-separated paths that are gone: deleted, or the old name of a
+#   rename), LABELS (space-separated).
 set -euo pipefail
 
 rank() { case "$1" in auto) echo 0 ;; claude) echo 1 ;; human) echo 2 ;; *) echo -1 ;; esac; }

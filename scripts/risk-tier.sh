@@ -5,7 +5,9 @@
 #            root, the safety-net tests, CI/deploy/build/lint/codegen config,
 #            dependencies, and agent configuration (.claude/, CLAUDE files, docs/agents)
 #   claude - any other code, the API spec, docs/design.md
-#   auto   - only docs, catalog content (not its scripts), or ordinary tests
+#   auto   - only docs, catalog content (not its scripts), or frontend tests
+# Go tests are `claude`: a _test.go file runs inside its package and can switch off
+# that package's other tests (shared vars, init, os.Exit), safety nets included.
 # Matching is case-insensitive. The reviewer agent judges content; this script is the
 # deterministic floor that .github/workflows/risk-gate.yml enforces from main.
 set -euo pipefail
@@ -27,7 +29,8 @@ tier_of() {
     .claude/*|*/.claude/*|*claude*.md|agents.md|*/agents.md|.worktreeinclude|.mcp.json|docs/agents/*) echo human ;;
     # The design is every agent's rulebook; catalog scripts run on machines.
     docs/design.md|catalog/*.py|catalog/*.sh) echo claude ;;
-    *_test.go|*.test.ts|*.test.tsx) echo auto ;;
+    *_test.go) echo claude ;;
+    *.test.ts|*.test.tsx) echo auto ;;
     *.md|docs/*|catalog/*) echo auto ;;
     *) echo claude ;;
   esac

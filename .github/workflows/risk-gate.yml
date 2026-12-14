@@ -25,9 +25,10 @@ jobs:
   risk-gate:
     runs-on: ubuntu-latest
     steps:
+      # No ref: pull_request_target checks out main's tip, the same commit this
+      # workflow file was read from.
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - name: Check the PR's risk tier
         env:
@@ -41,9 +42,17 @@ jobs:
           fi
           files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" \
             --jq '.[] | [.status, .filename, (.previous_filename // "")] | @tsv')
-          # Both names of a renamed file count; deleted files are listed apart.
+          # The files API stops at 3000 files without an error: never judge a partial list.
+          listed=$(printf '%s\n' "$files" | sed '/^$/d' | wc -l | tr -d ' ')
+          total=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .changed_files)
+          if [ "$listed" != "$total" ]; then
+            echo "::error::The API listed $listed of $total changed files; the gate can't judge a partial list. A person reviews this PR."
+            exit 1
+          fi
+          # Both names of a renamed file count. A file that is gone (deleted, or the
+          # old name of a rename) is also listed in REMOVED.
           CHANGED=$(printf '%s\n' "$files" | cut -f2,3 | tr '\t' '\n' | sed '/^$/d')
-          REMOVED=$(printf '%s\n' "$files" | awk -F'\t' '$1 == "removed" { print $2 }')
+          REMOVED=$(printf '%s\n' "$files" | awk -F'\t' '$1 == "removed" { print $2 } $1 == "renamed" { print $3 }')
           LABELS=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json labels --jq '[.labels[].name] | join(" ")')
           export CHANGED REMOVED LABELS
           scripts/risk-gate.sh
