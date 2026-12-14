@@ -74,7 +74,7 @@ Worktrees get the `.env` files through `.worktreeinclude`; run `npm ci` in `fron
 
 CI (`.github/workflows/`) runs the same targets, with Go/Node from `mise.toml`.
 
-PRs: `ci.yml`'s `ci-ok` job is the main CI check (it always runs; skipped path-filtered jobs count as passed). `risk-gate.yml`'s `risk-gate` check refuses auto-merge for any PR whose changed paths are riskier than `risk:auto` (`scripts/risk-tier.sh`), and any `risk:*` label that claims less than the paths; it runs the scripts from the base branch, so a PR can't loosen its own gate. The `main` ruleset also requests a Copilot review; if one is posted, address it like any other review. Never merge a PR yourself: `risk:auto` PRs merge through GitHub auto-merge once the checks pass, everything else waits for the user. Fix what CI or the review reports and push again.
+PRs: `ci.yml`'s `ci-ok` job is the main CI check (it always runs; skipped path-filtered jobs count as passed). `risk-gate.yml`'s `risk-gate` check passes only PRs into `main` whose changed paths are all `risk:auto` (`scripts/risk-tier.sh`; both names of a rename count, deleting a test is `human`), and fails a `risk:*` label that claims less than the paths. Every other PR shows "needs a person" and the user merges it with the ruleset bypass. It runs as `pull_request_target`, so the workflow and scripts come from `main`, never from the PR, and it never runs PR code. The `main` ruleset also requests a Copilot review; if one is posted, address it like any other review. Never merge a PR yourself: `risk:auto` PRs merge through GitHub auto-merge once the checks pass, everything else waits for the user. Fix what CI or the review reports and push again.
 
 ## Agent skills
 

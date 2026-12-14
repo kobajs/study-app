@@ -14,12 +14,13 @@ You orchestrate; you don't implement. Never edit code in this session.
 ## 1. Read the state
 - The spec: `gh issue view $ARGUMENTS`.
 - Its tickets: `gh api --paginate repos/{owner}/{repo}/issues/$ARGUMENTS/sub_issues --jq '.[] | {number, title, state, assignees: [.assignees[].login], labels: [.labels[].name], open_blockers: .issue_dependencies_summary.blocked_by}'`.
-- Each open ticket's PR, if any: `gh pr list --state all --search "Closes #<n> in:body" --json number,state,url,labels,autoMergeRequest`.
+- The PRs that close them: `gh pr list --state all --limit 100 --json number,state,url,labels,autoMergeRequest,closingIssuesReferences`, matched on `closingIssuesReferences[].number` (not on text in the body).
 
 Sort every ticket into one bucket:
 - **done**: closed (its PR merged with `Closes #n`).
-- **waiting on the user**: an open PR that won't merge on its own (no auto-merge, or not `risk:auto`), or a PR whose checks failed.
+- **waiting on the user**: an open PR that won't merge on its own (not `risk:auto`, so `risk-gate` holds it), or a PR whose checks failed.
 - **running**: assigned, with no PR yet or an auto-merging PR still in CI.
+- **stale**: assigned with no PR, and no session of yours is working on it (it was stopped, failed, or started elsewhere). Don't count it against the cap; list it for the user, who can unclaim it (`gh issue edit <n> --remove-assignee @me`) so the next run starts it again.
 - **frontier**: open, `ready-for-agent`, no assignee, 0 open blockers, no open PR.
 - **blocked**: open blockers. Name which ticket(s) gate it, and whether those are waiting on the user.
 - **needs a person**: open but not `ready-for-agent` (`needs-info`, `ready-for-human`, …).

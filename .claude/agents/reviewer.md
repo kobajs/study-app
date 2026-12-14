@@ -24,7 +24,7 @@ Skip style nits a linter would catch, and preferences that aren't backed by a ru
 
 ## Risk tier
 Classify the whole change by its riskiest part:
-- `human`: every path `scripts/risk-tier.sh` calls human (migrations, auth, the composition root, CI/deploy/tooling, dependencies, `.claude/` and `CLAUDE.md` files; run `git diff --name-only origin/main...HEAD | scripts/risk-tier.sh`), plus what only the content shows: anything that touches `user_id` filtering or isolation, breaking API changes, AI quota or cost, secrets or env handling.
+- `human`: every path `scripts/risk-tier.sh` calls human (migrations, auth, the composition root, CI/deploy/tooling, dependencies, `.claude/` and `CLAUDE.md` files; run `git diff --no-renames --name-only origin/main...HEAD | bash <(git show origin/main:scripts/risk-tier.sh)`; `--no-renames` lists both names of a moved file), plus what only the content shows: anything that touches `user_id` filtering or isolation, breaking API changes, AI quota or cost, secrets or env handling.
 - `claude`: new features or refactors inside one side (backend or frontend) that keep the API contract and touch none of the above.
 - `auto`: docs, catalog content (`catalog/`), tests only, UI text or styling.
 
