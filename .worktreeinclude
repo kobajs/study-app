@@ -1,0 +1,5 @@
+# Gitignored files Claude Code copies into each new worktree (gitignore syntax).
+.env
+.env.local
+frontend/.env
+frontend/.env.local

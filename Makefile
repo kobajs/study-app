@@ -8,10 +8,15 @@ GOTOOL := go tool -modfile=$(CURDIR)/backend/tools/go.mod
 GOOSE := cd backend && $(GOTOOL) goose -dir db/migrations postgres "$(DATABASE_URL)"
 
 .PHONY: db migrate migrate-down migrate-status migration gen dev dev-api dev-web build test \
-	check check-api check-gen check-backend check-frontend lint fmt
+	check check-api check-gen check-backend check-frontend check-scripts lint fmt
 
-db: ## start local Postgres
-	@docker compose up -d --wait db >/dev/null
+# Host port of the local Postgres, from DATABASE_URL (5433 by default).
+DB_PORT := $(shell echo '$(DATABASE_URL)' | sed -nE 's|.*@[^:/]*:([0-9]+)/.*|\1|p')
+DB_PORT := $(if $(DB_PORT),$(DB_PORT),5433)
+
+db: ## start local Postgres; reuses one already listening on DB_PORT (e.g. another worktree's)
+	@if nc -z localhost $(DB_PORT) 2>/dev/null; then echo "Postgres already listening on :$(DB_PORT), reusing it"; \
+	else docker compose up -d --wait db >/dev/null; fi
 
 migrate: ## goose up
 	$(GOOSE) up
@@ -59,7 +64,7 @@ lint: ## golangci-lint + oxlint + redocly
 
 # ---------- full verification: run after every change ----------
 
-check: check-api check-gen check-backend check-frontend ## everything: spec, generated code, lint, typecheck, tests, build
+check: check-api check-gen check-backend check-frontend check-scripts ## everything: spec, generated code, lint, typecheck, tests, build
 	@echo "✅ all checks passed"
 
 check-api: ## OpenAPI lint (Redocly, recommended-strict)
@@ -79,3 +84,6 @@ check-frontend: ## oxlint, typecheck, Vitest, build
 	cd frontend && npm run typecheck
 	cd frontend && npm run test
 	cd frontend && npm run build
+
+check-scripts: ## tests for the repo's scripts (risk tier and gate)
+	scripts/risk-gate.test.sh

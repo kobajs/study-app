@@ -1,0 +1,42 @@
+name: risk-gate
+
+# Refuses auto-merge for any PR whose changed paths make it riskier than risk:auto,
+# and any risk:* label that claims less risk than the paths (scripts/risk-tier.sh).
+# Its own workflow, so a label or auto-merge change reruns only this light check,
+# never ci.yml's tests. Make `risk-gate` a required check of the main ruleset.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, auto_merge_enabled, auto_merge_disabled]
+
+concurrency:
+  group: risk-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  risk-gate:
+    runs-on: ubuntu-latest
+    steps:
+      # The scripts come from the base branch, never from the PR, so a PR can't
+      # loosen the gate that judges it.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+      - name: Check the PR's risk tier
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ' ') }}
+          AUTO_MERGE: ${{ github.event.pull_request.auto_merge != null }}
+        run: |
+          if [ ! -x scripts/risk-gate.sh ]; then
+            echo "The base branch has no risk gate yet; nothing to check."
+            exit 0
+          fi
+          CHANGED=$(gh pr diff "$PR" --repo "$GITHUB_REPOSITORY" --name-only)
+          export CHANGED
+          scripts/risk-gate.sh

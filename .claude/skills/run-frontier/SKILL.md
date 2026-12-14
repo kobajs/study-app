@@ -1,0 +1,41 @@
+---
+name: run-frontier
+description: Orchestrate a spec's tickets in parallel - find the frontier (open ready-for-agent sub-issues with no open blocker and nobody on them), start one Claude Code session per ticket in its own worktree running /ship-ticket, up to 3 at a time, and report what is running, merged, and waiting on the user. Re-run it to advance. Use when the user types /run-frontier <spec issue number>.
+disable-model-invocation: true
+argument-hint: <spec issue number>
+---
+
+# Run the frontier
+
+Advance spec issue `#$ARGUMENTS` (the parent that `/to-tickets` hung its tickets under). Typing `/run-frontier` is the user's go-ahead to start one session per frontier ticket below the cap, each running `/ship-ticket`, which may push, open PRs and enable auto-merge for `risk:auto` PRs as that skill says. It is not a go-ahead to merge anything, edit tickets beyond claiming them, or work on tickets outside this spec.
+
+You orchestrate; you don't implement. Never edit code in this session.
+
+## 1. Read the state
+- The spec: `gh issue view $ARGUMENTS`.
+- Its tickets: `gh api --paginate repos/{owner}/{repo}/issues/$ARGUMENTS/sub_issues --jq '.[] | {number, title, state, assignees: [.assignees[].login], labels: [.labels[].name], open_blockers: .issue_dependencies_summary.blocked_by}'`.
+- Each open ticket's PR, if any: `gh pr list --state all --search "Closes #<n> in:body" --json number,state,url,labels,autoMergeRequest`.
+
+Sort every ticket into one bucket:
+- **done**: closed (its PR merged with `Closes #n`).
+- **waiting on the user**: an open PR that won't merge on its own (no auto-merge, or not `risk:auto`), or a PR whose checks failed.
+- **running**: assigned, with no PR yet or an auto-merging PR still in CI.
+- **frontier**: open, `ready-for-agent`, no assignee, 0 open blockers, no open PR.
+- **blocked**: open blockers. Name which ticket(s) gate it, and whether those are waiting on the user.
+- **needs a person**: open but not `ready-for-agent` (`needs-info`, `ready-for-human`, …).
+
+## 2. Start the frontier, up to the cap
+- At most **3** tickets running at once: start `3 − running` frontier tickets, in issue-number order.
+- For each: claim it first (`gh issue edit <n> --add-assignee @me`), then start a new session:
+  - In the Claude desktop app: its start-session tool, as a session the user asked for, with fresh context, in its own worktree, titled `#<n> <ticket title>`, and with exactly `/ship-ticket <n>` as its prompt. The command must be the whole first message: `/ship-ticket` is user-invoked only, so it runs only as a session's opening message.
+  - Without such a tool, don't start anything: list the commands for the user to run instead, one per ticket, e.g. in separate terminals.
+- If the app refuses a start (it does on turns that an event, not the user, started), offer each ticket as a session for the user to start, and unclaim the ones that didn't start (`--remove-assignee @me`).
+
+## 3. Report
+A short table: ticket, bucket, PR link and risk tier where there is one. Then:
+- What needs the user, most blocking first: PRs to review and merge (a `risk:human` or `risk:claude` PR holds every ticket it blocks), tickets that need info, and sessions that stopped with a question.
+- If nothing is running, nothing is on the frontier, and tickets remain: say what holds them.
+- If every ticket is done: say the spec is complete, and suggest closing the spec issue. Don't close it yourself.
+
+## Re-running
+`/run-frontier` is safe to re-run at any time: claimed tickets aren't started twice, and finished ones become done. Re-run it after merging a PR or answering a ticket's question, or when the started sessions report back. When a session you started ends its turn, re-read the state (step 1) and start what is newly unblocked if this turn allows it; otherwise just report.

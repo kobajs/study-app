@@ -57,12 +57,6 @@ if [ "$fails" -ge "$MAX_FAILS" ]; then
   exit 0
 fi
 
-# Parallel worktrees share host port 5433: if a Postgres already listens there, reuse it
-# (tests create throwaway databases) instead of failing to start a second container.
-# CI=1 only makes the Makefile skip `make db`.
-db_port=$(sed -n 's#^DATABASE_URL=.*@[^:/]*:\([0-9]*\)/.*#\1#p' .env 2>/dev/null | head -n1)
-if nc -z localhost "${db_port:-5433}" 2>/dev/null; then export CI=1; fi
-
 if command -v mise >/dev/null 2>&1; then run=(mise exec -- make check)
 elif [ -x "$HOME/.local/bin/mise" ]; then run=("$HOME/.local/bin/mise" exec -- make check)
 else run=(make check); fi
