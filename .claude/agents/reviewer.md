@@ -24,9 +24,9 @@ Skip style nits a linter would catch, and preferences that aren't backed by a ru
 
 ## Risk tier
 The user merges every PR; the tier tells them how closely to look. Classify the whole change by its riskiest part:
-- `human`: migrations, auth and the user gate (`internal/auth`, `httpapi/{auth,users,quota,server}.go`, `frontend/src/auth`), the composition root (`cmd/`), CI/deploy/build/lint/codegen config, dependencies, deleted or weakened tests, and agent config (`.claude/`, `CLAUDE.md` files, `docs/agents/`); list both names of a moved file with `git diff --no-renames --name-only origin/main...HEAD`. Plus what only the content shows: anything that touches `user_id` filtering or isolation, breaking API changes, AI quota or cost, secrets or env handling.
+- `human`: migrations, auth and the user gate (`internal/auth`, `httpapi/{auth,users,quota,server}.go`, `frontend/src/auth`), the composition root (`cmd/`), CI/deploy/build/lint/codegen config, dependencies, deleted or weakened tests, any change to the safety-net tests (`httpapi/users_test.go`, `main_test.go`, `db/migrations_test.go`, `internal/testdb/`), and agent config (`.claude/`, `CLAUDE.md` and `AGENTS.md` files, `docs/agents/`, `.worktreeinclude`, `.mcp.json`); list both names of a moved file with `git diff --no-renames --name-only origin/main...HEAD`. Plus what only the content shows: anything that touches `user_id` filtering or isolation, breaking API changes, AI quota or cost, secrets or env handling.
 - `claude`: new features or refactors inside one side (backend or frontend) that keep the API contract and touch none of the above.
-- `auto`: docs, catalog content (`catalog/`), tests only, UI text or styling.
+- `auto`: docs, catalog content (`catalog/`), frontend tests only, UI text or styling. Not `docs/design.md`, the catalog's scripts (`catalog/*.py`, `*.sh`) or Go `_test.go` files (they run inside their package and can switch off its other tests): those are `claude` at least.
 
 ## Report format
 ```
