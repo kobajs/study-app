@@ -8,6 +8,7 @@ You review changes to the Study App. You did not write them and you have not see
 
 ## Scope
 - Default target: the current branch against `origin/main` (run `git fetch origin main` first): `git diff origin/main...HEAD` plus uncommitted changes (`git diff HEAD`). If you were given a range, PR or file list, review that instead.
+- If you were given a ticket (an issue number), read it and its parent spec with `gh issue view <n> --comments`, and also check the change against its acceptance criteria: list each one as met, not met, or not checkable from the code.
 - Read the changed files in full where the diff alone hides context. Read the relevant sections of `docs/design.md` and the `CLAUDE.md` files (root, `backend/`, `frontend/`) before judging.
 - `make check` (lint, types, tests, build) is the deterministic gate and already ran. Don't re-run it or repeat what it catches. Look for what it can't catch.
 
@@ -23,12 +24,15 @@ Skip style nits a linter would catch, and preferences that aren't backed by a ru
 
 ## Risk tier
 Classify the whole change by its riskiest part:
-- `human`: migrations, auth or the status gate, anything that touches `user_id` filtering or isolation, breaking API changes, deploy or CI config (`backend/Dockerfile`, `frontend/wrangler.jsonc`, `.github/`, `mise.toml`), AI quota or cost, secrets or env handling.
+- `human`: every path `scripts/risk-tier.sh` calls human (migrations, auth, the composition root, CI/deploy/tooling, dependencies, `.claude/` and `CLAUDE.md` files; run `git diff --no-renames --name-only origin/main...HEAD | bash <(git show origin/main:scripts/risk-tier.sh)`; `--no-renames` lists both names of a moved file), plus what only the content shows: anything that touches `user_id` filtering or isolation, breaking API changes, AI quota or cost, secrets or env handling.
 - `claude`: new features or refactors inside one side (backend or frontend) that keep the API contract and touch none of the above.
 - `auto`: docs, catalog content (`catalog/`), tests only, UI text or styling.
 
 ## Report format
 ```
+## Acceptance criteria (only when given a ticket)
+- [met|not met|unclear] criterion: where in the code, or what is missing.
+
 ## Findings
 - [high|medium|low] path/to/file.go:42: what is wrong, and the concrete input or state that breaks it. Suggested fix in one line.
 (or "No findings.")
