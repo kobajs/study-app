@@ -105,11 +105,18 @@ Sign-in is Google only, through Neon Auth (Managed Better Auth) and `@neon/auth`
 
 Every user has their own catalog and progress; nothing is shared. New users wait in `pending` until the admin activates them from the app's Users screen (`PATCH /api/v1/admin/users/{id}`).
 
-**The first admin** (once per database, e.g. production, or a local one with sign-in on): sign in once, so the app shows "Waiting for access", then promote yourself in the Neon console's SQL editor (or `psql`) and reload:
+**The first admin** (once per database, e.g. production, or a local one with sign-in on): sign in once, so the app shows "Waiting for access", then promote yourself and reload. [`scripts/promote-admin.sh`](scripts/promote-admin.sh) runs the update below (with the host's `psql`, or the one in the Postgres image):
+
+```bash
+make promote-admin email=<your Google address>                            # local database, from .env
+DATABASE_URL='<neon url>' scripts/promote-admin.sh <your Google address>  # production
+```
 
 ```sql
-UPDATE users SET role = 'admin', status = 'active' WHERE email = '<your Google address>';
-``` With `AUTH_DISABLED=true` the API acts as the fixed user `local` (active admin), which also owns every row that existed before multi-user (migration `0004`).
+UPDATE users SET role = 'admin', status = 'active' WHERE lower(email) = lower('<your Google address>');
+```
+
+The Neon console's SQL editor works too, with the same update. With `AUTH_DISABLED=true` the API acts as the fixed user `local` (active admin), which also owns every row that existed before multi-user (migration `0004`).
 
 **After the first deploy:** sign in and promote yourself as above, then move `local`'s rows to the admin's id (shown by `GET /api/v1/me`) in one transaction. The foreign keys cascade the change to every child table, and the moved track (the oldest) becomes the admin's first track, where new areas go:
 
