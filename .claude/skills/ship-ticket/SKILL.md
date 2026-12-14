@@ -1,0 +1,45 @@
+---
+name: ship-ticket
+description: Take one GitHub issue (a ticket made by /to-tickets) from ready-for-agent to an open, reviewed pull request - branch, implement test-first, pass make check, run the reviewer agent, open the PR with its risk tier. Use when the user types /ship-ticket <issue number>.
+disable-model-invocation: true
+argument-hint: <issue number>
+---
+
+# Ship a ticket
+
+Turn issue `#$ARGUMENTS` into an open pull request that is green and reviewed. Typing `/ship-ticket` is the user's go-ahead to push the branch and open the PR for this one ticket. It is never a go-ahead to merge, to touch other tickets, or to change the issue beyond what step 6 says.
+
+## 1. Read the ticket and check it is on the frontier
+- `gh issue view $ARGUMENTS --comments`. State its title. If it links a parent spec issue, read that too (body and comments).
+- Its blockers must all be closed: `gh api repos/{owner}/{repo}/issues/$ARGUMENTS/dependencies/blocked_by --jq '.[] | "\(.number) \(.state)"'`, plus any "Blocked by" list in the body.
+- It must carry the `ready-for-agent` label.
+- If a blocker is open, the label is missing, or the ticket is too vague to test, stop and say what is missing. Don't guess the intent of a ticket.
+
+## 2. Branch
+- Never work on `main`. Fetch `main` first.
+- If this session is already in its own worktree, branch there. Otherwise create `ticket/$ARGUMENTS-<short-slug>` from the fresh `main`.
+- If the working tree has uncommitted changes that aren't yours, stop and ask.
+
+## 3. Implement
+- Call the Skill tool with `mattpocock-skills:implement`, passing the issue number. It works test-first (`tdd`) and runs its own review of standards and spec.
+- Follow the repo's rules while doing it: root, `backend/` and `frontend/` `CLAUDE.md`, and `docs/design.md` for the area. A ticket is a vertical slice: spec → `make gen` → backend → frontend → tests, all in this one branch.
+- If the ticket turns out to need a design decision that it and its spec don't settle, stop and ask. Don't settle it yourself.
+
+## 4. Gate
+- `make check` must pass. The Stop hook enforces this at the end of each turn, but run it yourself before step 5 too.
+- Commit on the branch, following the root `CLAUDE.md` (English, with the attribution lines).
+
+## 5. Review
+- Run the `reviewer` subagent on `main...HEAD`.
+- Fix every high and medium finding that holds up when you check it in the code. For a finding you decide not to fix, note why for the PR description.
+- Re-run `make check` and commit the fixes.
+
+## 6. Open the PR
+- `git push -u origin HEAD`, then `gh pr create --base main` with:
+  - Title: the ticket's title.
+  - Body: what the slice does from the user's point of view, `Closes #$ARGUMENTS`, the reviewer's risk tier with its one-line reason, findings you decided not to fix and why, and how it was verified.
+- Label the PR with the tier: `gh pr edit --add-label risk:<auto|claude|human>`.
+- Don't merge, approve or enable auto-merge. The tier tells the user whether it needs them.
+
+## 7. Report
+In a few lines: the PR link, the risk tier, anything you stopped on or left undone, and which tickets this one unblocks (open issues whose blockers are now all in PRs).

@@ -59,7 +59,15 @@ Tests: Go unit tests in the same package, Go integration tests over HTTP against
 A Stop hook (`.claude/hooks/check-on-stop.sh`) runs `make check` when a turn ends with uncommitted code changes, and sends the failure back so the work continues until it is green. It skips trees that already passed, changes to Markdown or `.claude/` only, and gives up after 3 failed attempts on the same session.
 
 ## Review before a PR
-Before proposing a push or PR, run the `reviewer` subagent (`.claude/agents/reviewer.md`) on the branch's diff and fix what it reports. Its report ends with a risk tier (`auto`, `claude`, `human`) for the change; put the tier and the reason in the PR description.
+Before proposing a push or PR, run the `reviewer` subagent (`.claude/agents/reviewer.md`) on the branch's diff and fix what it reports. Its report ends with a risk tier (`auto`, `claude`, `human`) for the change; put the tier and the reason in the PR description, and label the PR `risk:<tier>`.
+
+## Feature pipeline
+New work goes from idea to PR in this order. The first four are skills from the `mattpocock-skills` plugin.
+1. `/grill-with-docs`: interview the user until the feature is clear. Durable decisions go into `docs/design.md`, not a separate ADR folder.
+2. `prototype`, only when a screen flow or state model needs checking: a throwaway prototype, deleted afterwards.
+3. `/to-spec`: the spec becomes a GitHub issue.
+4. `/to-tickets`: the spec becomes vertical-slice issues (schema → API → UI → tests in each), with native "blocked by" links and the `ready-for-agent` label.
+5. `/ship-ticket <issue>` (`.claude/skills/ship-ticket`): one unblocked ticket → branch, implementation, `make check`, `reviewer`, PR labelled with its risk tier.
 
 CI (`.github/workflows/`) runs the same targets, with Go/Node from `mise.toml`.
 
