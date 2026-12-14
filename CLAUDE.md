@@ -56,25 +56,14 @@ After every change (or batch of related changes), run **`make check`** (~20s). I
 
 Tests: Go unit tests in the same package, Go integration tests over HTTP against a throwaway database, Vitest for pure frontend logic. Details in `backend/CLAUDE.md` and `frontend/CLAUDE.md`.
 
-A Stop hook (`.claude/hooks/check-on-stop.sh`) runs `make check` when a turn ends with code that hasn't passed yet, either uncommitted or committed on a branch ahead of `main`, and sends the failure back so the work continues until it is green. It skips trees that already passed, `main` itself, and changes to Markdown or `.claude/` only. It gives up after 3 failed attempts on the same code. It can't tell your uncommitted work from Claude's: a red check on your own WIP will also hold the turn, so commit or stash WIP before handing the checkout to Claude.
+A Stop hook (`.claude/hooks/check-on-stop.sh`) runs `make check` when a turn ends with code that hasn't passed yet (uncommitted, or committed on a branch ahead of `main`) and sends failures back, up to 3 attempts on the same code. It skips trees that already passed and Markdown/`.claude/`-only changes. It can't tell the user's uncommitted work from Claude's, so a red check on their WIP holds the turn too. CI (`.github/workflows/`) runs the same targets.
 
-## Review before a PR
-Before proposing a push or PR, run the `reviewer` subagent (`.claude/agents/reviewer.md`) on the branch's diff and fix what it reports. Its report ends with a risk tier (`auto`, `claude`, `human`) for the change; put the tier and the reason in the PR description, and label the PR `risk:<tier>`. The tier tells the user how closely to review; they merge every PR.
+All worktrees share one local Postgres: tests use throwaway databases, but `make migrate` and dev data are shared.
 
-## Feature pipeline
-New work goes from idea to PR in this order. The first four are skills from the `mattpocock-skills` plugin.
-1. `/grill-with-docs`: interview the user until the feature is clear. Durable decisions go into `docs/design.md`, not a separate ADR folder.
-2. `prototype`, only when a screen flow or state model needs checking: a throwaway prototype, deleted afterwards.
-3. `/to-spec`: the spec becomes a GitHub issue.
-4. `/to-tickets`: the spec becomes vertical-slice issues (schema → API → UI → tests in each), with native "blocked by" links and the `ready-for-agent` label.
-5. `/ship-ticket <issue>` (`.claude/skills/ship-ticket`): one unblocked ticket → branch, implementation (following Matt's installed `implement`), `make check`, `reviewer`, PR labelled with its risk tier, left for the user to merge.
-6. `/run-frontier <spec issue>` (`.claude/skills/run-frontier`): runs a spec's unblocked tickets, one session per ticket in its own worktree running `/ship-ticket`, one at a time for now (slices tend to conflict on the API spec and generated code). Re-run it to advance.
-
-Worktrees get the `.env` files through `.worktreeinclude`; run `npm ci` in `frontend/` in a fresh one. All worktrees share one local Postgres (`make db` reuses the one already on the port): tests use throwaway databases, but `make migrate` and dev data are shared.
-
-CI (`.github/workflows/`) runs the same targets, with Go/Node from `mise.toml`.
-
-PRs: `ci.yml`'s `ci-ok` job is the one required check (it always runs; skipped path-filtered jobs count as passed), and the `main` ruleset has no bypass. The ruleset also requests a Copilot review; if one is posted, address it like any other review. Never merge a PR or enable auto-merge yourself: the user merges every PR. Fix what CI or the review reports and push again.
+## From idea to PR
+The pipeline (`/grill-with-docs` → `/to-spec` → `/to-tickets`, `/triage` for bugs, `/ship-ticket`, `/run-frontier`), worktrees, PR rules, and how auto-merge is earned: `docs/agents/workflow.md`. Read it before starting a ticket or a PR.
+- Before proposing a push or PR, run the `reviewer` subagent (`.claude/agents/reviewer.md`) on the branch's diff and fix what it reports; put its risk tier and reason in the PR description and label the PR `risk:<tier>`.
+- Never merge a PR or enable auto-merge: the user merges every PR.
 
 ## Agent skills
 
@@ -84,7 +73,7 @@ Issues and specs live in this repo's GitHub Issues, with native sub-issues and "
 
 ### Triage labels
 
-The default five: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+The default five: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`; categories `bug` and `enhancement`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
