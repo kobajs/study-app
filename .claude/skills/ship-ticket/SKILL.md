@@ -16,8 +16,9 @@ Turn issue `#$ARGUMENTS` into an open pull request that is green and reviewed. T
 - If a blocker is open, the label is missing, or the ticket is too vague to test, stop and say what is missing. Don't guess the intent of a ticket.
 
 ## 2. Branch
-- Never work on `main`. Fetch `main` first.
-- If this session is already in its own worktree, branch there. Otherwise create `ticket/$ARGUMENTS-<short-slug>` from the fresh `main`.
+- Never work on `main`. Run `git fetch origin main` first and branch from `origin/main` (a fetch doesn't move local `main`).
+- If this session is already in its own worktree, branch there. Otherwise create `ticket/$ARGUMENTS-<short-slug>` from `origin/main`.
+- A fresh worktree has no `.env` (it's gitignored) and no `frontend/node_modules`: copy `.env` from the main checkout and run `npm ci` in `frontend/` before the first `make check`.
 - If the working tree has uncommitted changes that aren't yours, stop and ask.
 
 ## 3. Implement
@@ -26,11 +27,11 @@ Turn issue `#$ARGUMENTS` into an open pull request that is green and reviewed. T
 - If the ticket turns out to need a design decision that it and its spec don't settle, stop and ask. Don't settle it yourself.
 
 ## 4. Gate
-- `make check` must pass. The Stop hook enforces this at the end of each turn, but run it yourself before step 5 too.
+- `make check` must pass. The Stop hook also runs it when a turn ends with code on the branch that hasn't passed, committed or not, but run it yourself before step 5.
 - Commit on the branch, following the root `CLAUDE.md` (English, with the attribution lines).
 
 ## 5. Review
-- Run the `reviewer` subagent on `main...HEAD`.
+- Run the `reviewer` subagent on `origin/main...HEAD`.
 - Fix every high and medium finding that holds up when you check it in the code. For a finding you decide not to fix, note why for the PR description.
 - Re-run `make check` and commit the fixes.
 

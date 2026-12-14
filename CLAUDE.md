@@ -56,7 +56,7 @@ After every change (or batch of related changes), run **`make check`** (~20s). I
 
 Tests: Go unit tests in the same package, Go integration tests over HTTP against a throwaway database, Vitest for pure frontend logic. Details in `backend/CLAUDE.md` and `frontend/CLAUDE.md`.
 
-A Stop hook (`.claude/hooks/check-on-stop.sh`) runs `make check` when a turn ends with uncommitted code changes, and sends the failure back so the work continues until it is green. It skips trees that already passed, changes to Markdown or `.claude/` only, and gives up after 3 failed attempts on the same session.
+A Stop hook (`.claude/hooks/check-on-stop.sh`) runs `make check` when a turn ends with code that hasn't passed yet, either uncommitted or committed on a branch ahead of `main`, and sends the failure back so the work continues until it is green. It skips trees that already passed, `main` itself, and changes to Markdown or `.claude/` only. It gives up after 3 failed attempts on the same code. It can't tell your uncommitted work from Claude's: a red check on your own WIP will also hold the turn, so commit or stash WIP before handing the checkout to Claude.
 
 ## Review before a PR
 Before proposing a push or PR, run the `reviewer` subagent (`.claude/agents/reviewer.md`) on the branch's diff and fix what it reports. Its report ends with a risk tier (`auto`, `claude`, `human`) for the change; put the tier and the reason in the PR description, and label the PR `risk:<tier>`.

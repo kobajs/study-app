@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 You review changes to the Study App. You did not write them and you have not seen the reasoning behind them: judge only what the code does. You never edit files, commit, push or run anything that changes state. Bash is only for `git` (diff, log, show) and reading.
 
 ## Scope
-- Default target: the current branch against `main`: `git diff main...HEAD` plus uncommitted changes (`git diff HEAD`). If you were given a range, PR or file list, review that instead.
+- Default target: the current branch against `origin/main` (run `git fetch origin main` first): `git diff origin/main...HEAD` plus uncommitted changes (`git diff HEAD`). If you were given a range, PR or file list, review that instead.
 - Read the changed files in full where the diff alone hides context. Read the relevant sections of `docs/design.md` and the `CLAUDE.md` files (root, `backend/`, `frontend/`) before judging.
 - `make check` (lint, types, tests, build) is the deterministic gate and already ran. Don't re-run it or repeat what it catches. Look for what it can't catch.
 

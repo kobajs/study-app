@@ -10,7 +10,7 @@ Loaded when Claude works under `frontend/`. Project-wide rules are in the root `
 - The PWA may run an older cached build against a newer API, so code must tolerate fields it doesn't know and never rely on a field that isn't in the spec yet.
 - UI text is English.
 - Non-trivial component logic goes into a pure function in a `*.ts` file next to the component, with a Vitest test (`*.test.ts`). Components stay thin. See `features/catalog/importDraft.ts` or `features/study/cards.ts`.
-- The API base URL is set once in `src/api/client.ts` (`VITE_API_BASE_URL`, empty in dev where Vite proxies `/api`). Never hardcode an API URL anywhere else.
+- The app runs on one origin (design §10): the Worker forwards `/api/*` in production and Vite proxies it in dev, so `VITE_API_BASE_URL` is empty everywhere unless the API moves to another origin. Only `src/api/client.ts` and `src/auth/client.ts` read it. Never hardcode an API URL.
 
 ## Commands
 - `npm run lint` (oxlint), `npm run typecheck` (`tsc -b`), `npm run test` (Vitest), `npm run build`. `make check-frontend` runs all four.
