@@ -17,7 +17,7 @@ func (s *Server) GetStudySummary(ctx context.Context, _ GetStudySummaryRequestOb
 		return nil, err
 	}
 	now := s.now()
-	review, err := s.q.ReviewQueueSize(ctx, now)
+	review, err := s.q.ReviewQueueSize(ctx, store.ReviewQueueSizeParams{UserID: uid(ctx), Now: now})
 	if err != nil {
 		return nil, err
 	}
@@ -32,7 +32,7 @@ func (s *Server) GetStudySummary(ctx context.Context, _ GetStudySummaryRequestOb
 		ReviewQueueLimit: cfg.ReviewQueueLimit,
 	}
 	if review == 0 {
-		next, err := s.q.NextReviewAt(ctx, now)
+		next, err := s.q.NextReviewAt(ctx, store.NextReviewAtParams{UserID: uid(ctx), Now: now})
 		switch {
 		case err == nil:
 			out.NextReviewAt = nullableOf(&next)
@@ -76,7 +76,7 @@ func (s *Server) PickConcept(ctx context.Context, req PickConceptRequestObject) 
 	if err != nil {
 		return nil, err
 	}
-	rows, err := s.q.ListConceptResources(ctx, picked.ConceptID)
+	rows, err := s.q.ListConceptResources(ctx, store.ListConceptResourcesParams{UserID: uid(ctx), ConceptID: picked.ConceptID})
 	if err != nil {
 		return nil, err
 	}
@@ -109,7 +109,7 @@ func (s *Server) StartLesson(ctx context.Context, req StartLessonRequestObject) 
 	if err != nil {
 		return nil, err
 	}
-	cr, err := s.q.GetConceptResource(ctx, store.GetConceptResourceParams{ConceptID: conceptID, ResourceID: resourceID})
+	cr, err := s.q.GetConceptResource(ctx, store.GetConceptResourceParams{UserID: uid(ctx), ConceptID: conceptID, ResourceID: resourceID})
 	if err != nil {
 		return nil, notFoundIfNoRows(err, "concept resource")
 	}
@@ -133,7 +133,7 @@ func (s *Server) StartLesson(ctx context.Context, req StartLessonRequestObject) 
 
 // reviewGate reports whether new lessons are blocked by the review queue.
 func (s *Server) reviewGate(ctx context.Context, cfg settings.Settings) (size int, blocked bool, err error) {
-	n, err := s.q.ReviewQueueSize(ctx, s.now())
+	n, err := s.q.ReviewQueueSize(ctx, store.ReviewQueueSizeParams{UserID: uid(ctx), Now: s.now()})
 	if err != nil {
 		return 0, false, err
 	}

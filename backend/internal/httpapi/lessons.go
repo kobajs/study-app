@@ -24,7 +24,7 @@ func (s *Server) PickLesson(ctx context.Context, req PickLessonRequestObject) (P
 	if err != nil {
 		return nil, err
 	}
-	queue, err := s.q.ReviewQueueSize(ctx, s.now())
+	queue, err := s.q.ReviewQueueSize(ctx, store.ReviewQueueSizeParams{UserID: uid(ctx), Now: s.now()})
 	if err != nil {
 		return nil, err
 	}
@@ -75,20 +75,21 @@ func (s *Server) PickLesson(ctx context.Context, req PickLessonRequestObject) (P
 // resource in progress.
 func (s *Server) startLesson(ctx context.Context, conceptID, resourceID int64, category string, minutes *int) (Lesson, error) {
 	var session store.StudySession
+	user := uid(ctx)
 	err := s.tx(ctx, func(q *store.Queries) error {
-		concept, err := q.GetConcept(ctx, conceptID)
+		concept, err := q.GetConcept(ctx, store.GetConceptParams{UserID: user, ID: conceptID})
 		if err != nil {
 			return notFoundIfNoRows(err, "concept")
 		}
 		session, err = q.CreateLessonSession(ctx, store.CreateLessonSessionParams{
-			Category: &category, Minutes: int32Ptr(minutes),
+			UserID: user, Category: &category, Minutes: int32Ptr(minutes),
 			ConceptID: &conceptID, ResourceID: &resourceID, AreaID: &concept.AreaID,
 		})
 		if err != nil {
 			return err
 		}
 		return q.SetResourceProgress(ctx, store.SetResourceProgressParams{
-			ConceptID: conceptID, ResourceID: resourceID, Progress: string(ProgressInProgress),
+			UserID: user, ConceptID: conceptID, ResourceID: resourceID, Progress: string(ProgressInProgress),
 		})
 	})
 	if err != nil {
@@ -99,7 +100,7 @@ func (s *Server) startLesson(ctx context.Context, conceptID, resourceID int64, c
 	if err != nil {
 		return Lesson{}, err
 	}
-	cr, err := s.q.GetConceptResource(ctx, store.GetConceptResourceParams{ConceptID: conceptID, ResourceID: resourceID})
+	cr, err := s.q.GetConceptResource(ctx, store.GetConceptResourceParams{UserID: user, ConceptID: conceptID, ResourceID: resourceID})
 	if err != nil {
 		return Lesson{}, err
 	}
@@ -112,11 +113,11 @@ func (s *Server) startLesson(ctx context.Context, conceptID, resourceID int64, c
 // studyCandidates loads every primary, unfinished resource of available and
 // learned concepts, with its unlock value.
 func (s *Server) studyCandidates(ctx context.Context) ([]lesson.Candidate, error) {
-	rows, err := s.q.StudyCandidates(ctx)
+	rows, err := s.q.StudyCandidates(ctx, uid(ctx))
 	if err != nil {
 		return nil, err
 	}
-	counts, err := s.q.DescendantCounts(ctx)
+	counts, err := s.q.DescendantCounts(ctx, uid(ctx))
 	if err != nil {
 		return nil, err
 	}
@@ -148,7 +149,9 @@ func (s *Server) studyCandidates(ctx context.Context) ([]lesson.Candidate, error
 // recentAreas returns the areas of the latest completed lessons, as many as
 // there are recent-area penalties.
 func (s *Server) recentAreas(ctx context.Context, cfg settings.Settings) ([]int64, error) {
-	return s.q.RecentLessonAreas(ctx, int32(len(cfg.RecentAreaPenalties))) //nolint:gosec // a short settings list
+	return s.q.RecentLessonAreas(ctx, store.RecentLessonAreasParams{
+		UserID: uid(ctx), Lim: int32(len(cfg.RecentAreaPenalties)), //nolint:gosec // a short settings list
+	})
 }
 
 func pickParams(cfg settings.Settings) lesson.Params {
@@ -167,8 +170,9 @@ func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestOb
 	}
 	var questions []store.Question
 	var followUp bool
+	user := uid(ctx)
 	err = s.tx(ctx, func(q *store.Queries) error {
-		session, err := q.GetSession(ctx, req.Id)
+		session, err := q.GetSession(ctx, store.GetSessionParams{UserID: user, ID: req.Id})
 		if err != nil {
 			return notFoundIfNoRows(err, "lesson")
 		}
@@ -178,34 +182,34 @@ func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestOb
 		if session.ConceptID == nil || session.ResourceID == nil {
 			return conflict("the lesson's concept or resource was deleted")
 		}
-		if _, err := q.CompleteSession(ctx, req.Id); errors.Is(err, pgx.ErrNoRows) {
+		if _, err := q.CompleteSession(ctx, store.CompleteSessionParams{UserID: user, ID: req.Id}); errors.Is(err, pgx.ErrNoRows) {
 			return conflict("lesson %d is already completed", req.Id)
 		} else if err != nil {
 			return err
 		}
 		conceptID := *session.ConceptID
 		if err := q.SetResourceProgress(ctx, store.SetResourceProgressParams{
-			ConceptID: conceptID, ResourceID: *session.ResourceID, Progress: string(ProgressDone),
+			UserID: user, ConceptID: conceptID, ResourceID: *session.ResourceID, Progress: string(ProgressDone),
 		}); err != nil {
 			return err
 		}
 		// A follow-up lesson (e.g. a practice after the video) on a concept
 		// already in FSRS neither reschedules it nor asks quick questions:
 		// the review queue already tests it.
-		if _, err := q.GetMastery(ctx, conceptID); err == nil {
+		if _, err := q.GetMastery(ctx, store.GetMasteryParams{UserID: user, ConceptID: conceptID}); err == nil {
 			followUp = true
 			return nil
 		} else if !errors.Is(err, pgx.ErrNoRows) {
 			return err
 		}
-		questions, err = q.PostLessonQuestions(ctx, store.PostLessonQuestionsParams{ConceptID: conceptID, Limit: postLessonQuestions})
+		questions, err = q.PostLessonQuestions(ctx, store.PostLessonQuestionsParams{UserID: user, ConceptID: conceptID, Lim: postLessonQuestions})
 		if err != nil {
 			return err
 		}
 		// The lesson alone moves the concept to learning, so it is scheduled
 		// even if the quiz is skipped (its resource is done, so it would
 		// never be picked again). The first quiz answer, if any, re-rates it.
-		return s.startLearning(ctx, q, cfg, conceptID)
+		return s.startLearning(ctx, q, cfg, user, conceptID)
 	})
 	if err != nil {
 		return nil, err
@@ -225,8 +229,9 @@ func (s *Server) CompleteLesson(ctx context.Context, req CompleteLessonRequestOb
 // mark the pick put on its resource, unless another open lesson on the same
 // resource means it was already in progress before.
 func (s *Server) SkipLesson(ctx context.Context, req SkipLessonRequestObject) (SkipLessonResponseObject, error) {
+	user := uid(ctx)
 	err := s.tx(ctx, func(q *store.Queries) error {
-		session, err := q.LockSession(ctx, req.Id)
+		session, err := q.LockSession(ctx, store.LockSessionParams{UserID: user, ID: req.Id})
 		if err != nil {
 			return notFoundIfNoRows(err, "lesson")
 		}
@@ -236,13 +241,13 @@ func (s *Server) SkipLesson(ctx context.Context, req SkipLessonRequestObject) (S
 		if session.CompletedAt != nil {
 			return conflict("lesson %d is already completed", req.Id)
 		}
-		if err := q.DeleteSession(ctx, req.Id); err != nil {
+		if err := q.DeleteSession(ctx, store.DeleteSessionParams{UserID: user, ID: req.Id}); err != nil {
 			return err
 		}
 		if session.ConceptID == nil || session.ResourceID == nil {
 			return nil
 		}
-		cr, err := q.GetConceptResource(ctx, store.GetConceptResourceParams{ConceptID: *session.ConceptID, ResourceID: *session.ResourceID})
+		cr, err := q.GetConceptResource(ctx, store.GetConceptResourceParams{UserID: user, ConceptID: *session.ConceptID, ResourceID: *session.ResourceID})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil // the link was removed meanwhile
 		} else if err != nil {
@@ -252,13 +257,13 @@ func (s *Server) SkipLesson(ctx context.Context, req SkipLessonRequestObject) (S
 			return nil
 		}
 		stillOpen, err := q.OtherOpenLessons(ctx, store.OtherOpenLessonsParams{
-			ID: req.Id, ConceptID: *session.ConceptID, ResourceID: *session.ResourceID,
+			UserID: user, ID: req.Id, ConceptID: *session.ConceptID, ResourceID: *session.ResourceID,
 		})
 		if err != nil || stillOpen {
 			return err
 		}
 		return q.SetResourceProgress(ctx, store.SetResourceProgressParams{
-			ConceptID: *session.ConceptID, ResourceID: *session.ResourceID, Progress: string(ProgressNotStarted),
+			UserID: user, ConceptID: *session.ConceptID, ResourceID: *session.ResourceID, Progress: string(ProgressNotStarted),
 		})
 	})
 	if err != nil {
@@ -268,8 +273,8 @@ func (s *Server) SkipLesson(ctx context.Context, req SkipLessonRequestObject) (S
 }
 
 // startLearning puts a concept into FSRS (stage learning) unless it already is.
-func (s *Server) startLearning(ctx context.Context, q *store.Queries, cfg settings.Settings, conceptID int64) error {
-	if _, err := q.GetMastery(ctx, conceptID); err == nil {
+func (s *Server) startLearning(ctx context.Context, q *store.Queries, cfg settings.Settings, user string, conceptID int64) error {
+	if _, err := q.GetMastery(ctx, store.GetMasteryParams{UserID: user, ConceptID: conceptID}); err == nil {
 		return nil
 	} else if !errors.Is(err, pgx.ErrNoRows) {
 		return err
@@ -279,6 +284,7 @@ func (s *Server) startLearning(ctx context.Context, q *store.Queries, cfg settin
 	if err != nil {
 		return err
 	}
+	p.UserID = user
 	_, err = q.UpsertMastery(ctx, p)
 	return err
 }

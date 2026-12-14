@@ -9,7 +9,7 @@ import (
 	"github.com/kobajs/study-app/backend/internal/store"
 )
 
-// Settings mirrors the rows seeded by migration 0001. Every key is required,
+// Settings mirrors the rows seeded by the migrations. Every key is required,
 // so a typo or a missing row fails loudly instead of silently using zero.
 type Settings struct {
 	WeightArea            float64
@@ -26,6 +26,7 @@ type Settings struct {
 	FirmStabilityDays     float64
 	MasteredStabilityDays float64
 	FSRSRequestRetention  float64
+	AIDailyCallsPerUser   int
 }
 
 func Load(ctx context.Context, q *store.Queries) (Settings, error) {
@@ -56,6 +57,7 @@ func Load(ctx context.Context, q *store.Queries) (Settings, error) {
 		{"firm_stability_days", &s.FirmStabilityDays},
 		{"mastered_stability_days", &s.MasteredStabilityDays},
 		{"fsrs_request_retention", &s.FSRSRequestRetention},
+		{"ai_daily_calls_per_user", &s.AIDailyCallsPerUser},
 	}
 	for _, f := range fields {
 		v, ok := raw[f.key]

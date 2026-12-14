@@ -13,11 +13,12 @@ import (
 const conceptAnsweredInSession = `-- name: ConceptAnsweredInSession :one
 SELECT EXISTS (
     SELECT 1 FROM attempts a JOIN questions q ON q.id = a.question_id
-    WHERE a.session_id = $1 AND q.concept_id = $2
+    WHERE a.user_id = $1 AND a.session_id = $2 AND q.concept_id = $3
 ) AS answered
 `
 
 type ConceptAnsweredInSessionParams struct {
+	UserID    string
 	SessionID *int64
 	ConceptID int64
 }
@@ -25,19 +26,20 @@ type ConceptAnsweredInSessionParams struct {
 // ConceptAnsweredInSession: whether the session already has an attempt for
 // any question of this concept (one answer per concept per session).
 func (q *Queries) ConceptAnsweredInSession(ctx context.Context, arg ConceptAnsweredInSessionParams) (bool, error) {
-	row := q.db.QueryRow(ctx, conceptAnsweredInSession, arg.SessionID, arg.ConceptID)
+	row := q.db.QueryRow(ctx, conceptAnsweredInSession, arg.UserID, arg.SessionID, arg.ConceptID)
 	var answered bool
 	err := row.Scan(&answered)
 	return answered, err
 }
 
 const createAttempt = `-- name: CreateAttempt :one
-INSERT INTO attempts (question_id, session_id, context, answer, score, fsrs_rating)
-VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING id, question_id, session_id, context, answer, score, fsrs_rating, created_at
+INSERT INTO attempts (user_id, question_id, session_id, context, answer, score, fsrs_rating)
+VALUES ($1, $2, $3, $4, $5, $6, $7)
+RETURNING id, question_id, session_id, context, answer, score, fsrs_rating, created_at, user_id
 `
 
 type CreateAttemptParams struct {
+	UserID     string
 	QuestionID int64
 	SessionID  *int64
 	Context    string
@@ -48,6 +50,7 @@ type CreateAttemptParams struct {
 
 func (q *Queries) CreateAttempt(ctx context.Context, arg CreateAttemptParams) (Attempt, error) {
 	row := q.db.QueryRow(ctx, createAttempt,
+		arg.UserID,
 		arg.QuestionID,
 		arg.SessionID,
 		arg.Context,
@@ -65,16 +68,22 @@ func (q *Queries) CreateAttempt(ctx context.Context, arg CreateAttemptParams) (A
 		&i.Score,
 		&i.FsrsRating,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const getMastery = `-- name: GetMastery :one
-SELECT concept_id, stage, fsrs_state, stability, difficulty, scheduled_days, reps, lapses, due, last_review, updated_at, remaining_steps FROM concept_mastery WHERE concept_id = $1
+SELECT concept_id, stage, fsrs_state, stability, difficulty, scheduled_days, reps, lapses, due, last_review, updated_at, remaining_steps, user_id FROM concept_mastery WHERE user_id = $1 AND concept_id = $2
 `
 
-func (q *Queries) GetMastery(ctx context.Context, conceptID int64) (ConceptMastery, error) {
-	row := q.db.QueryRow(ctx, getMastery, conceptID)
+type GetMasteryParams struct {
+	UserID    string
+	ConceptID int64
+}
+
+func (q *Queries) GetMastery(ctx context.Context, arg GetMasteryParams) (ConceptMastery, error) {
+	row := q.db.QueryRow(ctx, getMastery, arg.UserID, arg.ConceptID)
 	var i ConceptMastery
 	err := row.Scan(
 		&i.ConceptID,
@@ -89,25 +98,31 @@ func (q *Queries) GetMastery(ctx context.Context, conceptID int64) (ConceptMaste
 		&i.LastReview,
 		&i.UpdatedAt,
 		&i.RemainingSteps,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const upsertMastery = `-- name: UpsertMastery :one
 INSERT INTO concept_mastery (
-    concept_id, stage, fsrs_state, stability, difficulty, scheduled_days,
+    user_id, concept_id, stage, fsrs_state, stability, difficulty, scheduled_days,
     reps, lapses, remaining_steps, due, last_review, updated_at
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, now())
+) VALUES (
+    $1, $2, $3, $4, $5, $6, $7,
+    $8, $9, $10, $11, $12, now()
+)
 ON CONFLICT (concept_id) DO UPDATE SET
     stage = EXCLUDED.stage, fsrs_state = EXCLUDED.fsrs_state,
     stability = EXCLUDED.stability, difficulty = EXCLUDED.difficulty,
     scheduled_days = EXCLUDED.scheduled_days, reps = EXCLUDED.reps,
     lapses = EXCLUDED.lapses, remaining_steps = EXCLUDED.remaining_steps,
     due = EXCLUDED.due, last_review = EXCLUDED.last_review, updated_at = now()
-RETURNING concept_id, stage, fsrs_state, stability, difficulty, scheduled_days, reps, lapses, due, last_review, updated_at, remaining_steps
+WHERE concept_mastery.user_id = EXCLUDED.user_id
+RETURNING concept_id, stage, fsrs_state, stability, difficulty, scheduled_days, reps, lapses, due, last_review, updated_at, remaining_steps, user_id
 `
 
 type UpsertMasteryParams struct {
+	UserID         string
 	ConceptID      int64
 	Stage          string
 	FsrsState      int16
@@ -123,6 +138,7 @@ type UpsertMasteryParams struct {
 
 func (q *Queries) UpsertMastery(ctx context.Context, arg UpsertMasteryParams) (ConceptMastery, error) {
 	row := q.db.QueryRow(ctx, upsertMastery,
+		arg.UserID,
 		arg.ConceptID,
 		arg.Stage,
 		arg.FsrsState,
@@ -149,6 +165,7 @@ func (q *Queries) UpsertMastery(ctx context.Context, arg UpsertMasteryParams) (C
 		&i.LastReview,
 		&i.UpdatedAt,
 		&i.RemainingSteps,
+		&i.UserID,
 	)
 	return i, err
 }

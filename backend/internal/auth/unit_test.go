@@ -26,7 +26,7 @@ func newVerifier(t *testing.T) (*Verifier, ed25519.PrivateKey) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	v, err := NewWithKeyfunc(func(*jwt.Token) (any, error) { return pub, nil }, baseURL, owner)
+	v, err := NewWithKeyfunc(func(*jwt.Token) (any, error) { return pub, nil }, baseURL)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -83,29 +83,21 @@ func TestVerify(t *testing.T) {
 		"no email":        sign(t, key, valid("")),
 	}
 	for name, header := range unauthenticated {
-		if err := v.Verify(header); !errors.Is(err, ErrUnauthenticated) {
+		if _, err := v.Verify(header); !errors.Is(err, ErrUnauthenticated) {
 			t.Errorf("%s: got %v, want ErrUnauthenticated", name, err)
 		}
 	}
 
 	unverified := valid(owner)
 	unverified.EmailVerified = false
-	forbidden := map[string]string{
-		"other address":      sign(t, key, valid("someone@gmail.com")),
-		"unverified address": sign(t, key, unverified),
-	}
-	for name, header := range forbidden {
-		var fe *ForbiddenError
-		if err := v.Verify(header); !errors.As(err, &fe) {
-			t.Errorf("%s: got %v, want ForbiddenError", name, err)
-		}
+	var fe *ForbiddenError
+	if _, err := v.Verify(sign(t, key, unverified)); !errors.As(err, &fe) {
+		t.Errorf("unverified address: got %v, want ForbiddenError", err)
 	}
 
-	if err := v.Verify(sign(t, key, valid(owner))); err != nil {
-		t.Errorf("owner: %v", err)
-	}
-	if err := v.Verify(sign(t, key, valid("Owner@Gmail.com"))); err != nil {
-		t.Errorf("owner with different case: %v", err)
+	u, err := v.Verify(sign(t, key, valid("someone@gmail.com")))
+	if err != nil || u != (User{ID: "user-1", Email: "someone@gmail.com"}) {
+		t.Errorf("any verified address: got %+v, %v", u, err)
 	}
 }
 
@@ -116,17 +108,14 @@ func TestVerifyHS256Rejected(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := v.Verify("Bearer " + s); !errors.Is(err, ErrUnauthenticated) {
+	if _, err := v.Verify("Bearer " + s); !errors.Is(err, ErrUnauthenticated) {
 		t.Errorf("got %v, want ErrUnauthenticated", err)
 	}
 }
 
 func TestNewWithKeyfuncValidates(t *testing.T) {
-	if _, err := NewWithKeyfunc(nil, "/neondb/auth", owner); err == nil {
+	if _, err := NewWithKeyfunc(nil, "/neondb/auth"); err == nil {
 		t.Error("want error for a relative base URL")
-	}
-	if _, err := NewWithKeyfunc(nil, baseURL, " "); err == nil {
-		t.Error("want error for an empty allowed email")
 	}
 }
 

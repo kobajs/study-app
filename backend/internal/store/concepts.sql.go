@@ -11,17 +11,25 @@ import (
 )
 
 const createConcept = `-- name: CreateConcept :one
-INSERT INTO concepts (area_id, name, description) VALUES ($1, $2, $3) RETURNING id, area_id, name, description, provisional, created_at
+INSERT INTO concepts (user_id, area_id, name, description)
+VALUES ($1, $2, $3, $4)
+RETURNING id, area_id, name, description, provisional, created_at, user_id
 `
 
 type CreateConceptParams struct {
+	UserID      string
 	AreaID      int64
 	Name        string
 	Description string
 }
 
 func (q *Queries) CreateConcept(ctx context.Context, arg CreateConceptParams) (Concept, error) {
-	row := q.db.QueryRow(ctx, createConcept, arg.AreaID, arg.Name, arg.Description)
+	row := q.db.QueryRow(ctx, createConcept,
+		arg.UserID,
+		arg.AreaID,
+		arg.Name,
+		arg.Description,
+	)
 	var i Concept
 	err := row.Scan(
 		&i.ID,
@@ -30,16 +38,22 @@ func (q *Queries) CreateConcept(ctx context.Context, arg CreateConceptParams) (C
 		&i.Description,
 		&i.Provisional,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const deleteConcept = `-- name: DeleteConcept :execrows
-DELETE FROM concepts WHERE id = $1
+DELETE FROM concepts WHERE user_id = $1 AND id = $2
 `
 
-func (q *Queries) DeleteConcept(ctx context.Context, id int64) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteConcept, id)
+type DeleteConceptParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) DeleteConcept(ctx context.Context, arg DeleteConceptParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteConcept, arg.UserID, arg.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -47,16 +61,17 @@ func (q *Queries) DeleteConcept(ctx context.Context, id int64) (int64, error) {
 }
 
 const deleteEdge = `-- name: DeleteEdge :execrows
-DELETE FROM concept_edges WHERE concept_id = $1 AND prereq_id = $2
+DELETE FROM concept_edges WHERE user_id = $1 AND concept_id = $2 AND prereq_id = $3
 `
 
 type DeleteEdgeParams struct {
+	UserID    string
 	ConceptID int64
 	PrereqID  int64
 }
 
 func (q *Queries) DeleteEdge(ctx context.Context, arg DeleteEdgeParams) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteEdge, arg.ConceptID, arg.PrereqID)
+	result, err := q.db.Exec(ctx, deleteEdge, arg.UserID, arg.ConceptID, arg.PrereqID)
 	if err != nil {
 		return 0, err
 	}
@@ -64,11 +79,16 @@ func (q *Queries) DeleteEdge(ctx context.Context, arg DeleteEdgeParams) (int64, 
 }
 
 const getConcept = `-- name: GetConcept :one
-SELECT c.id, c.area_id, c.name, c.description, c.provisional, c.created_at, s.stage, s.due
+SELECT c.id, c.area_id, c.name, c.description, c.provisional, c.created_at, c.user_id, s.stage, s.due
 FROM concepts c
 JOIN concept_status s ON s.concept_id = c.id
-WHERE c.id = $1
+WHERE c.user_id = $1 AND c.id = $2
 `
+
+type GetConceptParams struct {
+	UserID string
+	ID     int64
+}
 
 type GetConceptRow struct {
 	ID          int64
@@ -77,12 +97,13 @@ type GetConceptRow struct {
 	Description string
 	Provisional bool
 	CreatedAt   time.Time
+	UserID      string
 	Stage       string
 	Due         *time.Time
 }
 
-func (q *Queries) GetConcept(ctx context.Context, id int64) (GetConceptRow, error) {
-	row := q.db.QueryRow(ctx, getConcept, id)
+func (q *Queries) GetConcept(ctx context.Context, arg GetConceptParams) (GetConceptRow, error) {
+	row := q.db.QueryRow(ctx, getConcept, arg.UserID, arg.ID)
 	var i GetConceptRow
 	err := row.Scan(
 		&i.ID,
@@ -91,6 +112,7 @@ func (q *Queries) GetConcept(ctx context.Context, id int64) (GetConceptRow, erro
 		&i.Description,
 		&i.Provisional,
 		&i.CreatedAt,
+		&i.UserID,
 		&i.Stage,
 		&i.Due,
 	)
@@ -98,12 +120,18 @@ func (q *Queries) GetConcept(ctx context.Context, id int64) (GetConceptRow, erro
 }
 
 const listConcepts = `-- name: ListConcepts :many
-SELECT c.id, c.area_id, c.name, c.description, c.provisional, c.created_at, s.stage, s.due
+SELECT c.id, c.area_id, c.name, c.description, c.provisional, c.created_at, c.user_id, s.stage, s.due
 FROM concepts c
 JOIN concept_status s ON s.concept_id = c.id
-WHERE $1::bigint IS NULL OR c.area_id = $1
+WHERE c.user_id = $1
+  AND ($2::bigint IS NULL OR c.area_id = $2)
 ORDER BY c.area_id, c.name
 `
+
+type ListConceptsParams struct {
+	UserID string
+	AreaID *int64
+}
 
 type ListConceptsRow struct {
 	ID          int64
@@ -112,12 +140,13 @@ type ListConceptsRow struct {
 	Description string
 	Provisional bool
 	CreatedAt   time.Time
+	UserID      string
 	Stage       string
 	Due         *time.Time
 }
 
-func (q *Queries) ListConcepts(ctx context.Context, areaID *int64) ([]ListConceptsRow, error) {
-	rows, err := q.db.Query(ctx, listConcepts, areaID)
+func (q *Queries) ListConcepts(ctx context.Context, arg ListConceptsParams) ([]ListConceptsRow, error) {
+	rows, err := q.db.Query(ctx, listConcepts, arg.UserID, arg.AreaID)
 	if err != nil {
 		return nil, err
 	}
@@ -132,6 +161,7 @@ func (q *Queries) ListConcepts(ctx context.Context, areaID *int64) ([]ListConcep
 			&i.Description,
 			&i.Provisional,
 			&i.CreatedAt,
+			&i.UserID,
 			&i.Stage,
 			&i.Due,
 		); err != nil {
@@ -150,9 +180,14 @@ SELECT e.prereq_id, e.kind, c.name AS prereq_name, s.stage AS prereq_stage
 FROM concept_edges e
 JOIN concepts c ON c.id = e.prereq_id
 JOIN concept_status s ON s.concept_id = e.prereq_id
-WHERE e.concept_id = $1
+WHERE e.user_id = $1 AND e.concept_id = $2
 ORDER BY c.name
 `
+
+type ListPrerequisitesParams struct {
+	UserID    string
+	ConceptID int64
+}
 
 type ListPrerequisitesRow struct {
 	PrereqID    int64
@@ -161,8 +196,8 @@ type ListPrerequisitesRow struct {
 	PrereqStage string
 }
 
-func (q *Queries) ListPrerequisites(ctx context.Context, conceptID int64) ([]ListPrerequisitesRow, error) {
-	rows, err := q.db.Query(ctx, listPrerequisites, conceptID)
+func (q *Queries) ListPrerequisites(ctx context.Context, arg ListPrerequisitesParams) ([]ListPrerequisitesRow, error) {
+	rows, err := q.db.Query(ctx, listPrerequisites, arg.UserID, arg.ConceptID)
 	if err != nil {
 		return nil, err
 	}
@@ -188,26 +223,28 @@ func (q *Queries) ListPrerequisites(ctx context.Context, conceptID int64) ([]Lis
 
 const updateConcept = `-- name: UpdateConcept :one
 UPDATE concepts SET
-    area_id     = COALESCE($2, area_id),
-    name        = COALESCE($3, name),
-    description = COALESCE($4, description)
-WHERE id = $1
-RETURNING id, area_id, name, description, provisional, created_at
+    area_id     = COALESCE($1, area_id),
+    name        = COALESCE($2, name),
+    description = COALESCE($3, description)
+WHERE user_id = $4 AND id = $5
+RETURNING id, area_id, name, description, provisional, created_at, user_id
 `
 
 type UpdateConceptParams struct {
-	ID          int64
 	AreaID      *int64
 	Name        *string
 	Description *string
+	UserID      string
+	ID          int64
 }
 
 func (q *Queries) UpdateConcept(ctx context.Context, arg UpdateConceptParams) (Concept, error) {
 	row := q.db.QueryRow(ctx, updateConcept,
-		arg.ID,
 		arg.AreaID,
 		arg.Name,
 		arg.Description,
+		arg.UserID,
+		arg.ID,
 	)
 	var i Concept
 	err := row.Scan(
@@ -217,51 +254,62 @@ func (q *Queries) UpdateConcept(ctx context.Context, arg UpdateConceptParams) (C
 		&i.Description,
 		&i.Provisional,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const upsertEdge = `-- name: UpsertEdge :one
-INSERT INTO concept_edges (concept_id, prereq_id, kind) VALUES ($1, $2, $3)
+INSERT INTO concept_edges (user_id, concept_id, prereq_id, kind) VALUES ($1, $2, $3, $4)
 ON CONFLICT (concept_id, prereq_id) DO UPDATE SET kind = EXCLUDED.kind
-RETURNING concept_id, prereq_id, kind, created_at
+RETURNING concept_id, prereq_id, kind, created_at, user_id
 `
 
 type UpsertEdgeParams struct {
+	UserID    string
 	ConceptID int64
 	PrereqID  int64
 	Kind      string
 }
 
 func (q *Queries) UpsertEdge(ctx context.Context, arg UpsertEdgeParams) (ConceptEdge, error) {
-	row := q.db.QueryRow(ctx, upsertEdge, arg.ConceptID, arg.PrereqID, arg.Kind)
+	row := q.db.QueryRow(ctx, upsertEdge,
+		arg.UserID,
+		arg.ConceptID,
+		arg.PrereqID,
+		arg.Kind,
+	)
 	var i ConceptEdge
 	err := row.Scan(
 		&i.ConceptID,
 		&i.PrereqID,
 		&i.Kind,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const wouldCreateCycle = `-- name: WouldCreateCycle :one
 WITH RECURSIVE deps(id) AS (
-    SELECT e.prereq_id FROM concept_edges e WHERE e.concept_id = $2::bigint
+    SELECT e.prereq_id FROM concept_edges e
+    WHERE e.user_id = $2 AND e.concept_id = $3::bigint
     UNION
     SELECT e.prereq_id FROM concept_edges e JOIN deps d ON e.concept_id = d.id
+    WHERE e.user_id = $2
 )
 SELECT EXISTS (SELECT 1 FROM deps WHERE id = $1::bigint) AS cycle
 `
 
 type WouldCreateCycleParams struct {
 	ConceptID int64
+	UserID    string
 	PrereqID  int64
 }
 
 // WouldCreateCycle: true if prereq_id already (transitively) depends on concept_id.
 func (q *Queries) WouldCreateCycle(ctx context.Context, arg WouldCreateCycleParams) (bool, error) {
-	row := q.db.QueryRow(ctx, wouldCreateCycle, arg.ConceptID, arg.PrereqID)
+	row := q.db.QueryRow(ctx, wouldCreateCycle, arg.ConceptID, arg.UserID, arg.PrereqID)
 	var cycle bool
 	err := row.Scan(&cycle)
 	return cycle, err

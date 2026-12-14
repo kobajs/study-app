@@ -1,6 +1,6 @@
 # Study App — context for Claude Code
 
-Study app with several users, each with their own private catalog (single-user today; multi-user is designed in `docs/design.md` §12 and comes before the first deploy). The user opens it in their free time and the app decides **what** to study and **where**, drawing from a curated pool of material. The focus is studying in general; interview prep is a by-product.
+Study app with several users, each with their own private catalog (`docs/design.md` §12): every query filters by the caller's `user_id`, and `TestIsolation` walks every route in the spec as a second user, so a new route needs a row there. The user opens it in their free time and the app decides **what** to study and **where**, drawing from a curated pool of material. The focus is studying in general; interview prep is a by-product.
 
 The full design and its decisions are in `docs/design.md`. Read it before implementing any feature.
 
@@ -20,7 +20,7 @@ api/openapi.yaml
 backend/{cmd/api, internal/{httpapi,lesson,mastery,settings,ai,store,testdb}, db/{migrations,queries}, sqlc.yaml, Dockerfile}
 frontend/src/{api, features/{lesson,review,catalog}}
 docker-compose.yml   Makefile   scripts/   .github/workflows/ci.yml
-catalog/{build.py, questions.py, interview-prep.json}   # study catalog for POST /catalog/import; edit build.py (concepts) or questions.py (review questions), then `python3 catalog/build.py`
+catalog/{build.py, questions.py, interview-prep.json}   # study catalog for POST /catalog/import; edit build.py (concepts) or questions.py (review questions), then `python3 catalog/build.py`, which also writes the starter catalog (backend/internal/starter/starter.json, without hub.la links)
 ```
 
 ## Conventions

@@ -83,7 +83,7 @@ Set in `.env` (see [`.env.example`](.env.example)):
 | `OLLAMA_URL`, `OLLAMA_MODEL` | Local Ollama server and an already-pulled model |
 | `NEON_AUTH_BASE_URL` | Neon Auth URL of the branch. When set, every route but `/health` needs a Neon Auth JWT, and `/api/auth/*` proxies to it |
 | `NEON_AUTH_JWKS_URL` | Optional; defaults to `NEON_AUTH_BASE_URL` + `/.well-known/jwks.json` |
-| `AUTH_EMAIL` | The one Google address allowed to use the API (required with `NEON_AUTH_BASE_URL`). Other accounts get `403` |
+| `AUTH_EMAIL` | The admin's Google address (required with `NEON_AUTH_BASE_URL`). It becomes an active admin on its first sign-in; anyone else signs in as `pending` and gets `403` (except `GET /me`) until the admin activates them |
 | `AUTH_DISABLED` | `true` runs the API without auth. The Makefile defaults it to `true` for local runs; without it and without `NEON_AUTH_BASE_URL` the API refuses to start |
 
 The frontend reads, at build time, `VITE_API_BASE_URL` when the API is on another origin and `VITE_AUTH_ENABLED=true` to require sign-in (leave it empty when the API runs with `AUTH_DISABLED=true`). See [`frontend/.env.example`](frontend/.env.example).
@@ -100,7 +100,23 @@ cd neon && npm ci && neon config plan
 
 ### Neon Auth
 
-Sign-in is Google only, through Neon Auth (Managed Better Auth) and `@neon/auth`; email and password is turned off on the branch (`neon neon-auth config email-password update --enabled=false`). The browser never calls Neon's domain: the API proxies `/api/auth/*` to `NEON_AUTH_BASE_URL`, so the session cookies are first-party to the API's site and survive in browsers that block third-party cookies (Safari), as long as the app and API share a site (one origin, or `app.` and `api.` of one domain; `*.workers.dev` and `*.fly.dev` are different sites, which is why the production Worker forwards `/api/*` to the API, see [design §10](docs/design.md#10-infra-and-deploy)). The proxy keeps the browser's `Origin` for Neon's trusted-domain check, drops Neon's CORS headers and strips any cookie `Domain`. The browser sends the JWT it gets as `Authorization: Bearer` to the API, which verifies it against the branch's JWKS (EdDSA; `iss` and `aud` are the origin of the Auth URL) and requires a Google-verified `email` equal to `AUTH_EMAIL`. The branch uses Neon's shared Google credentials, which are for development (the consent screen shows Neon's branding); for production, create a Google OAuth client and add it with `neon neon-auth oauth-provider update`. Localhost origins are trusted by default; add the production frontend origin with `neon neon-auth domain add https://<frontend-origin>`. `CORS_ORIGINS` is only needed when the app and the API are on different origins (e.g. `app.` and `api.` of a domain); requests then carry credentials. With the Worker forwarding `/api/*` there is one origin and it stays empty.
+Sign-in is Google only, through Neon Auth (Managed Better Auth) and `@neon/auth`; email and password is turned off on the branch (`neon neon-auth config email-password update --enabled=false`). The browser never calls Neon's domain: the API proxies `/api/auth/*` to `NEON_AUTH_BASE_URL`, so the session cookies are first-party to the API's site and survive in browsers that block third-party cookies (Safari), as long as the app and API share a site (one origin, or `app.` and `api.` of one domain; `*.workers.dev` and `*.fly.dev` are different sites, which is why the production Worker forwards `/api/*` to the API, see [design §10](docs/design.md#10-infra-and-deploy)). The proxy keeps the browser's `Origin` for Neon's trusted-domain check, drops Neon's CORS headers and strips any cookie `Domain`. The browser sends the JWT it gets as `Authorization: Bearer` to the API, which verifies it against the branch's JWKS (EdDSA; `iss` and `aud` are the origin of the Auth URL) and requires a Google-verified `email`. The token's `sub` is the user's id in the API's `users` table, created on their first request ([design §12](docs/design.md#12-users-auth-and-ownership)). The branch uses Neon's shared Google credentials, which are for development (the consent screen shows Neon's branding); for production, create a Google OAuth client and add it with `neon neon-auth oauth-provider update`. Localhost origins are trusted by default; add the production frontend origin with `neon neon-auth domain add https://<frontend-origin>`. `CORS_ORIGINS` is only needed when the app and the API are on different origins (e.g. `app.` and `api.` of a domain); requests then carry credentials. With the Worker forwarding `/api/*` there is one origin and it stays empty.
+
+### Users
+
+Every user has their own catalog and progress; nothing is shared. New users wait in `pending` until the admin activates them from the app's Users screen (`PATCH /api/v1/admin/users/{id}`). With `AUTH_DISABLED=true` the API acts as the fixed user `local` (active admin), which also owns every row that existed before multi-user (migration `0004`).
+
+**After the first deploy:** sign in once as the admin, then move `local`'s rows to the admin's id (shown by `GET /api/v1/me`) in one transaction. The foreign keys cascade the change to every child table, and the moved track (the oldest) becomes the admin's first track, where new areas go:
+
+```sql
+BEGIN;
+SET CONSTRAINTS ALL DEFERRED;
+UPDATE tracks SET user_id = '<admin id>' WHERE user_id = 'local';
+UPDATE resources SET user_id = '<admin id>' WHERE user_id = 'local';
+UPDATE study_sessions SET user_id = '<admin id>' WHERE user_id = 'local';
+UPDATE concept_mastery SET user_id = '<admin id>' WHERE user_id = 'local';
+COMMIT;
+```
 
 ## Development
 

@@ -1000,6 +1000,15 @@ def mark_primary(items):
             seen.add(r["kind"])
 
 
+# The starter catalog (POST /catalog/starter) goes to other users, who have no
+# hub.la account: it leaves those links out, so the next resource of the same
+# kind becomes primary instead.
+def is_hub(r):
+    return (r.get("url") or "").startswith(HUB)
+
+
+starter = [dict(item, resources=[dict(r) for r in item["resources"] if not is_hub(r)]) for item in concepts]
+mark_primary(starter)
 mark_primary(concepts)
 for item in concepts:
     keys = [r.get("url") or (r["title"].lower(), r["kind"]) for r in item["resources"]]
@@ -1044,3 +1053,9 @@ for item in concepts:
 out = pathlib.Path(__file__).with_name("interview-prep.json")
 out.write_text(json.dumps({"areas": AREAS, "concepts": concepts}, indent=2, ensure_ascii=False) + "\n")
 print(f"{len(concepts)} concepts, {sum(len(x['questions']) for x in concepts)} questions in {len(AREAS)} areas -> {out}")
+
+for s_item, item in zip(starter, concepts, strict=True):
+    s_item["questions"] = item["questions"]
+starter_out = pathlib.Path(__file__).parent.parent / "backend/internal/starter/starter.json"
+starter_out.write_text(json.dumps({"areas": AREAS, "concepts": starter}, indent=2, ensure_ascii=False) + "\n")
+print(f"starter catalog without hub.la links -> {starter_out}")

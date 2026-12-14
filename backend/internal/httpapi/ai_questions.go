@@ -27,16 +27,16 @@ func (s *Server) GenerateConceptQuestions(ctx context.Context, req GenerateConce
 		}
 	}
 
-	concept, err := s.q.GetConcept(ctx, req.Id)
+	concept, err := s.q.GetConcept(ctx, store.GetConceptParams{UserID: uid(ctx), ID: req.Id})
 	if err != nil {
 		return nil, notFoundIfNoRows(err, "concept")
 	}
-	area, err := s.q.GetArea(ctx, concept.AreaID)
+	area, err := s.q.GetArea(ctx, store.GetAreaParams{UserID: uid(ctx), ID: concept.AreaID})
 	if err != nil {
 		return nil, err
 	}
 	// Every existing question, rejected ones included, so they are not suggested again.
-	existing, err := s.q.ListQuestions(ctx, store.ListQuestionsParams{ConceptID: &concept.ID})
+	existing, err := s.q.ListQuestions(ctx, store.ListQuestionsParams{UserID: uid(ctx), ConceptID: &concept.ID})
 	if err != nil {
 		return nil, err
 	}
@@ -47,6 +47,9 @@ func (s *Server) GenerateConceptQuestions(ctx context.Context, req GenerateConce
 
 	if s.ai == nil {
 		return nil, badGateway("AI is not configured on this server")
+	}
+	if err := s.takeAICall(ctx); err != nil {
+		return nil, err
 	}
 	info := ai.ConceptInfo{Area: area.Name, Name: concept.Name, Description: concept.Description, Stage: concept.Stage}
 	generated, err := s.ai.GenerateQuestions(ctx, ai.Request{Concept: info, Count: count, Level: level, Existing: prompts})
@@ -85,7 +88,7 @@ func (s *Server) GenerateConceptQuestions(ctx context.Context, req GenerateConce
 				explanation = &e
 			}
 			row, err := q.CreateQuestion(ctx, store.CreateQuestionParams{
-				ConceptID: concept.ID, Level: g.Level, Format: g.Format, Prompt: strings.TrimSpace(g.Prompt),
+				UserID: uid(ctx), ConceptID: concept.ID, Level: g.Level, Format: g.Format, Prompt: strings.TrimSpace(g.Prompt),
 				Options: opts, CorrectOptions: int32s(g.CorrectOptions), Explanation: explanation,
 				Origin: string(OriginAi), Status: string(QuestionStatusSuggested),
 			})

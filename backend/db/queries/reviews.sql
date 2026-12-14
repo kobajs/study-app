@@ -2,9 +2,9 @@
 -- (its start or its last answer) after active_since, to resume it.
 -- name: OpenReviewSession :one
 SELECT s.* FROM study_sessions s
-WHERE s.mode = 'review' AND s.completed_at IS NULL
+WHERE s.user_id = @user_id AND s.mode = 'review' AND s.completed_at IS NULL
   AND GREATEST(s.started_at, (SELECT max(a.created_at) FROM attempts a WHERE a.session_id = s.id))
-      > sqlc.arg(active_since)::timestamptz
+      > @active_since::timestamptz
 ORDER BY s.started_at DESC
 LIMIT 1;
 
@@ -17,12 +17,12 @@ LIMIT 1;
 SELECT DISTINCT ON (q.concept_id) q.*
 FROM concept_mastery m
 JOIN questions q ON q.concept_id = m.concept_id
-WHERE m.stage <> 'done' AND m.due <= sqlc.arg(now)::timestamptz
+WHERE m.user_id = @user_id AND m.stage <> 'done' AND m.due <= @now::timestamptz
   AND q.status = 'active' AND q.format IN ('single', 'multi')
   AND NOT EXISTS (
     SELECT 1 FROM attempts a JOIN questions aq ON aq.id = a.question_id
-    WHERE a.session_id = sqlc.arg(session_id)::bigint AND aq.concept_id = m.concept_id
+    WHERE a.session_id = @session_id::bigint AND aq.concept_id = m.concept_id
   )
 ORDER BY q.concept_id,
          (q.level = CASE m.stage WHEN 'learning' THEN 'recall' WHEN 'firm' THEN 'tradeoff' ELSE 'scenario' END) DESC,
-         md5(sqlc.arg(session_id)::bigint::text || ':' || q.id::text);
+         md5(@session_id::bigint::text || ':' || q.id::text);

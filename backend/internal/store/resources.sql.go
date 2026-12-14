@@ -10,10 +10,11 @@ import (
 )
 
 const createResource = `-- name: CreateResource :one
-INSERT INTO resources (title, url, kind, minutes) VALUES ($1, $2, $3, $4) RETURNING id, title, url, kind, minutes, created_at
+INSERT INTO resources (user_id, title, url, kind, minutes) VALUES ($1, $2, $3, $4, $5) RETURNING id, title, url, kind, minutes, created_at, user_id
 `
 
 type CreateResourceParams struct {
+	UserID  string
 	Title   string
 	Url     *string
 	Kind    string
@@ -22,6 +23,7 @@ type CreateResourceParams struct {
 
 func (q *Queries) CreateResource(ctx context.Context, arg CreateResourceParams) (Resource, error) {
 	row := q.db.QueryRow(ctx, createResource,
+		arg.UserID,
 		arg.Title,
 		arg.Url,
 		arg.Kind,
@@ -35,21 +37,23 @@ func (q *Queries) CreateResource(ctx context.Context, arg CreateResourceParams) 
 		&i.Kind,
 		&i.Minutes,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const deleteConceptResource = `-- name: DeleteConceptResource :execrows
-DELETE FROM concept_resources WHERE concept_id = $1 AND resource_id = $2
+DELETE FROM concept_resources WHERE user_id = $1 AND concept_id = $2 AND resource_id = $3
 `
 
 type DeleteConceptResourceParams struct {
+	UserID     string
 	ConceptID  int64
 	ResourceID int64
 }
 
 func (q *Queries) DeleteConceptResource(ctx context.Context, arg DeleteConceptResourceParams) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteConceptResource, arg.ConceptID, arg.ResourceID)
+	result, err := q.db.Exec(ctx, deleteConceptResource, arg.UserID, arg.ConceptID, arg.ResourceID)
 	if err != nil {
 		return 0, err
 	}
@@ -57,11 +61,16 @@ func (q *Queries) DeleteConceptResource(ctx context.Context, arg DeleteConceptRe
 }
 
 const deleteResource = `-- name: DeleteResource :execrows
-DELETE FROM resources WHERE id = $1
+DELETE FROM resources WHERE user_id = $1 AND id = $2
 `
 
-func (q *Queries) DeleteResource(ctx context.Context, id int64) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteResource, id)
+type DeleteResourceParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) DeleteResource(ctx context.Context, arg DeleteResourceParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteResource, arg.UserID, arg.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -69,11 +78,16 @@ func (q *Queries) DeleteResource(ctx context.Context, id int64) (int64, error) {
 }
 
 const getResource = `-- name: GetResource :one
-SELECT id, title, url, kind, minutes, created_at FROM resources WHERE id = $1
+SELECT id, title, url, kind, minutes, created_at, user_id FROM resources WHERE user_id = $1 AND id = $2
 `
 
-func (q *Queries) GetResource(ctx context.Context, id int64) (Resource, error) {
-	row := q.db.QueryRow(ctx, getResource, id)
+type GetResourceParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) GetResource(ctx context.Context, arg GetResourceParams) (Resource, error) {
+	row := q.db.QueryRow(ctx, getResource, arg.UserID, arg.ID)
 	var i Resource
 	err := row.Scan(
 		&i.ID,
@@ -82,18 +96,24 @@ func (q *Queries) GetResource(ctx context.Context, id int64) (Resource, error) {
 		&i.Kind,
 		&i.Minutes,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const listConceptResources = `-- name: ListConceptResources :many
 SELECT cr.concept_id, cr.segment, cr.minutes AS segment_minutes, cr.is_primary, cr.progress,
-       r.id, r.title, r.url, r.kind, r.minutes, r.created_at
+       r.id, r.title, r.url, r.kind, r.minutes, r.created_at, r.user_id
 FROM concept_resources cr
 JOIN resources r ON r.id = cr.resource_id
-WHERE cr.concept_id = $1
+WHERE cr.user_id = $1 AND cr.concept_id = $2
 ORDER BY cr.is_primary DESC, r.title
 `
+
+type ListConceptResourcesParams struct {
+	UserID    string
+	ConceptID int64
+}
 
 type ListConceptResourcesRow struct {
 	ConceptID      int64
@@ -104,8 +124,8 @@ type ListConceptResourcesRow struct {
 	Resource       Resource
 }
 
-func (q *Queries) ListConceptResources(ctx context.Context, conceptID int64) ([]ListConceptResourcesRow, error) {
-	rows, err := q.db.Query(ctx, listConceptResources, conceptID)
+func (q *Queries) ListConceptResources(ctx context.Context, arg ListConceptResourcesParams) ([]ListConceptResourcesRow, error) {
+	rows, err := q.db.Query(ctx, listConceptResources, arg.UserID, arg.ConceptID)
 	if err != nil {
 		return nil, err
 	}
@@ -125,6 +145,7 @@ func (q *Queries) ListConceptResources(ctx context.Context, conceptID int64) ([]
 			&i.Resource.Kind,
 			&i.Resource.Minutes,
 			&i.Resource.CreatedAt,
+			&i.Resource.UserID,
 		); err != nil {
 			return nil, err
 		}
@@ -137,13 +158,18 @@ func (q *Queries) ListConceptResources(ctx context.Context, conceptID int64) ([]
 }
 
 const listResources = `-- name: ListResources :many
-SELECT id, title, url, kind, minutes, created_at FROM resources
-WHERE $1::text IS NULL OR kind = $1
+SELECT id, title, url, kind, minutes, created_at, user_id FROM resources
+WHERE user_id = $1 AND ($2::text IS NULL OR kind = $2)
 ORDER BY created_at DESC
 `
 
-func (q *Queries) ListResources(ctx context.Context, kind *string) ([]Resource, error) {
-	rows, err := q.db.Query(ctx, listResources, kind)
+type ListResourcesParams struct {
+	UserID string
+	Kind   *string
+}
+
+func (q *Queries) ListResources(ctx context.Context, arg ListResourcesParams) ([]Resource, error) {
+	rows, err := q.db.Query(ctx, listResources, arg.UserID, arg.Kind)
 	if err != nil {
 		return nil, err
 	}
@@ -158,6 +184,7 @@ func (q *Queries) ListResources(ctx context.Context, kind *string) ([]Resource, 
 			&i.Kind,
 			&i.Minutes,
 			&i.CreatedAt,
+			&i.UserID,
 		); err != nil {
 			return nil, err
 		}
@@ -171,34 +198,36 @@ func (q *Queries) ListResources(ctx context.Context, kind *string) ([]Resource, 
 
 const updateResource = `-- name: UpdateResource :one
 UPDATE resources SET
-    title   = COALESCE($2, title),
-    kind    = COALESCE($3, kind),
-    url     = CASE WHEN $4::bool THEN $5 ELSE url END,
-    minutes = CASE WHEN $6::bool THEN $7 ELSE minutes END
-WHERE id = $1
-RETURNING id, title, url, kind, minutes, created_at
+    title   = COALESCE($1, title),
+    kind    = COALESCE($2, kind),
+    url     = CASE WHEN $3::bool THEN $4 ELSE url END,
+    minutes = CASE WHEN $5::bool THEN $6 ELSE minutes END
+WHERE user_id = $7 AND id = $8
+RETURNING id, title, url, kind, minutes, created_at, user_id
 `
 
 type UpdateResourceParams struct {
-	ID         int64
 	Title      *string
 	Kind       *string
 	SetUrl     bool
 	Url        *string
 	SetMinutes bool
 	Minutes    *int32
+	UserID     string
+	ID         int64
 }
 
 // url/minutes: set_* tells "leave as is" apart from "clear (null)".
 func (q *Queries) UpdateResource(ctx context.Context, arg UpdateResourceParams) (Resource, error) {
 	row := q.db.QueryRow(ctx, updateResource,
-		arg.ID,
 		arg.Title,
 		arg.Kind,
 		arg.SetUrl,
 		arg.Url,
 		arg.SetMinutes,
 		arg.Minutes,
+		arg.UserID,
+		arg.ID,
 	)
 	var i Resource
 	err := row.Scan(
@@ -208,19 +237,21 @@ func (q *Queries) UpdateResource(ctx context.Context, arg UpdateResourceParams) 
 		&i.Kind,
 		&i.Minutes,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const upsertConceptResource = `-- name: UpsertConceptResource :one
-INSERT INTO concept_resources (concept_id, resource_id, segment, minutes, is_primary)
-VALUES ($1, $2, $3, $4, $5)
+INSERT INTO concept_resources (user_id, concept_id, resource_id, segment, minutes, is_primary)
+VALUES ($1, $2, $3, $4, $5, $6)
 ON CONFLICT (concept_id, resource_id) DO UPDATE SET
     segment = EXCLUDED.segment, minutes = EXCLUDED.minutes, is_primary = EXCLUDED.is_primary
-RETURNING concept_id, resource_id, segment, minutes, is_primary, progress, completed_at, created_at
+RETURNING concept_id, resource_id, segment, minutes, is_primary, progress, completed_at, created_at, user_id
 `
 
 type UpsertConceptResourceParams struct {
+	UserID     string
 	ConceptID  int64
 	ResourceID int64
 	Segment    *string
@@ -230,6 +261,7 @@ type UpsertConceptResourceParams struct {
 
 func (q *Queries) UpsertConceptResource(ctx context.Context, arg UpsertConceptResourceParams) (ConceptResource, error) {
 	row := q.db.QueryRow(ctx, upsertConceptResource,
+		arg.UserID,
 		arg.ConceptID,
 		arg.ResourceID,
 		arg.Segment,
@@ -246,6 +278,7 @@ func (q *Queries) UpsertConceptResource(ctx context.Context, arg UpsertConceptRe
 		&i.Progress,
 		&i.CompletedAt,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }

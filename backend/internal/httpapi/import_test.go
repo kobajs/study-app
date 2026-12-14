@@ -374,7 +374,7 @@ func TestImportQuestionUpdates(t *testing.T) {
 
 	// Once answered, the options cannot change.
 	if _, err := tdb.Pool.Exec(t.Context(),
-		`INSERT INTO attempts (question_id, context, answer, score, fsrs_rating) VALUES ($1, 'review', '{"selected":[0]}', 1, 3)`, q.Id); err != nil {
+		`INSERT INTO attempts (user_id, question_id, context, answer, score, fsrs_rating) VALUES ('local', $1, 'review', '{"selected":[0]}', 1, 3)`, q.Id); err != nil {
 		t.Fatal(err)
 	}
 	rep = importCatalog(t, false, file(`{"prompt": "Which?", "options": ["z", "y", "x"], "correct_options": [0, 2]}`))

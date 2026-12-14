@@ -2,7 +2,7 @@
 -- no active select question cannot be, so it does not block lessons either.
 -- name: ReviewQueueSize :one
 SELECT count(*) FROM concept_mastery m
-WHERE m.stage <> 'done' AND m.due <= sqlc.arg(now)::timestamptz
+WHERE m.user_id = @user_id AND m.stage <> 'done' AND m.due <= @now::timestamptz
   AND EXISTS (
     SELECT 1 FROM questions q
     WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')
@@ -21,13 +21,13 @@ JOIN resources r ON r.id = cr.resource_id
 JOIN concepts c ON c.id = cr.concept_id
 JOIN areas a ON a.id = c.area_id
 JOIN concept_status s ON s.concept_id = c.id
-WHERE s.stage NOT IN ('locked', 'done') AND cr.is_primary AND cr.progress <> 'done';
+WHERE cr.user_id = @user_id AND s.stage NOT IN ('locked', 'done') AND cr.is_primary AND cr.progress <> 'done';
 
 -- NextReviewAt: when the next reviewable concept (see ReviewQueueSize)
 -- becomes due; no rows when none is scheduled.
 -- name: NextReviewAt :one
 SELECT m.due FROM concept_mastery m
-WHERE m.stage <> 'done' AND m.due > sqlc.arg(now)::timestamptz
+WHERE m.user_id = @user_id AND m.stage <> 'done' AND m.due > @now::timestamptz
   AND EXISTS (
     SELECT 1 FROM questions q
     WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')
@@ -38,61 +38,62 @@ LIMIT 1;
 -- DescendantCounts: how many concepts transitively depend on each concept.
 -- name: DescendantCounts :many
 WITH RECURSIVE d(root, id) AS (
-    SELECT e.prereq_id, e.concept_id FROM concept_edges e
+    SELECT e.prereq_id, e.concept_id FROM concept_edges e WHERE e.user_id = @user_id
     UNION
     SELECT d.root, e.concept_id FROM d JOIN concept_edges e ON e.prereq_id = d.id
+    WHERE e.user_id = @user_id
 )
 SELECT root AS concept_id, count(DISTINCT id)::integer AS descendants FROM d GROUP BY root;
 
 -- RecentLessonAreas: areas of the most recently completed lessons, newest first.
 -- name: RecentLessonAreas :many
 SELECT area_id::bigint FROM study_sessions
-WHERE mode = 'lesson' AND completed_at IS NOT NULL AND area_id IS NOT NULL
+WHERE user_id = @user_id AND mode = 'lesson' AND completed_at IS NOT NULL AND area_id IS NOT NULL
 ORDER BY completed_at DESC
-LIMIT $1;
+LIMIT @lim;
 
 -- name: CreateLessonSession :one
-INSERT INTO study_sessions (mode, category, minutes, concept_id, resource_id, area_id)
-VALUES ('lesson', $1, $2, $3, $4, $5)
+INSERT INTO study_sessions (user_id, mode, category, minutes, concept_id, resource_id, area_id)
+VALUES (@user_id, 'lesson', @category, @minutes, @concept_id, @resource_id, @area_id)
 RETURNING *;
 
 -- name: CreateReviewSession :one
-INSERT INTO study_sessions (mode) VALUES ('review') RETURNING *;
+INSERT INTO study_sessions (user_id, mode) VALUES (@user_id, 'review') RETURNING *;
 
 -- name: GetSession :one
-SELECT * FROM study_sessions WHERE id = $1;
+SELECT * FROM study_sessions WHERE user_id = @user_id AND id = @id;
 
 -- name: CompleteSession :one
 UPDATE study_sessions SET completed_at = now()
-WHERE id = $1 AND completed_at IS NULL
+WHERE user_id = @user_id AND id = @id AND completed_at IS NULL
 RETURNING *;
 
 -- name: SetResourceProgress :exec
 UPDATE concept_resources SET
-    progress = $3,
-    completed_at = CASE WHEN $3 = 'done' THEN now() ELSE completed_at END
-WHERE concept_id = $1 AND resource_id = $2;
+    progress = @progress,
+    completed_at = CASE WHEN @progress = 'done' THEN now() ELSE completed_at END
+WHERE user_id = @user_id AND concept_id = @concept_id AND resource_id = @resource_id;
 
 -- name: GetConceptResource :one
 SELECT cr.concept_id, cr.segment, cr.minutes AS segment_minutes, cr.is_primary, cr.progress,
        sqlc.embed(r)
 FROM concept_resources cr
 JOIN resources r ON r.id = cr.resource_id
-WHERE cr.concept_id = $1 AND cr.resource_id = $2;
+WHERE cr.user_id = @user_id AND cr.concept_id = @concept_id AND cr.resource_id = @resource_id;
 
 -- PostLessonQuestions: up to n active questions, recall first, otherwise random.
 -- name: PostLessonQuestions :many
 SELECT * FROM questions
-WHERE concept_id = $1 AND status = 'active'
+WHERE user_id = @user_id AND concept_id = @concept_id AND status = 'active'
 ORDER BY (level = 'recall') DESC, random()
-LIMIT $2;
+LIMIT @lim;
 
 -- LockSession: GetSession with a row lock, held until the transaction ends.
 -- name: LockSession :one
-SELECT * FROM study_sessions WHERE id = $1 FOR UPDATE;
+SELECT * FROM study_sessions WHERE user_id = @user_id AND id = @id FOR UPDATE;
 
 -- name: DeleteSession :exec
-DELETE FROM study_sessions WHERE id = $1;
+DELETE FROM study_sessions WHERE user_id = @user_id AND id = @id;
 
 -- OtherOpenLessons: whether another unfinished lesson session (other than
 -- the given one) is on the same concept resource, i.e. it was in progress
@@ -100,6 +101,6 @@ DELETE FROM study_sessions WHERE id = $1;
 -- name: OtherOpenLessons :one
 SELECT EXISTS (
     SELECT 1 FROM study_sessions
-    WHERE mode = 'lesson' AND completed_at IS NULL AND id <> sqlc.arg(id)::bigint
-      AND concept_id = sqlc.arg(concept_id)::bigint AND resource_id = sqlc.arg(resource_id)::bigint
+    WHERE user_id = @user_id AND mode = 'lesson' AND completed_at IS NULL AND id <> @id::bigint
+      AND concept_id = @concept_id::bigint AND resource_id = @resource_id::bigint
 ) AS open;

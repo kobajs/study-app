@@ -11,12 +11,18 @@ import (
 
 const findAreaByName = `-- name: FindAreaByName :one
 
-SELECT id, track_id, name, weight, created_at FROM areas WHERE lower(name) = lower($1) ORDER BY id LIMIT 1
+SELECT id, track_id, name, weight, created_at, user_id FROM areas WHERE user_id = $1 AND lower(name) = lower($2) ORDER BY id LIMIT 1
 `
 
-// Lookups for the catalog import. Names match case-insensitively.
-func (q *Queries) FindAreaByName(ctx context.Context, name string) (Area, error) {
-	row := q.db.QueryRow(ctx, findAreaByName, name)
+type FindAreaByNameParams struct {
+	UserID string
+	Name   string
+}
+
+// Lookups for the catalog import, within the caller's catalog. Names match
+// case-insensitively.
+func (q *Queries) FindAreaByName(ctx context.Context, arg FindAreaByNameParams) (Area, error) {
+	row := q.db.QueryRow(ctx, findAreaByName, arg.UserID, arg.Name)
 	var i Area
 	err := row.Scan(
 		&i.ID,
@@ -24,21 +30,25 @@ func (q *Queries) FindAreaByName(ctx context.Context, name string) (Area, error)
 		&i.Name,
 		&i.Weight,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const findConceptByName = `-- name: FindConceptByName :one
-SELECT id, area_id, name, description, provisional, created_at FROM concepts WHERE area_id = $1 AND lower(name) = lower($2) ORDER BY id LIMIT 1
+SELECT id, area_id, name, description, provisional, created_at, user_id FROM concepts
+WHERE user_id = $1 AND area_id = $2 AND lower(name) = lower($3)
+ORDER BY id LIMIT 1
 `
 
 type FindConceptByNameParams struct {
+	UserID string
 	AreaID int64
 	Name   string
 }
 
 func (q *Queries) FindConceptByName(ctx context.Context, arg FindConceptByNameParams) (Concept, error) {
-	row := q.db.QueryRow(ctx, findConceptByName, arg.AreaID, arg.Name)
+	row := q.db.QueryRow(ctx, findConceptByName, arg.UserID, arg.AreaID, arg.Name)
 	var i Concept
 	err := row.Scan(
 		&i.ID,
@@ -47,21 +57,23 @@ func (q *Queries) FindConceptByName(ctx context.Context, arg FindConceptByNamePa
 		&i.Description,
 		&i.Provisional,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const findConceptResource = `-- name: FindConceptResource :one
-SELECT concept_id, resource_id, segment, minutes, is_primary, progress, completed_at, created_at FROM concept_resources WHERE concept_id = $1 AND resource_id = $2
+SELECT concept_id, resource_id, segment, minutes, is_primary, progress, completed_at, created_at, user_id FROM concept_resources WHERE user_id = $1 AND concept_id = $2 AND resource_id = $3
 `
 
 type FindConceptResourceParams struct {
+	UserID     string
 	ConceptID  int64
 	ResourceID int64
 }
 
 func (q *Queries) FindConceptResource(ctx context.Context, arg FindConceptResourceParams) (ConceptResource, error) {
-	row := q.db.QueryRow(ctx, findConceptResource, arg.ConceptID, arg.ResourceID)
+	row := q.db.QueryRow(ctx, findConceptResource, arg.UserID, arg.ConceptID, arg.ResourceID)
 	var i ConceptResource
 	err := row.Scan(
 		&i.ConceptID,
@@ -72,17 +84,23 @@ func (q *Queries) FindConceptResource(ctx context.Context, arg FindConceptResour
 		&i.Progress,
 		&i.CompletedAt,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const findConceptsByNameAnyArea = `-- name: FindConceptsByNameAnyArea :many
-SELECT id, area_id, name, description, provisional, created_at FROM concepts WHERE lower(name) = lower($1) ORDER BY id
+SELECT id, area_id, name, description, provisional, created_at, user_id FROM concepts WHERE user_id = $1 AND lower(name) = lower($2) ORDER BY id
 `
 
+type FindConceptsByNameAnyAreaParams struct {
+	UserID string
+	Name   string
+}
+
 // FindConceptsByNameAnyArea: for prerequisites named without an area.
-func (q *Queries) FindConceptsByNameAnyArea(ctx context.Context, name string) ([]Concept, error) {
-	rows, err := q.db.Query(ctx, findConceptsByNameAnyArea, name)
+func (q *Queries) FindConceptsByNameAnyArea(ctx context.Context, arg FindConceptsByNameAnyAreaParams) ([]Concept, error) {
+	rows, err := q.db.Query(ctx, findConceptsByNameAnyArea, arg.UserID, arg.Name)
 	if err != nil {
 		return nil, err
 	}
@@ -97,6 +115,7 @@ func (q *Queries) FindConceptsByNameAnyArea(ctx context.Context, name string) ([
 			&i.Description,
 			&i.Provisional,
 			&i.CreatedAt,
+			&i.UserID,
 		); err != nil {
 			return nil, err
 		}
@@ -109,37 +128,42 @@ func (q *Queries) FindConceptsByNameAnyArea(ctx context.Context, name string) ([
 }
 
 const findEdge = `-- name: FindEdge :one
-SELECT concept_id, prereq_id, kind, created_at FROM concept_edges WHERE concept_id = $1 AND prereq_id = $2
+SELECT concept_id, prereq_id, kind, created_at, user_id FROM concept_edges WHERE user_id = $1 AND concept_id = $2 AND prereq_id = $3
 `
 
 type FindEdgeParams struct {
+	UserID    string
 	ConceptID int64
 	PrereqID  int64
 }
 
 func (q *Queries) FindEdge(ctx context.Context, arg FindEdgeParams) (ConceptEdge, error) {
-	row := q.db.QueryRow(ctx, findEdge, arg.ConceptID, arg.PrereqID)
+	row := q.db.QueryRow(ctx, findEdge, arg.UserID, arg.ConceptID, arg.PrereqID)
 	var i ConceptEdge
 	err := row.Scan(
 		&i.ConceptID,
 		&i.PrereqID,
 		&i.Kind,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const findResourceByTitle = `-- name: FindResourceByTitle :one
-SELECT id, title, url, kind, minutes, created_at FROM resources WHERE lower(title) = lower($1) AND kind = $2 ORDER BY id LIMIT 1
+SELECT id, title, url, kind, minutes, created_at, user_id FROM resources
+WHERE user_id = $1 AND lower(title) = lower($2) AND kind = $3
+ORDER BY id LIMIT 1
 `
 
 type FindResourceByTitleParams struct {
-	Title string
-	Kind  string
+	UserID string
+	Title  string
+	Kind   string
 }
 
 func (q *Queries) FindResourceByTitle(ctx context.Context, arg FindResourceByTitleParams) (Resource, error) {
-	row := q.db.QueryRow(ctx, findResourceByTitle, arg.Title, arg.Kind)
+	row := q.db.QueryRow(ctx, findResourceByTitle, arg.UserID, arg.Title, arg.Kind)
 	var i Resource
 	err := row.Scan(
 		&i.ID,
@@ -148,16 +172,22 @@ func (q *Queries) FindResourceByTitle(ctx context.Context, arg FindResourceByTit
 		&i.Kind,
 		&i.Minutes,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const findResourceByURL = `-- name: FindResourceByURL :one
-SELECT id, title, url, kind, minutes, created_at FROM resources WHERE url = $1 ORDER BY id LIMIT 1
+SELECT id, title, url, kind, minutes, created_at, user_id FROM resources WHERE user_id = $1 AND url = $2 ORDER BY id LIMIT 1
 `
 
-func (q *Queries) FindResourceByURL(ctx context.Context, url *string) (Resource, error) {
-	row := q.db.QueryRow(ctx, findResourceByURL, url)
+type FindResourceByURLParams struct {
+	UserID string
+	Url    *string
+}
+
+func (q *Queries) FindResourceByURL(ctx context.Context, arg FindResourceByURLParams) (Resource, error) {
+	row := q.db.QueryRow(ctx, findResourceByURL, arg.UserID, arg.Url)
 	var i Resource
 	err := row.Scan(
 		&i.ID,
@@ -166,16 +196,22 @@ func (q *Queries) FindResourceByURL(ctx context.Context, url *string) (Resource,
 		&i.Kind,
 		&i.Minutes,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const questionHasAttempts = `-- name: QuestionHasAttempts :one
-SELECT EXISTS (SELECT 1 FROM attempts WHERE question_id = $1)
+SELECT EXISTS (SELECT 1 FROM attempts WHERE user_id = $1 AND question_id = $2)
 `
 
-func (q *Queries) QuestionHasAttempts(ctx context.Context, questionID int64) (bool, error) {
-	row := q.db.QueryRow(ctx, questionHasAttempts, questionID)
+type QuestionHasAttemptsParams struct {
+	UserID     string
+	QuestionID int64
+}
+
+func (q *Queries) QuestionHasAttempts(ctx context.Context, arg QuestionHasAttemptsParams) (bool, error) {
+	row := q.db.QueryRow(ctx, questionHasAttempts, arg.UserID, arg.QuestionID)
 	var exists bool
 	err := row.Scan(&exists)
 	return exists, err

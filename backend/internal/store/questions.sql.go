@@ -10,12 +10,13 @@ import (
 )
 
 const createQuestion = `-- name: CreateQuestion :one
-INSERT INTO questions (concept_id, level, format, prompt, options, correct_options, explanation, origin, status)
-VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-RETURNING id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at
+INSERT INTO questions (user_id, concept_id, level, format, prompt, options, correct_options, explanation, origin, status)
+VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+RETURNING id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at, user_id
 `
 
 type CreateQuestionParams struct {
+	UserID         string
 	ConceptID      int64
 	Level          string
 	Format         string
@@ -29,6 +30,7 @@ type CreateQuestionParams struct {
 
 func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) (Question, error) {
 	row := q.db.QueryRow(ctx, createQuestion,
+		arg.UserID,
 		arg.ConceptID,
 		arg.Level,
 		arg.Format,
@@ -54,16 +56,22 @@ func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) 
 		&i.Origin,
 		&i.Status,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const deleteQuestion = `-- name: DeleteQuestion :execrows
-DELETE FROM questions WHERE id = $1
+DELETE FROM questions WHERE user_id = $1 AND id = $2
 `
 
-func (q *Queries) DeleteQuestion(ctx context.Context, id int64) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteQuestion, id)
+type DeleteQuestionParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) DeleteQuestion(ctx context.Context, arg DeleteQuestionParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteQuestion, arg.UserID, arg.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -71,11 +79,16 @@ func (q *Queries) DeleteQuestion(ctx context.Context, id int64) (int64, error) {
 }
 
 const getQuestion = `-- name: GetQuestion :one
-SELECT id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at FROM questions WHERE id = $1
+SELECT id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at, user_id FROM questions WHERE user_id = $1 AND id = $2
 `
 
-func (q *Queries) GetQuestion(ctx context.Context, id int64) (Question, error) {
-	row := q.db.QueryRow(ctx, getQuestion, id)
+type GetQuestionParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) GetQuestion(ctx context.Context, arg GetQuestionParams) (Question, error) {
+	row := q.db.QueryRow(ctx, getQuestion, arg.UserID, arg.ID)
 	var i Question
 	err := row.Scan(
 		&i.ID,
@@ -91,24 +104,27 @@ func (q *Queries) GetQuestion(ctx context.Context, id int64) (Question, error) {
 		&i.Origin,
 		&i.Status,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const listQuestions = `-- name: ListQuestions :many
-SELECT id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at FROM questions
-WHERE ($1::bigint IS NULL OR concept_id = $1)
-  AND ($2::text IS NULL OR status = $2)
+SELECT id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at, user_id FROM questions
+WHERE user_id = $1
+  AND ($2::bigint IS NULL OR concept_id = $2)
+  AND ($3::text IS NULL OR status = $3)
 ORDER BY created_at DESC
 `
 
 type ListQuestionsParams struct {
+	UserID    string
 	ConceptID *int64
 	Status    *string
 }
 
 func (q *Queries) ListQuestions(ctx context.Context, arg ListQuestionsParams) ([]Question, error) {
-	rows, err := q.db.Query(ctx, listQuestions, arg.ConceptID, arg.Status)
+	rows, err := q.db.Query(ctx, listQuestions, arg.UserID, arg.ConceptID, arg.Status)
 	if err != nil {
 		return nil, err
 	}
@@ -130,6 +146,7 @@ func (q *Queries) ListQuestions(ctx context.Context, arg ListQuestionsParams) ([
 			&i.Origin,
 			&i.Status,
 			&i.CreatedAt,
+			&i.UserID,
 		); err != nil {
 			return nil, err
 		}
@@ -143,19 +160,18 @@ func (q *Queries) ListQuestions(ctx context.Context, arg ListQuestionsParams) ([
 
 const updateQuestion = `-- name: UpdateQuestion :one
 UPDATE questions SET
-    status          = COALESCE($2, status),
-    level           = COALESCE($3, level),
-    format          = COALESCE($4, format),
-    prompt          = COALESCE($5, prompt),
-    options         = COALESCE($6, options),
-    correct_options = COALESCE($7, correct_options),
-    explanation     = CASE WHEN $8::bool THEN $9 ELSE explanation END
-WHERE id = $1
-RETURNING id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at
+    status          = COALESCE($1, status),
+    level           = COALESCE($2, level),
+    format          = COALESCE($3, format),
+    prompt          = COALESCE($4, prompt),
+    options         = COALESCE($5, options),
+    correct_options = COALESCE($6, correct_options),
+    explanation     = CASE WHEN $7::bool THEN $8 ELSE explanation END
+WHERE user_id = $9 AND id = $10
+RETURNING id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at, user_id
 `
 
 type UpdateQuestionParams struct {
-	ID             int64
 	Status         *string
 	Level          *string
 	Format         *string
@@ -164,11 +180,12 @@ type UpdateQuestionParams struct {
 	CorrectOptions []int32
 	SetExplanation bool
 	Explanation    *string
+	UserID         string
+	ID             int64
 }
 
 func (q *Queries) UpdateQuestion(ctx context.Context, arg UpdateQuestionParams) (Question, error) {
 	row := q.db.QueryRow(ctx, updateQuestion,
-		arg.ID,
 		arg.Status,
 		arg.Level,
 		arg.Format,
@@ -177,6 +194,8 @@ func (q *Queries) UpdateQuestion(ctx context.Context, arg UpdateQuestionParams) 
 		arg.CorrectOptions,
 		arg.SetExplanation,
 		arg.Explanation,
+		arg.UserID,
+		arg.ID,
 	)
 	var i Question
 	err := row.Scan(
@@ -193,6 +212,7 @@ func (q *Queries) UpdateQuestion(ctx context.Context, arg UpdateQuestionParams) 
 		&i.Origin,
 		&i.Status,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }

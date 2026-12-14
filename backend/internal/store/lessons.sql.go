@@ -12,12 +12,17 @@ import (
 
 const completeSession = `-- name: CompleteSession :one
 UPDATE study_sessions SET completed_at = now()
-WHERE id = $1 AND completed_at IS NULL
-RETURNING id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at
+WHERE user_id = $1 AND id = $2 AND completed_at IS NULL
+RETURNING id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at, user_id
 `
 
-func (q *Queries) CompleteSession(ctx context.Context, id int64) (StudySession, error) {
-	row := q.db.QueryRow(ctx, completeSession, id)
+type CompleteSessionParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) CompleteSession(ctx context.Context, arg CompleteSessionParams) (StudySession, error) {
+	row := q.db.QueryRow(ctx, completeSession, arg.UserID, arg.ID)
 	var i StudySession
 	err := row.Scan(
 		&i.ID,
@@ -29,17 +34,19 @@ func (q *Queries) CompleteSession(ctx context.Context, id int64) (StudySession, 
 		&i.AreaID,
 		&i.StartedAt,
 		&i.CompletedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const createLessonSession = `-- name: CreateLessonSession :one
-INSERT INTO study_sessions (mode, category, minutes, concept_id, resource_id, area_id)
-VALUES ('lesson', $1, $2, $3, $4, $5)
-RETURNING id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at
+INSERT INTO study_sessions (user_id, mode, category, minutes, concept_id, resource_id, area_id)
+VALUES ($1, 'lesson', $2, $3, $4, $5, $6)
+RETURNING id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at, user_id
 `
 
 type CreateLessonSessionParams struct {
+	UserID     string
 	Category   *string
 	Minutes    *int32
 	ConceptID  *int64
@@ -49,6 +56,7 @@ type CreateLessonSessionParams struct {
 
 func (q *Queries) CreateLessonSession(ctx context.Context, arg CreateLessonSessionParams) (StudySession, error) {
 	row := q.db.QueryRow(ctx, createLessonSession,
+		arg.UserID,
 		arg.Category,
 		arg.Minutes,
 		arg.ConceptID,
@@ -66,16 +74,17 @@ func (q *Queries) CreateLessonSession(ctx context.Context, arg CreateLessonSessi
 		&i.AreaID,
 		&i.StartedAt,
 		&i.CompletedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const createReviewSession = `-- name: CreateReviewSession :one
-INSERT INTO study_sessions (mode) VALUES ('review') RETURNING id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at
+INSERT INTO study_sessions (user_id, mode) VALUES ($1, 'review') RETURNING id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at, user_id
 `
 
-func (q *Queries) CreateReviewSession(ctx context.Context) (StudySession, error) {
-	row := q.db.QueryRow(ctx, createReviewSession)
+func (q *Queries) CreateReviewSession(ctx context.Context, userID string) (StudySession, error) {
+	row := q.db.QueryRow(ctx, createReviewSession, userID)
 	var i StudySession
 	err := row.Scan(
 		&i.ID,
@@ -87,24 +96,31 @@ func (q *Queries) CreateReviewSession(ctx context.Context) (StudySession, error)
 		&i.AreaID,
 		&i.StartedAt,
 		&i.CompletedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const deleteSession = `-- name: DeleteSession :exec
-DELETE FROM study_sessions WHERE id = $1
+DELETE FROM study_sessions WHERE user_id = $1 AND id = $2
 `
 
-func (q *Queries) DeleteSession(ctx context.Context, id int64) error {
-	_, err := q.db.Exec(ctx, deleteSession, id)
+type DeleteSessionParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) DeleteSession(ctx context.Context, arg DeleteSessionParams) error {
+	_, err := q.db.Exec(ctx, deleteSession, arg.UserID, arg.ID)
 	return err
 }
 
 const descendantCounts = `-- name: DescendantCounts :many
 WITH RECURSIVE d(root, id) AS (
-    SELECT e.prereq_id, e.concept_id FROM concept_edges e
+    SELECT e.prereq_id, e.concept_id FROM concept_edges e WHERE e.user_id = $1
     UNION
     SELECT d.root, e.concept_id FROM d JOIN concept_edges e ON e.prereq_id = d.id
+    WHERE e.user_id = $1
 )
 SELECT root AS concept_id, count(DISTINCT id)::integer AS descendants FROM d GROUP BY root
 `
@@ -115,8 +131,8 @@ type DescendantCountsRow struct {
 }
 
 // DescendantCounts: how many concepts transitively depend on each concept.
-func (q *Queries) DescendantCounts(ctx context.Context) ([]DescendantCountsRow, error) {
-	rows, err := q.db.Query(ctx, descendantCounts)
+func (q *Queries) DescendantCounts(ctx context.Context, userID string) ([]DescendantCountsRow, error) {
+	rows, err := q.db.Query(ctx, descendantCounts, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -137,13 +153,14 @@ func (q *Queries) DescendantCounts(ctx context.Context) ([]DescendantCountsRow, 
 
 const getConceptResource = `-- name: GetConceptResource :one
 SELECT cr.concept_id, cr.segment, cr.minutes AS segment_minutes, cr.is_primary, cr.progress,
-       r.id, r.title, r.url, r.kind, r.minutes, r.created_at
+       r.id, r.title, r.url, r.kind, r.minutes, r.created_at, r.user_id
 FROM concept_resources cr
 JOIN resources r ON r.id = cr.resource_id
-WHERE cr.concept_id = $1 AND cr.resource_id = $2
+WHERE cr.user_id = $1 AND cr.concept_id = $2 AND cr.resource_id = $3
 `
 
 type GetConceptResourceParams struct {
+	UserID     string
 	ConceptID  int64
 	ResourceID int64
 }
@@ -158,7 +175,7 @@ type GetConceptResourceRow struct {
 }
 
 func (q *Queries) GetConceptResource(ctx context.Context, arg GetConceptResourceParams) (GetConceptResourceRow, error) {
-	row := q.db.QueryRow(ctx, getConceptResource, arg.ConceptID, arg.ResourceID)
+	row := q.db.QueryRow(ctx, getConceptResource, arg.UserID, arg.ConceptID, arg.ResourceID)
 	var i GetConceptResourceRow
 	err := row.Scan(
 		&i.ConceptID,
@@ -172,16 +189,22 @@ func (q *Queries) GetConceptResource(ctx context.Context, arg GetConceptResource
 		&i.Resource.Kind,
 		&i.Resource.Minutes,
 		&i.Resource.CreatedAt,
+		&i.Resource.UserID,
 	)
 	return i, err
 }
 
 const getSession = `-- name: GetSession :one
-SELECT id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at FROM study_sessions WHERE id = $1
+SELECT id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at, user_id FROM study_sessions WHERE user_id = $1 AND id = $2
 `
 
-func (q *Queries) GetSession(ctx context.Context, id int64) (StudySession, error) {
-	row := q.db.QueryRow(ctx, getSession, id)
+type GetSessionParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) GetSession(ctx context.Context, arg GetSessionParams) (StudySession, error) {
+	row := q.db.QueryRow(ctx, getSession, arg.UserID, arg.ID)
 	var i StudySession
 	err := row.Scan(
 		&i.ID,
@@ -193,17 +216,23 @@ func (q *Queries) GetSession(ctx context.Context, id int64) (StudySession, error
 		&i.AreaID,
 		&i.StartedAt,
 		&i.CompletedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const lockSession = `-- name: LockSession :one
-SELECT id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at FROM study_sessions WHERE id = $1 FOR UPDATE
+SELECT id, mode, category, minutes, concept_id, resource_id, area_id, started_at, completed_at, user_id FROM study_sessions WHERE user_id = $1 AND id = $2 FOR UPDATE
 `
 
+type LockSessionParams struct {
+	UserID string
+	ID     int64
+}
+
 // LockSession: GetSession with a row lock, held until the transaction ends.
-func (q *Queries) LockSession(ctx context.Context, id int64) (StudySession, error) {
-	row := q.db.QueryRow(ctx, lockSession, id)
+func (q *Queries) LockSession(ctx context.Context, arg LockSessionParams) (StudySession, error) {
+	row := q.db.QueryRow(ctx, lockSession, arg.UserID, arg.ID)
 	var i StudySession
 	err := row.Scan(
 		&i.ID,
@@ -215,13 +244,14 @@ func (q *Queries) LockSession(ctx context.Context, id int64) (StudySession, erro
 		&i.AreaID,
 		&i.StartedAt,
 		&i.CompletedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const nextReviewAt = `-- name: NextReviewAt :one
 SELECT m.due FROM concept_mastery m
-WHERE m.stage <> 'done' AND m.due > $1::timestamptz
+WHERE m.user_id = $1 AND m.stage <> 'done' AND m.due > $2::timestamptz
   AND EXISTS (
     SELECT 1 FROM questions q
     WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')
@@ -230,10 +260,15 @@ ORDER BY m.due
 LIMIT 1
 `
 
+type NextReviewAtParams struct {
+	UserID string
+	Now    time.Time
+}
+
 // NextReviewAt: when the next reviewable concept (see ReviewQueueSize)
 // becomes due; no rows when none is scheduled.
-func (q *Queries) NextReviewAt(ctx context.Context, now time.Time) (time.Time, error) {
-	row := q.db.QueryRow(ctx, nextReviewAt, now)
+func (q *Queries) NextReviewAt(ctx context.Context, arg NextReviewAtParams) (time.Time, error) {
+	row := q.db.QueryRow(ctx, nextReviewAt, arg.UserID, arg.Now)
 	var due time.Time
 	err := row.Scan(&due)
 	return due, err
@@ -242,12 +277,13 @@ func (q *Queries) NextReviewAt(ctx context.Context, now time.Time) (time.Time, e
 const otherOpenLessons = `-- name: OtherOpenLessons :one
 SELECT EXISTS (
     SELECT 1 FROM study_sessions
-    WHERE mode = 'lesson' AND completed_at IS NULL AND id <> $1::bigint
-      AND concept_id = $2::bigint AND resource_id = $3::bigint
+    WHERE user_id = $1 AND mode = 'lesson' AND completed_at IS NULL AND id <> $2::bigint
+      AND concept_id = $3::bigint AND resource_id = $4::bigint
 ) AS open
 `
 
 type OtherOpenLessonsParams struct {
+	UserID     string
 	ID         int64
 	ConceptID  int64
 	ResourceID int64
@@ -257,27 +293,33 @@ type OtherOpenLessonsParams struct {
 // the given one) is on the same concept resource, i.e. it was in progress
 // before this pick.
 func (q *Queries) OtherOpenLessons(ctx context.Context, arg OtherOpenLessonsParams) (bool, error) {
-	row := q.db.QueryRow(ctx, otherOpenLessons, arg.ID, arg.ConceptID, arg.ResourceID)
+	row := q.db.QueryRow(ctx, otherOpenLessons,
+		arg.UserID,
+		arg.ID,
+		arg.ConceptID,
+		arg.ResourceID,
+	)
 	var open bool
 	err := row.Scan(&open)
 	return open, err
 }
 
 const postLessonQuestions = `-- name: PostLessonQuestions :many
-SELECT id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at FROM questions
-WHERE concept_id = $1 AND status = 'active'
+SELECT id, concept_id, level, format, prompt, options, correct_options, explanation, reference_answer, rubric, origin, status, created_at, user_id FROM questions
+WHERE user_id = $1 AND concept_id = $2 AND status = 'active'
 ORDER BY (level = 'recall') DESC, random()
-LIMIT $2
+LIMIT $3
 `
 
 type PostLessonQuestionsParams struct {
+	UserID    string
 	ConceptID int64
-	Limit     int32
+	Lim       int32
 }
 
 // PostLessonQuestions: up to n active questions, recall first, otherwise random.
 func (q *Queries) PostLessonQuestions(ctx context.Context, arg PostLessonQuestionsParams) ([]Question, error) {
-	rows, err := q.db.Query(ctx, postLessonQuestions, arg.ConceptID, arg.Limit)
+	rows, err := q.db.Query(ctx, postLessonQuestions, arg.UserID, arg.ConceptID, arg.Lim)
 	if err != nil {
 		return nil, err
 	}
@@ -299,6 +341,7 @@ func (q *Queries) PostLessonQuestions(ctx context.Context, arg PostLessonQuestio
 			&i.Origin,
 			&i.Status,
 			&i.CreatedAt,
+			&i.UserID,
 		); err != nil {
 			return nil, err
 		}
@@ -312,14 +355,19 @@ func (q *Queries) PostLessonQuestions(ctx context.Context, arg PostLessonQuestio
 
 const recentLessonAreas = `-- name: RecentLessonAreas :many
 SELECT area_id::bigint FROM study_sessions
-WHERE mode = 'lesson' AND completed_at IS NOT NULL AND area_id IS NOT NULL
+WHERE user_id = $1 AND mode = 'lesson' AND completed_at IS NOT NULL AND area_id IS NOT NULL
 ORDER BY completed_at DESC
-LIMIT $1
+LIMIT $2
 `
 
+type RecentLessonAreasParams struct {
+	UserID string
+	Lim    int32
+}
+
 // RecentLessonAreas: areas of the most recently completed lessons, newest first.
-func (q *Queries) RecentLessonAreas(ctx context.Context, limit int32) ([]int64, error) {
-	rows, err := q.db.Query(ctx, recentLessonAreas, limit)
+func (q *Queries) RecentLessonAreas(ctx context.Context, arg RecentLessonAreasParams) ([]int64, error) {
+	rows, err := q.db.Query(ctx, recentLessonAreas, arg.UserID, arg.Lim)
 	if err != nil {
 		return nil, err
 	}
@@ -340,17 +388,22 @@ func (q *Queries) RecentLessonAreas(ctx context.Context, limit int32) ([]int64, 
 
 const reviewQueueSize = `-- name: ReviewQueueSize :one
 SELECT count(*) FROM concept_mastery m
-WHERE m.stage <> 'done' AND m.due <= $1::timestamptz
+WHERE m.user_id = $1 AND m.stage <> 'done' AND m.due <= $2::timestamptz
   AND EXISTS (
     SELECT 1 FROM questions q
     WHERE q.concept_id = m.concept_id AND q.status = 'active' AND q.format IN ('single', 'multi')
   )
 `
 
+type ReviewQueueSizeParams struct {
+	UserID string
+	Now    time.Time
+}
+
 // ReviewQueueSize counts due concepts that can be reviewed: a concept with
 // no active select question cannot be, so it does not block lessons either.
-func (q *Queries) ReviewQueueSize(ctx context.Context, now time.Time) (int64, error) {
-	row := q.db.QueryRow(ctx, reviewQueueSize, now)
+func (q *Queries) ReviewQueueSize(ctx context.Context, arg ReviewQueueSizeParams) (int64, error) {
+	row := q.db.QueryRow(ctx, reviewQueueSize, arg.UserID, arg.Now)
 	var count int64
 	err := row.Scan(&count)
 	return count, err
@@ -358,19 +411,25 @@ func (q *Queries) ReviewQueueSize(ctx context.Context, now time.Time) (int64, er
 
 const setResourceProgress = `-- name: SetResourceProgress :exec
 UPDATE concept_resources SET
-    progress = $3,
-    completed_at = CASE WHEN $3 = 'done' THEN now() ELSE completed_at END
-WHERE concept_id = $1 AND resource_id = $2
+    progress = $1,
+    completed_at = CASE WHEN $1 = 'done' THEN now() ELSE completed_at END
+WHERE user_id = $2 AND concept_id = $3 AND resource_id = $4
 `
 
 type SetResourceProgressParams struct {
+	Progress   string
+	UserID     string
 	ConceptID  int64
 	ResourceID int64
-	Progress   string
 }
 
 func (q *Queries) SetResourceProgress(ctx context.Context, arg SetResourceProgressParams) error {
-	_, err := q.db.Exec(ctx, setResourceProgress, arg.ConceptID, arg.ResourceID, arg.Progress)
+	_, err := q.db.Exec(ctx, setResourceProgress,
+		arg.Progress,
+		arg.UserID,
+		arg.ConceptID,
+		arg.ResourceID,
+	)
 	return err
 }
 
@@ -383,7 +442,7 @@ JOIN resources r ON r.id = cr.resource_id
 JOIN concepts c ON c.id = cr.concept_id
 JOIN areas a ON a.id = c.area_id
 JOIN concept_status s ON s.concept_id = c.id
-WHERE s.stage NOT IN ('locked', 'done') AND cr.is_primary AND cr.progress <> 'done'
+WHERE cr.user_id = $1 AND s.stage NOT IN ('locked', 'done') AND cr.is_primary AND cr.progress <> 'done'
 `
 
 type StudyCandidatesRow struct {
@@ -403,8 +462,8 @@ type StudyCandidatesRow struct {
 // concept that is available or already learned (not done), with its stage.
 // The Study screen filters them in Go: Learn takes available concepts, and
 // Practice also takes learned ones.
-func (q *Queries) StudyCandidates(ctx context.Context) ([]StudyCandidatesRow, error) {
-	rows, err := q.db.Query(ctx, studyCandidates)
+func (q *Queries) StudyCandidates(ctx context.Context, userID string) ([]StudyCandidatesRow, error) {
+	rows, err := q.db.Query(ctx, studyCandidates, userID)
 	if err != nil {
 		return nil, err
 	}

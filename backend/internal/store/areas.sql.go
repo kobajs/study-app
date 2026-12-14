@@ -10,16 +10,24 @@ import (
 )
 
 const createArea = `-- name: CreateArea :one
-INSERT INTO areas (name, weight) VALUES ($1, $2) RETURNING id, track_id, name, weight, created_at
+INSERT INTO areas (user_id, track_id, name, weight)
+VALUES (
+    $1,
+    (SELECT t.id FROM tracks t WHERE t.user_id = $1 ORDER BY t.id LIMIT 1),
+    $2, $3
+)
+RETURNING id, track_id, name, weight, created_at, user_id
 `
 
 type CreateAreaParams struct {
+	UserID string
 	Name   string
 	Weight float64
 }
 
+// CreateArea puts the area in the user's first track.
 func (q *Queries) CreateArea(ctx context.Context, arg CreateAreaParams) (Area, error) {
-	row := q.db.QueryRow(ctx, createArea, arg.Name, arg.Weight)
+	row := q.db.QueryRow(ctx, createArea, arg.UserID, arg.Name, arg.Weight)
 	var i Area
 	err := row.Scan(
 		&i.ID,
@@ -27,16 +35,22 @@ func (q *Queries) CreateArea(ctx context.Context, arg CreateAreaParams) (Area, e
 		&i.Name,
 		&i.Weight,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const deleteArea = `-- name: DeleteArea :execrows
-DELETE FROM areas WHERE id = $1
+DELETE FROM areas WHERE user_id = $1 AND id = $2
 `
 
-func (q *Queries) DeleteArea(ctx context.Context, id int64) (int64, error) {
-	result, err := q.db.Exec(ctx, deleteArea, id)
+type DeleteAreaParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) DeleteArea(ctx context.Context, arg DeleteAreaParams) (int64, error) {
+	result, err := q.db.Exec(ctx, deleteArea, arg.UserID, arg.ID)
 	if err != nil {
 		return 0, err
 	}
@@ -44,11 +58,16 @@ func (q *Queries) DeleteArea(ctx context.Context, id int64) (int64, error) {
 }
 
 const getArea = `-- name: GetArea :one
-SELECT id, track_id, name, weight, created_at FROM areas WHERE id = $1
+SELECT id, track_id, name, weight, created_at, user_id FROM areas WHERE user_id = $1 AND id = $2
 `
 
-func (q *Queries) GetArea(ctx context.Context, id int64) (Area, error) {
-	row := q.db.QueryRow(ctx, getArea, id)
+type GetAreaParams struct {
+	UserID string
+	ID     int64
+}
+
+func (q *Queries) GetArea(ctx context.Context, arg GetAreaParams) (Area, error) {
+	row := q.db.QueryRow(ctx, getArea, arg.UserID, arg.ID)
 	var i Area
 	err := row.Scan(
 		&i.ID,
@@ -56,16 +75,19 @@ func (q *Queries) GetArea(ctx context.Context, id int64) (Area, error) {
 		&i.Name,
 		&i.Weight,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }
 
 const listAreas = `-- name: ListAreas :many
-SELECT id, track_id, name, weight, created_at FROM areas ORDER BY name
+
+SELECT id, track_id, name, weight, created_at, user_id FROM areas WHERE user_id = $1 ORDER BY name
 `
 
-func (q *Queries) ListAreas(ctx context.Context) ([]Area, error) {
-	rows, err := q.db.Query(ctx, listAreas)
+// Every query takes the caller's user_id: another user's row is not found.
+func (q *Queries) ListAreas(ctx context.Context, userID string) ([]Area, error) {
+	rows, err := q.db.Query(ctx, listAreas, userID)
 	if err != nil {
 		return nil, err
 	}
@@ -79,6 +101,7 @@ func (q *Queries) ListAreas(ctx context.Context) ([]Area, error) {
 			&i.Name,
 			&i.Weight,
 			&i.CreatedAt,
+			&i.UserID,
 		); err != nil {
 			return nil, err
 		}
@@ -92,20 +115,26 @@ func (q *Queries) ListAreas(ctx context.Context) ([]Area, error) {
 
 const updateArea = `-- name: UpdateArea :one
 UPDATE areas SET
-    name   = COALESCE($2, name),
-    weight = COALESCE($3, weight)
-WHERE id = $1
-RETURNING id, track_id, name, weight, created_at
+    name   = COALESCE($1, name),
+    weight = COALESCE($2, weight)
+WHERE user_id = $3 AND id = $4
+RETURNING id, track_id, name, weight, created_at, user_id
 `
 
 type UpdateAreaParams struct {
-	ID     int64
 	Name   *string
 	Weight *float64
+	UserID string
+	ID     int64
 }
 
 func (q *Queries) UpdateArea(ctx context.Context, arg UpdateAreaParams) (Area, error) {
-	row := q.db.QueryRow(ctx, updateArea, arg.ID, arg.Name, arg.Weight)
+	row := q.db.QueryRow(ctx, updateArea,
+		arg.Name,
+		arg.Weight,
+		arg.UserID,
+		arg.ID,
+	)
 	var i Area
 	err := row.Scan(
 		&i.ID,
@@ -113,6 +142,7 @@ func (q *Queries) UpdateArea(ctx context.Context, arg UpdateAreaParams) (Area, e
 		&i.Name,
 		&i.Weight,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }

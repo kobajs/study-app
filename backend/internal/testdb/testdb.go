@@ -79,12 +79,15 @@ func (d *DB) Close(ctx context.Context) error {
 	return err
 }
 
-// Reset wipes user data, keeping the settings and tracks seeded by the migration.
+// Reset wipes user data, keeping the settings and the `local` user and track
+// seeded by the migrations.
 func (d *DB) Reset(t testing.TB) {
 	t.Helper()
 	_, err := d.Pool.Exec(context.Background(), `
 		TRUNCATE attempts, study_sessions, questions, concept_mastery, concept_resources,
-		         resources, concept_edges, concepts, areas RESTART IDENTITY CASCADE`)
+		         resources, concept_edges, concepts, areas, ai_usage RESTART IDENTITY CASCADE;
+		DELETE FROM tracks WHERE user_id <> 'local';
+		DELETE FROM users WHERE id <> 'local';`)
 	if err != nil {
 		t.Fatalf("reset db: %v", err)
 	}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { $api, type Schema } from '../../api/client'
 import { categoryLabel } from '../../labels'
 import { ErrorText, StageBadge } from '../../ui'
+import { StarterOffer } from '../catalog/StarterOffer'
 import { Quiz } from '../quiz/Quiz'
 import { ReviewScreen } from '../review/ReviewScreen'
 import { type CardModel, type StudyMode, nextExclude, resourceHint, resourceMeta, studyCards } from './cards'
@@ -122,6 +123,7 @@ export function StudyScreen() {
 
 function Home({ busy, error, onOpen }: { busy: boolean; error: unknown; onOpen: (id: CardModel['id']) => void }) {
   const summary = $api.useQuery('get', '/study/summary')
+  const concepts = $api.useQuery('get', '/concepts')
   if (summary.isPending) return <p className="muted">Loading…</p>
   if (!summary.data) return <ErrorText error={summary.error} />
   const cards = studyCards(summary.data)
@@ -136,6 +138,7 @@ function Home({ busy, error, onOpen }: { busy: boolean; error: unknown; onOpen: 
           {c.note && <span className="study-card-note">{c.note}</span>}
         </button>
       ))}
+      {nothing && concepts.data?.length === 0 && <StarterOffer />}
       {nothing && <p className="muted small">Add concepts and resources in the Catalog to get started.</p>}
       <ErrorText error={error} />
     </div>
