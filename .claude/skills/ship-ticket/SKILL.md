@@ -11,7 +11,7 @@ Turn issue `#$ARGUMENTS` into an open pull request that is green and reviewed. T
 
 ## 1. Read the ticket and check it is on the frontier
 - `gh issue view $ARGUMENTS --comments`. State its title. If it links a parent spec issue, read that too (body and comments).
-- Its blockers must all be closed: `gh api repos/{owner}/{repo}/issues/$ARGUMENTS/dependencies/blocked_by --jq '.[] | "\(.number) \(.state)"'`, plus any "Blocked by" list in the body.
+- Its blockers must all be closed: `gh api repos/{owner}/{repo}/issues/$ARGUMENTS --jq .issue_dependencies_summary.blocked_by` counts the open ones (0 means it can start). Also check any "Blocked by" list in the body (see `docs/agents/issue-tracker.md`).
 - It must carry the `ready-for-agent` label.
 - If a blocker is open, the label is missing, or the ticket is too vague to test, stop and say what is missing. Don't guess the intent of a ticket.
 

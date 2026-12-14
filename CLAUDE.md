@@ -72,3 +72,17 @@ New work goes from idea to PR in this order. The first four are skills from the 
 CI (`.github/workflows/`) runs the same targets, with Go/Node from `mise.toml`.
 
 PRs: `ci.yml`'s `ci-ok` job is the single CI check (it always runs; skipped path-filtered jobs count as passed). The `main` ruleset also requests a Copilot review; if one is posted, address it like any other review. Never merge a PR yourself; fix what CI or the review reports and push again.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in this repo's GitHub Issues, with native sub-issues and "blocked by" links, via `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The default five: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` at the root (created lazily), and decisions go into `docs/design.md` rather than ADR files. See `docs/agents/domain.md`.
