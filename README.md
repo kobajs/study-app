@@ -115,6 +115,8 @@ UPDATE tracks SET user_id = '<admin id>' WHERE user_id = 'local';
 UPDATE resources SET user_id = '<admin id>' WHERE user_id = 'local';
 UPDATE study_sessions SET user_id = '<admin id>' WHERE user_id = 'local';
 UPDATE concept_mastery SET user_id = '<admin id>' WHERE user_id = 'local';
+-- local starts over with a track, as a new user would (new areas go in the first track).
+INSERT INTO tracks (user_id, name) VALUES ('local', 'My catalog');
 COMMIT;
 ```
 

@@ -212,6 +212,10 @@ ALTER TABLE areas DROP CONSTRAINT areas_user_id_id_key;
 ALTER TABLE tracks DROP CONSTRAINT tracks_user_id_id_key;
 
 ALTER TABLE tracks DROP CONSTRAINT tracks_user_id_name_key;
+-- Every user has a "My catalog" track, so names repeat across users. Keep the oldest
+-- track's name and suffix the others with their owner, so the global key fits again.
+UPDATE tracks t SET name = t.name || ' (' || t.user_id || ')'
+WHERE EXISTS (SELECT 1 FROM tracks o WHERE o.name = t.name AND o.id < t.id);
 ALTER TABLE tracks ADD CONSTRAINT tracks_name_key UNIQUE (name);
 
 ALTER TABLE areas ALTER COLUMN track_id SET DEFAULT 1;
