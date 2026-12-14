@@ -154,7 +154,7 @@ Features and bugs go from idea to merged PR through skills, mostly from the [`ma
    - It checks each acceptance criterion in the running app.
    - It runs the read-only [`reviewer`](.claude/agents/reviewer.md) agent.
    - It opens a PR labelled with its risk tier, with the evidence per criterion, for you to review and merge, and then follows up on CI and review comments.
-5. When your review catches what the agents missed, label the PR `human-caught` and run `/retro` on it. Auto-merge comes back per risk tier once a tier's last 10 merged PRs have none.
+5. When your review catches what the agents missed, label the PR `human-caught` and run `/retro` on it. A risk tier is a candidate for auto-merge, which only you turn on, once its last 10 merged PRs have none.
 
 ## Roadmap
 

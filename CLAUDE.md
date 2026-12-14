@@ -56,7 +56,9 @@ After every change (or batch of related changes), run **`make check`** (~20s). I
 
 Tests: Go unit tests in the same package, Go integration tests over HTTP against a throwaway database, Vitest for pure frontend logic. Details in `backend/CLAUDE.md` and `frontend/CLAUDE.md`.
 
-A Stop hook (`.claude/hooks/check-on-stop.sh`) runs `make check` when a turn ends with code that hasn't passed yet (uncommitted, or committed on a branch ahead of `main`) and sends failures back, up to 3 attempts on the same code. It skips `main` and Markdown/`.claude/`-only changes. CI (`.github/workflows/`) runs the same targets.
+A Stop hook (`.claude/hooks/check-on-stop.sh`) runs `make check` when a turn ends with code that hasn't passed yet (uncommitted, or committed on a branch ahead of `main`) and sends failures back, up to 3 attempts on the same code. It skips trees that already passed and Markdown/`.claude/`-only changes. It can't tell the user's uncommitted work from Claude's, so a red check on their WIP holds the turn too. CI (`.github/workflows/`) runs the same targets.
+
+All worktrees share one local Postgres: tests use throwaway databases, but `make migrate` and dev data are shared.
 
 ## From idea to PR
 The pipeline (`/grill-with-docs` → `/to-spec` → `/to-tickets`, `/triage` for bugs, `/ship-ticket`, `/run-frontier`), worktrees, PR rules, and how auto-merge is earned: `docs/agents/workflow.md`. Read it before starting a ticket or a PR.
@@ -71,7 +73,7 @@ Issues and specs live in this repo's GitHub Issues, with native sub-issues and "
 
 ### Triage labels
 
-The default five: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+The default five: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`; categories `bug` and `enhancement`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 

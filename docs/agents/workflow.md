@@ -31,4 +31,4 @@ Auto-merge is off. It comes back one tier at a time, on data:
 2. Then `risk:claude`, on the same test.
 3. `risk:human` never.
 
-Turning it on is the user's decision, through GitHub's native auto-merge with `ci-ok` required. Don't rebuild a custom merge workflow: the one removed in #15 needed a bypass that let red CI through. A `human-caught` PR in a tier that already auto-merges turns that tier's auto-merge off until the streak is back.
+Only the user turns it on, and only the user decides how (GitHub's native auto-merge, per PR, with `ci-ok` required, is the likely route). Agents don't propose or build it: no `gh pr merge` in any form, and no custom merge workflow (the one removed in #15 needed a bypass that let red CI through). When a tier that already auto-merges gets a `human-caught` PR, the user stops auto-merging it until the streak is back.
