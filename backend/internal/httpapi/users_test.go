@@ -292,15 +292,6 @@ func TestIsolation(t *testing.T) {
 		}
 		return nil
 	}
-	emptyList := func(r resp) error {
-		if r.Status != http.StatusOK || strings.TrimSpace(string(r.Body)) != "[]" {
-			if r.Status == http.StatusOK {
-				return mentionsAlice(r, a)
-			}
-			return fmt.Errorf("status %d, want 200 with none of alice's rows; body %.300s", r.Status, r.Body)
-		}
-		return nil
-	}
 	ok := func(r resp) error {
 		if r.Status/100 != 2 {
 			return fmt.Errorf("status %d; body %s", r.Status, r.Body)
@@ -388,7 +379,7 @@ func TestIsolation(t *testing.T) {
 			{body: map[string]any{"question_id": a.question, "session_id": a.review, "context": "review", "selected": []int{0}}, want: notFound},
 		},
 
-		"listConceptQuestions":     {{params: map[string]string{"id": id(a.concept)}, want: emptyList}},
+		"listConceptQuestions":     {{params: map[string]string{"id": id(a.concept)}, want: notFound}},
 		"createConceptQuestion":    {{params: map[string]string{"id": id(a.concept)}, body: map[string]any{"level": "recall", "format": "single", "prompt": "x", "options": []string{"a", "b"}, "correct_options": []int{0}}, want: notFound}},
 		"generateConceptQuestions": {{params: map[string]string{"id": id(a.concept)}, want: notFound}},
 		"listQuestions":            {{want: func(r resp) error { return withoutIDs(r, a.question) }}},
