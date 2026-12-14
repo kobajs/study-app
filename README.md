@@ -136,12 +136,23 @@ Routes defined in the spec but not implemented yet return `501` from generated s
 
 Run `make check` before every commit. CI ([`.github/workflows`](.github/workflows)) runs the same targets.
 
-## CI and code review
+## CI, review and merging
 
-- [`ci.yml`](.github/workflows/ci.yml) runs the backend and frontend checks in parallel, each only when its paths change. Its `ci-ok` job always runs and is the one CI check to require.
-- The `main` ruleset requests a Copilot code review on every push to a PR, and blocks merging on high-severity CodeQL alerts. Merges are squash-only.
+- [`ci.yml`](.github/workflows/ci.yml) runs the backend and frontend checks in parallel, each only when its paths change. Its `ci-ok` job always runs and is the one check the `main` ruleset requires. Nobody can bypass it.
+- The `main` ruleset also requests a Copilot code review on every push to a PR, and blocks merging on code quality findings of severity error. Merges are squash-only.
+- Every PR is merged by a person. PRs opened by Claude carry a `risk:auto`, `risk:claude` or `risk:human` label from the `reviewer` agent, which says how closely to review them.
 
-To require CI, add `ci-ok` to the required status checks of the `main` ruleset (Settings → Rules → Rulesets). Turn on "Allow auto-merge" in the repository settings to merge a PR on its own once its required checks pass.
+## Working with Claude Code
+
+Features go from idea to merged PR through skills, mostly from the [`mattpocock-skills`](https://github.com/mattpocock/skills) plugin. [`CLAUDE.md`](CLAUDE.md) has the details.
+
+1. `/grill-with-docs`: an interview until the feature is clear. Decisions go into [`docs/design.md`](docs/design.md).
+2. `/to-spec`, then `/to-tickets`: a spec issue, split into vertical-slice issues with native "blocked by" links.
+3. `/run-frontier <spec issue>`: runs one Claude Code session per unblocked ticket, each in its own worktree and running `/ship-ticket`, one at a time for now.
+4. `/ship-ticket <issue>`, in each session:
+   - It implements the ticket test-first and passes `make check`. A Stop hook re-runs `make check` when a turn ends and sends failures back, up to 3 tries on the same code.
+   - It runs the read-only [`reviewer`](.claude/agents/reviewer.md) agent.
+   - It opens a PR labelled with its risk tier, for you to review and merge.
 
 ## Roadmap
 
