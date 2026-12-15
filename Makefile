@@ -28,7 +28,7 @@ migrate-status:
 	$(GOOSE) status
 
 promote-admin: ## make promote-admin email=you@gmail.com: a user who signed in becomes an active admin
-	scripts/promote-admin.sh "$(email)"
+	scripts/promote-admin.sh '$(email)'
 
 migration: ## make migration name=add_flashcards
 	cd backend && $(GOTOOL) goose -dir db/migrations create $(name) sql

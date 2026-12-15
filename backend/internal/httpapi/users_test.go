@@ -99,7 +99,6 @@ func message(t *testing.T, r resp) string {
 	return p.Message
 }
 
-// activate signs the admin and name in, and the admin activates name.
 // promoteAdmin signs in as "admin" and promotes it by hand, as the README
 // does for the first admin: there is no route that makes an admin.
 func promoteAdmin(t *testing.T, base string) {
@@ -110,6 +109,7 @@ func promoteAdmin(t *testing.T, base string) {
 	}
 }
 
+// activate signs name in and, after promoting the admin, the admin activates name.
 func activate(t *testing.T, base, name string) {
 	t.Helper()
 	promoteAdmin(t, base)
