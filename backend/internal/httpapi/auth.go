@@ -35,14 +35,13 @@ var localUser = store.User{ID: "local", Email: "local@localhost", Role: roleAdmi
 // WithAuth requires a valid bearer token on every operation the spec secures
 // (all but those with `security: []`). verify gets the Authorization header
 // and returns the caller, auth.ErrUnauthenticated (401) or an
-// *auth.ForbiddenError (403). A caller's first request creates their user,
-// active and admin when the email is adminEmail, pending otherwise.
+// *auth.ForbiddenError (403). A caller's first request creates their user as
+// a pending member; admins are promoted by hand (design §12).
 // Without this option the API acts as localUser, as in tests and local
 // development.
-func WithAuth(verify func(authorization string) (auth.User, error), adminEmail string) Option {
+func WithAuth(verify func(authorization string) (auth.User, error)) Option {
 	return func(s *Server) {
 		s.verify = verify
-		s.adminEmail = strings.TrimSpace(adminEmail)
 	}
 }
 
@@ -138,13 +137,9 @@ func (s *Server) ensureUser(ctx context.Context, caller auth.User) (store.User, 
 	if err == nil || !errors.Is(err, pgx.ErrNoRows) {
 		return u, err
 	}
-	role, status := roleMember, statusPending
-	if s.adminEmail != "" && strings.EqualFold(caller.Email, s.adminEmail) {
-		role, status = roleAdmin, statusActive
-	}
 	inserted := false
 	err = s.tx(ctx, func(q *store.Queries) error {
-		u, err = q.InsertUser(ctx, store.InsertUserParams{ID: caller.ID, Email: caller.Email, Role: role, Status: status})
+		u, err = q.InsertUser(ctx, store.InsertUserParams{ID: caller.ID, Email: caller.Email, Role: roleMember, Status: statusPending})
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil
 		}

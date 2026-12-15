@@ -21,8 +21,6 @@ import (
 	api "github.com/kobajs/study-app/backend/internal/httpapi"
 )
 
-const adminEmail = "admin@example.com"
-
 // authServer starts an API with a fake verifier: "Bearer <name>" signs in
 // as user <name> with the address <name>@example.com, "Bearer unverified"
 // is a valid token with an unverified address, anything else is invalid.
@@ -39,7 +37,7 @@ func authServer(t *testing.T) string {
 		}
 		return auth.User{ID: name, Email: name + "@example.com"}, nil
 	}
-	h, err := api.NewServer(tdb.Pool, api.WithAuth(verify, adminEmail), api.WithGenerator(fakeAI)).Handler()
+	h, err := api.NewServer(tdb.Pool, api.WithAuth(verify), api.WithGenerator(fakeAI)).Handler()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,10 +99,20 @@ func message(t *testing.T, r resp) string {
 	return p.Message
 }
 
-// activate signs the admin and name in, and the admin activates name.
-func activate(t *testing.T, base, name string) {
+// promoteAdmin signs in as "admin" and promotes it by hand, as the README
+// does for the first admin: there is no route that makes an admin.
+func promoteAdmin(t *testing.T, base string) {
 	t.Helper()
 	asMust(t, base, "admin", http.StatusOK, "GET", "/me", nil, nil)
+	if _, err := tdb.Pool.Exec(t.Context(), `UPDATE users SET role = 'admin', status = 'active' WHERE id = 'admin'`); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// activate signs name in and, after promoting the admin, the admin activates name.
+func activate(t *testing.T, base, name string) {
+	t.Helper()
+	promoteAdmin(t, base)
 	asMust(t, base, name, http.StatusOK, "GET", "/me", nil, nil)
 	asMust(t, base, "admin", http.StatusOK, "PATCH", "/admin/users/"+name, map[string]any{"status": "active"}, nil)
 }
@@ -130,12 +138,18 @@ func TestAuthAndActivation(t *testing.T) {
 		t.Errorf("unknown route: %d, want 404", r.Status)
 	}
 
-	// AUTH_EMAIL's first request makes it an active admin, with a track for its areas.
+	// Every first sign-in is a pending member, the admin's too, until promoted by hand.
 	var me api.User
 	asMust(t, base, "admin", http.StatusOK, "GET", "/me", nil, &me)
-	if me.Id != "admin" || me.Email != adminEmail || me.Role != api.UserRoleAdmin || me.Status != api.UserStatusActive {
-		t.Errorf("admin: %+v", me)
+	if me.Id != "admin" || me.Email != "admin@example.com" || me.Role != api.UserRoleMember || me.Status != api.UserStatusPending {
+		t.Errorf("admin before promotion: %+v", me)
 	}
+	promoteAdmin(t, base)
+	asMust(t, base, "admin", http.StatusOK, "GET", "/me", nil, &me)
+	if me.Role != api.UserRoleAdmin || me.Status != api.UserStatusActive {
+		t.Errorf("admin after promotion: %+v", me)
+	}
+	// The user's first track was created with the row, so areas have one.
 	asMust(t, base, "admin", http.StatusCreated, "POST", "/areas", map[string]any{"name": "Algorithms"}, nil)
 
 	// Anyone else waits for access: only GET /me answers.

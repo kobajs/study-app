@@ -81,9 +81,8 @@ Set in `.env` (see [`.env.example`](.env.example)):
 | `AI_PROVIDER` | `claude` (default) or `ollama` |
 | `ANTHROPIC_API_KEY`, `AI_MODEL` | Claude credentials and model (defaults to `claude-opus-5-5`) |
 | `OLLAMA_URL`, `OLLAMA_MODEL` | Local Ollama server and an already-pulled model |
-| `NEON_AUTH_BASE_URL` | Neon Auth URL of the branch. When set, every route but `/health` needs a Neon Auth JWT, and `/api/auth/*` proxies to it |
+| `NEON_AUTH_BASE_URL` | Neon Auth URL of the branch. When set, every route but `/health` needs a Neon Auth JWT, and `/api/auth/*` proxies to it. Everyone signs in as `pending` and gets `403` (except `GET /me`) until an admin activates them; the first admin is promoted by hand (see [Users](#users)) |
 | `NEON_AUTH_JWKS_URL` | Optional; defaults to `NEON_AUTH_BASE_URL` + `/.well-known/jwks.json` |
-| `AUTH_EMAIL` | The admin's Google address (required with `NEON_AUTH_BASE_URL`). It becomes an active admin on its first sign-in; anyone else signs in as `pending` and gets `403` (except `GET /me`) until the admin activates them |
 | `AUTH_DISABLED` | `true` runs the API without auth. The Makefile defaults it to `true` for local runs; without it and without `NEON_AUTH_BASE_URL` the API refuses to start |
 
 The frontend reads, at build time, `VITE_API_BASE_URL` when the API is on another origin and `VITE_AUTH_ENABLED=true` to require sign-in (leave it empty when the API runs with `AUTH_DISABLED=true`). See [`frontend/.env.example`](frontend/.env.example).
@@ -104,9 +103,22 @@ Sign-in is Google only, through Neon Auth (Managed Better Auth) and `@neon/auth`
 
 ### Users
 
-Every user has their own catalog and progress; nothing is shared. New users wait in `pending` until the admin activates them from the app's Users screen (`PATCH /api/v1/admin/users/{id}`). With `AUTH_DISABLED=true` the API acts as the fixed user `local` (active admin), which also owns every row that existed before multi-user (migration `0004`).
+Every user has their own catalog and progress; nothing is shared. New users wait in `pending` until the admin activates them from the app's Users screen (`PATCH /api/v1/admin/users/{id}`).
 
-**After the first deploy:** sign in once as the admin, then move `local`'s rows to the admin's id (shown by `GET /api/v1/me`) in one transaction. The foreign keys cascade the change to every child table, and the moved track (the oldest) becomes the admin's first track, where new areas go:
+**The first admin** (once per database, e.g. production, or a local one with sign-in on): sign in once, so the app shows "Waiting for access", then promote yourself and reload. [`scripts/promote-admin.sh`](scripts/promote-admin.sh) runs the update below (with the host's `psql`, or the one in the Postgres image):
+
+```bash
+make promote-admin email=<your Google address>                            # local database, from .env
+DATABASE_URL='<neon url>' scripts/promote-admin.sh <your Google address>  # production
+```
+
+```sql
+UPDATE users SET role = 'admin', status = 'active' WHERE lower(email) = lower('<your Google address>');
+```
+
+The Neon console's SQL editor works too, with the same update. With `AUTH_DISABLED=true` the API acts as the fixed user `local` (active admin), which also owns every row that existed before multi-user (migration `0004`).
+
+**After the first deploy:** sign in and promote yourself as above, then move `local`'s rows to the admin's id (shown by `GET /api/v1/me`) in one transaction. The foreign keys cascade the change to every child table, and the moved track (the oldest) becomes the admin's first track, where new areas go:
 
 ```sql
 BEGIN;
