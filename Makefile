@@ -7,7 +7,7 @@ export
 GOTOOL := go tool -modfile=$(CURDIR)/backend/tools/go.mod
 GOOSE := cd backend && $(GOTOOL) goose -dir db/migrations postgres "$(DATABASE_URL)"
 
-.PHONY: db migrate migrate-down migrate-status migration gen dev dev-api dev-web build test \
+.PHONY: db migrate migrate-down migrate-status migration promote-admin gen dev dev-api dev-web build test \
 	check check-api check-gen check-backend check-frontend lint fmt
 
 # Host port of the local Postgres, from DATABASE_URL (5433 by default).
@@ -26,6 +26,9 @@ migrate-down:
 
 migrate-status:
 	$(GOOSE) status
+
+promote-admin: ## make promote-admin email=you@gmail.com: a user who signed in becomes an active admin
+	scripts/promote-admin.sh '$(email)'
 
 migration: ## make migration name=add_flashcards
 	cd backend && $(GOTOOL) goose -dir db/migrations create $(name) sql

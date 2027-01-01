@@ -240,7 +240,8 @@ Sign-in is Google only, through Neon Auth and the API's same-site proxy at `/api
 
 ### Users and activation
 - `users`: `id` (text, the token's `sub`), `email`, `role` (`admin | member`), `status` (`pending | active | disabled`), `created_at`. It does not reference Neon's `neon_auth` schema, which doesn't exist in local and test databases.
-- A user's row is created on their first API request. The address in `AUTH_EMAIL` becomes `admin` and `active`; anyone else starts `pending`. Only Google-verified emails are accepted, as today.
+- A user's row is created on their first API request, as a `pending` member; nobody is special at sign-in. Only Google-verified emails are accepted, as today.
+- **The first admin is promoted by hand:** after their first sign-in, one `UPDATE users SET role = 'admin', status = 'active'` in the database (the README has it). There is no route or setting that makes an admin. Why: it is the usual flow for a managed sign-in (Neon Auth itself has no setting that names the first admin), it needs no extra variable the API must have to start, and it happens once per database.
 - `pending` and `disabled` users get `403` on every secured spec route except `GET /me`; `/health` and the auth proxy at `/api/auth/*` (needed to sign out) are outside the gate, so the app shows "Waiting for access" instead of an error. The admin activates them from an admin screen. Sign-up itself stays open on Neon's side (it has no allowlist yet); this gate is what keeps strangers out.
 - Creating a user also creates their first track, so areas always have one. Both happen in one transaction: the user is inserted with `ON CONFLICT (id) DO NOTHING`, and the track only when that insert added a row, because the app sends several requests at once on load and the first two can both miss the user.
 - The migration drops `areas.track_id DEFAULT 1` (track 1 becomes `local`'s); area inserts, in CRUD and import, set `track_id` to the caller's first track.

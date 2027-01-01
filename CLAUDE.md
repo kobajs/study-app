@@ -39,6 +39,7 @@ Versions are pinned in `mise.toml` (Go 1.27, Node 26). Go tools (sqlc, goose, oa
 - `cp .env.example .env` — local config (Postgres on host port **5433**; 5432 is taken by another project)
 - `make db` — local Postgres (docker compose)
 - `make migrate` / `make migrate-down` / `make migration name=…` — goose
+- `make promote-admin email=…` — make a user who signed in once an active admin (`scripts/promote-admin.sh`; the first admin is promoted by hand)
 - `make gen` — sqlc + oapi-codegen + stubs + openapi-typescript (run after changing `api/openapi.yaml` or `backend/db/`)
 - `make dev` — air (Go) + Vite proxying `/api`
 - `make check` — full verification (see below)

@@ -33,8 +33,7 @@ type Server struct {
 	rand func() float64
 	ai   ai.Generator
 
-	verify     func(authorization string) (auth.User, error)
-	adminEmail string
+	verify func(authorization string) (auth.User, error)
 }
 
 var _ StrictServerInterface = (*Server)(nil)
